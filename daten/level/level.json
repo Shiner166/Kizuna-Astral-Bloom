@@ -1,0 +1,895 @@
+[
+  {
+    "id": 1,
+    "kapitel": "kapitel.1",
+    "zuege": 40,
+    "punkteziel": 300,
+    "sammelziele": [],
+    "hindernisziel": 0,
+    "hindernisse": [],
+    "sterne": [
+      300,
+      345,
+      405
+    ],
+    "hintergrund": "kirschblueten",
+    "tutorial": true
+  },
+  {
+    "id": 2,
+    "kapitel": "kapitel.1",
+    "zuege": 38,
+    "punkteziel": 450,
+    "sammelziele": [],
+    "hindernisziel": 0,
+    "hindernisse": [],
+    "sterne": [
+      450,
+      517,
+      607
+    ],
+    "hintergrund": "kirschblueten",
+    "tutorial": false
+  },
+  {
+    "id": 3,
+    "kapitel": "kapitel.1",
+    "zuege": 36,
+    "punkteziel": 600,
+    "sammelziele": [],
+    "hindernisziel": 0,
+    "hindernisse": [],
+    "sterne": [
+      600,
+      690,
+      810
+    ],
+    "hintergrund": "kirschblueten",
+    "tutorial": false
+  },
+  {
+    "id": 4,
+    "kapitel": "kapitel.1",
+    "zuege": 35,
+    "punkteziel": 800,
+    "sammelziele": [],
+    "hindernisziel": 0,
+    "hindernisse": [],
+    "sterne": [
+      800,
+      919,
+      1080
+    ],
+    "hintergrund": "kirschblueten",
+    "tutorial": false
+  },
+  {
+    "id": 5,
+    "kapitel": "kapitel.2",
+    "zuege": 34,
+    "punkteziel": 1000,
+    "sammelziele": [
+      {
+        "typ": 0,
+        "menge": 8
+      }
+    ],
+    "hindernisziel": 0,
+    "hindernisse": [],
+    "sterne": [
+      1000,
+      1150,
+      1350
+    ],
+    "hintergrund": "wald",
+    "tutorial": false
+  },
+  {
+    "id": 6,
+    "kapitel": "kapitel.2",
+    "zuege": 33,
+    "punkteziel": 1200,
+    "sammelziele": [
+      {
+        "typ": 1,
+        "menge": 10
+      }
+    ],
+    "hindernisziel": 0,
+    "hindernisse": [],
+    "sterne": [
+      1200,
+      1380,
+      1620
+    ],
+    "hintergrund": "wald",
+    "tutorial": false
+  },
+  {
+    "id": 7,
+    "kapitel": "kapitel.2",
+    "zuege": 32,
+    "punkteziel": 1400,
+    "sammelziele": [],
+    "hindernisziel": 4,
+    "hindernisse": [
+      {
+        "zeile": 1,
+        "spalte": 1,
+        "schichten": 1
+      },
+      {
+        "zeile": 1,
+        "spalte": 6,
+        "schichten": 1
+      },
+      {
+        "zeile": 6,
+        "spalte": 1,
+        "schichten": 1
+      },
+      {
+        "zeile": 6,
+        "spalte": 6,
+        "schichten": 1
+      }
+    ],
+    "sterne": [
+      1400,
+      1609,
+      1890
+    ],
+    "hintergrund": "wald",
+    "tutorial": false
+  },
+  {
+    "id": 8,
+    "kapitel": "kapitel.2",
+    "zuege": 31,
+    "punkteziel": 1600,
+    "sammelziele": [],
+    "hindernisziel": 6,
+    "hindernisse": [
+      {
+        "zeile": 1,
+        "spalte": 1,
+        "schichten": 1
+      },
+      {
+        "zeile": 1,
+        "spalte": 6,
+        "schichten": 1
+      },
+      {
+        "zeile": 6,
+        "spalte": 1,
+        "schichten": 1
+      },
+      {
+        "zeile": 6,
+        "spalte": 6,
+        "schichten": 1
+      },
+      {
+        "zeile": 3,
+        "spalte": 2,
+        "schichten": 1
+      },
+      {
+        "zeile": 4,
+        "spalte": 5,
+        "schichten": 1
+      }
+    ],
+    "sterne": [
+      1600,
+      1839,
+      2160
+    ],
+    "hintergrund": "wald",
+    "tutorial": false
+  },
+  {
+    "id": 9,
+    "kapitel": "kapitel.3",
+    "zuege": 30,
+    "punkteziel": 1800,
+    "sammelziele": [
+      {
+        "typ": 2,
+        "menge": 12
+      }
+    ],
+    "hindernisziel": 0,
+    "hindernisse": [],
+    "sterne": [
+      1800,
+      2070,
+      2430
+    ],
+    "hintergrund": "unterwasser",
+    "tutorial": false
+  },
+  {
+    "id": 10,
+    "kapitel": "kapitel.3",
+    "zuege": 29,
+    "punkteziel": 2000,
+    "sammelziele": [],
+    "hindernisziel": 8,
+    "hindernisse": [
+      {
+        "zeile": 1,
+        "spalte": 1,
+        "schichten": 1
+      },
+      {
+        "zeile": 1,
+        "spalte": 6,
+        "schichten": 1
+      },
+      {
+        "zeile": 6,
+        "spalte": 1,
+        "schichten": 1
+      },
+      {
+        "zeile": 6,
+        "spalte": 6,
+        "schichten": 1
+      },
+      {
+        "zeile": 3,
+        "spalte": 2,
+        "schichten": 1
+      },
+      {
+        "zeile": 4,
+        "spalte": 5,
+        "schichten": 1
+      },
+      {
+        "zeile": 2,
+        "spalte": 4,
+        "schichten": 1
+      },
+      {
+        "zeile": 5,
+        "spalte": 3,
+        "schichten": 1
+      }
+    ],
+    "sterne": [
+      2000,
+      2300,
+      2700
+    ],
+    "hintergrund": "unterwasser",
+    "tutorial": false
+  },
+  {
+    "id": 11,
+    "kapitel": "kapitel.3",
+    "zuege": 28,
+    "punkteziel": 2200,
+    "sammelziele": [
+      {
+        "typ": 4,
+        "menge": 12
+      }
+    ],
+    "hindernisziel": 4,
+    "hindernisse": [
+      {
+        "zeile": 1,
+        "spalte": 1,
+        "schichten": 1
+      },
+      {
+        "zeile": 1,
+        "spalte": 6,
+        "schichten": 1
+      },
+      {
+        "zeile": 6,
+        "spalte": 1,
+        "schichten": 1
+      },
+      {
+        "zeile": 6,
+        "spalte": 6,
+        "schichten": 1
+      }
+    ],
+    "sterne": [
+      2200,
+      2530,
+      2970
+    ],
+    "hintergrund": "unterwasser",
+    "tutorial": false
+  },
+  {
+    "id": 12,
+    "kapitel": "kapitel.3",
+    "zuege": 27,
+    "punkteziel": 2400,
+    "sammelziele": [],
+    "hindernisziel": 10,
+    "hindernisse": [
+      {
+        "zeile": 1,
+        "spalte": 1,
+        "schichten": 1
+      },
+      {
+        "zeile": 1,
+        "spalte": 6,
+        "schichten": 1
+      },
+      {
+        "zeile": 6,
+        "spalte": 1,
+        "schichten": 1
+      },
+      {
+        "zeile": 6,
+        "spalte": 6,
+        "schichten": 1
+      },
+      {
+        "zeile": 3,
+        "spalte": 2,
+        "schichten": 1
+      },
+      {
+        "zeile": 4,
+        "spalte": 5,
+        "schichten": 1
+      },
+      {
+        "zeile": 2,
+        "spalte": 4,
+        "schichten": 1
+      },
+      {
+        "zeile": 5,
+        "spalte": 3,
+        "schichten": 1
+      },
+      {
+        "zeile": 0,
+        "spalte": 3,
+        "schichten": 1
+      },
+      {
+        "zeile": 7,
+        "spalte": 4,
+        "schichten": 1
+      }
+    ],
+    "sterne": [
+      2400,
+      2760,
+      3240
+    ],
+    "hintergrund": "unterwasser",
+    "tutorial": false
+  },
+  {
+    "id": 13,
+    "kapitel": "kapitel.4",
+    "zuege": 26,
+    "punkteziel": 2600,
+    "sammelziele": [],
+    "hindernisziel": 6,
+    "hindernisse": [
+      {
+        "zeile": 1,
+        "spalte": 1,
+        "schichten": 2
+      },
+      {
+        "zeile": 1,
+        "spalte": 6,
+        "schichten": 2
+      },
+      {
+        "zeile": 6,
+        "spalte": 1,
+        "schichten": 2
+      },
+      {
+        "zeile": 6,
+        "spalte": 6,
+        "schichten": 2
+      },
+      {
+        "zeile": 3,
+        "spalte": 2,
+        "schichten": 2
+      },
+      {
+        "zeile": 4,
+        "spalte": 5,
+        "schichten": 2
+      }
+    ],
+    "sterne": [
+      2600,
+      2989,
+      3510
+    ],
+    "hintergrund": "himmel",
+    "tutorial": false
+  },
+  {
+    "id": 14,
+    "kapitel": "kapitel.4",
+    "zuege": 25,
+    "punkteziel": 2800,
+    "sammelziele": [
+      {
+        "typ": 5,
+        "menge": 15
+      }
+    ],
+    "hindernisziel": 6,
+    "hindernisse": [
+      {
+        "zeile": 1,
+        "spalte": 1,
+        "schichten": 1
+      },
+      {
+        "zeile": 1,
+        "spalte": 6,
+        "schichten": 1
+      },
+      {
+        "zeile": 6,
+        "spalte": 1,
+        "schichten": 1
+      },
+      {
+        "zeile": 6,
+        "spalte": 6,
+        "schichten": 1
+      },
+      {
+        "zeile": 3,
+        "spalte": 2,
+        "schichten": 1
+      },
+      {
+        "zeile": 4,
+        "spalte": 5,
+        "schichten": 1
+      }
+    ],
+    "sterne": [
+      2800,
+      3219,
+      3780
+    ],
+    "hintergrund": "himmel",
+    "tutorial": false
+  },
+  {
+    "id": 15,
+    "kapitel": "kapitel.4",
+    "zuege": 24,
+    "punkteziel": 3000,
+    "sammelziele": [],
+    "hindernisziel": 8,
+    "hindernisse": [
+      {
+        "zeile": 1,
+        "spalte": 1,
+        "schichten": 2
+      },
+      {
+        "zeile": 1,
+        "spalte": 6,
+        "schichten": 2
+      },
+      {
+        "zeile": 6,
+        "spalte": 1,
+        "schichten": 2
+      },
+      {
+        "zeile": 6,
+        "spalte": 6,
+        "schichten": 2
+      },
+      {
+        "zeile": 3,
+        "spalte": 2,
+        "schichten": 2
+      },
+      {
+        "zeile": 4,
+        "spalte": 5,
+        "schichten": 2
+      },
+      {
+        "zeile": 2,
+        "spalte": 4,
+        "schichten": 2
+      },
+      {
+        "zeile": 5,
+        "spalte": 3,
+        "schichten": 2
+      }
+    ],
+    "sterne": [
+      3000,
+      3449,
+      4050
+    ],
+    "hintergrund": "himmel",
+    "tutorial": false
+  },
+  {
+    "id": 16,
+    "kapitel": "kapitel.4",
+    "zuege": 23,
+    "punkteziel": 3200,
+    "sammelziele": [
+      {
+        "typ": 3,
+        "menge": 16
+      }
+    ],
+    "hindernisziel": 8,
+    "hindernisse": [
+      {
+        "zeile": 1,
+        "spalte": 1,
+        "schichten": 1
+      },
+      {
+        "zeile": 1,
+        "spalte": 6,
+        "schichten": 1
+      },
+      {
+        "zeile": 6,
+        "spalte": 1,
+        "schichten": 1
+      },
+      {
+        "zeile": 6,
+        "spalte": 6,
+        "schichten": 1
+      },
+      {
+        "zeile": 3,
+        "spalte": 2,
+        "schichten": 1
+      },
+      {
+        "zeile": 4,
+        "spalte": 5,
+        "schichten": 1
+      },
+      {
+        "zeile": 2,
+        "spalte": 4,
+        "schichten": 1
+      },
+      {
+        "zeile": 5,
+        "spalte": 3,
+        "schichten": 1
+      }
+    ],
+    "sterne": [
+      3200,
+      3679,
+      4320
+    ],
+    "hintergrund": "himmel",
+    "tutorial": false
+  },
+  {
+    "id": 17,
+    "kapitel": "kapitel.5",
+    "zuege": 22,
+    "punkteziel": 3400,
+    "sammelziele": [],
+    "hindernisziel": 10,
+    "hindernisse": [
+      {
+        "zeile": 1,
+        "spalte": 1,
+        "schichten": 2
+      },
+      {
+        "zeile": 1,
+        "spalte": 6,
+        "schichten": 2
+      },
+      {
+        "zeile": 6,
+        "spalte": 1,
+        "schichten": 2
+      },
+      {
+        "zeile": 6,
+        "spalte": 6,
+        "schichten": 2
+      },
+      {
+        "zeile": 3,
+        "spalte": 2,
+        "schichten": 2
+      },
+      {
+        "zeile": 4,
+        "spalte": 5,
+        "schichten": 2
+      },
+      {
+        "zeile": 2,
+        "spalte": 4,
+        "schichten": 2
+      },
+      {
+        "zeile": 5,
+        "spalte": 3,
+        "schichten": 2
+      },
+      {
+        "zeile": 0,
+        "spalte": 3,
+        "schichten": 2
+      },
+      {
+        "zeile": 7,
+        "spalte": 4,
+        "schichten": 2
+      }
+    ],
+    "sterne": [
+      3400,
+      3909,
+      4590
+    ],
+    "hintergrund": "kosmos",
+    "tutorial": false
+  },
+  {
+    "id": 18,
+    "kapitel": "kapitel.5",
+    "zuege": 21,
+    "punkteziel": 3600,
+    "sammelziele": [
+      {
+        "typ": 6,
+        "menge": 18
+      }
+    ],
+    "hindernisziel": 10,
+    "hindernisse": [
+      {
+        "zeile": 1,
+        "spalte": 1,
+        "schichten": 1
+      },
+      {
+        "zeile": 1,
+        "spalte": 6,
+        "schichten": 1
+      },
+      {
+        "zeile": 6,
+        "spalte": 1,
+        "schichten": 1
+      },
+      {
+        "zeile": 6,
+        "spalte": 6,
+        "schichten": 1
+      },
+      {
+        "zeile": 3,
+        "spalte": 2,
+        "schichten": 1
+      },
+      {
+        "zeile": 4,
+        "spalte": 5,
+        "schichten": 1
+      },
+      {
+        "zeile": 2,
+        "spalte": 4,
+        "schichten": 1
+      },
+      {
+        "zeile": 5,
+        "spalte": 3,
+        "schichten": 1
+      },
+      {
+        "zeile": 0,
+        "spalte": 3,
+        "schichten": 1
+      },
+      {
+        "zeile": 7,
+        "spalte": 4,
+        "schichten": 1
+      }
+    ],
+    "sterne": [
+      3600,
+      4140,
+      4860
+    ],
+    "hintergrund": "kosmos",
+    "tutorial": false
+  },
+  {
+    "id": 19,
+    "kapitel": "kapitel.5",
+    "zuege": 20,
+    "punkteziel": 3800,
+    "sammelziele": [],
+    "hindernisziel": 12,
+    "hindernisse": [
+      {
+        "zeile": 1,
+        "spalte": 1,
+        "schichten": 2
+      },
+      {
+        "zeile": 1,
+        "spalte": 6,
+        "schichten": 2
+      },
+      {
+        "zeile": 6,
+        "spalte": 1,
+        "schichten": 2
+      },
+      {
+        "zeile": 6,
+        "spalte": 6,
+        "schichten": 2
+      },
+      {
+        "zeile": 3,
+        "spalte": 2,
+        "schichten": 2
+      },
+      {
+        "zeile": 4,
+        "spalte": 5,
+        "schichten": 2
+      },
+      {
+        "zeile": 2,
+        "spalte": 4,
+        "schichten": 2
+      },
+      {
+        "zeile": 5,
+        "spalte": 3,
+        "schichten": 2
+      },
+      {
+        "zeile": 0,
+        "spalte": 3,
+        "schichten": 2
+      },
+      {
+        "zeile": 7,
+        "spalte": 4,
+        "schichten": 2
+      },
+      {
+        "zeile": 3,
+        "spalte": 7,
+        "schichten": 2
+      },
+      {
+        "zeile": 4,
+        "spalte": 0,
+        "schichten": 2
+      }
+    ],
+    "sterne": [
+      3800,
+      4370,
+      5130
+    ],
+    "hintergrund": "kosmos",
+    "tutorial": false
+  },
+  {
+    "id": 20,
+    "kapitel": "kapitel.5",
+    "zuege": 20,
+    "punkteziel": 4000,
+    "sammelziele": [
+      {
+        "typ": 0,
+        "menge": 20
+      }
+    ],
+    "hindernisziel": 12,
+    "hindernisse": [
+      {
+        "zeile": 1,
+        "spalte": 1,
+        "schichten": 2
+      },
+      {
+        "zeile": 1,
+        "spalte": 6,
+        "schichten": 2
+      },
+      {
+        "zeile": 6,
+        "spalte": 1,
+        "schichten": 2
+      },
+      {
+        "zeile": 6,
+        "spalte": 6,
+        "schichten": 2
+      },
+      {
+        "zeile": 3,
+        "spalte": 2,
+        "schichten": 2
+      },
+      {
+        "zeile": 4,
+        "spalte": 5,
+        "schichten": 2
+      },
+      {
+        "zeile": 2,
+        "spalte": 4,
+        "schichten": 2
+      },
+      {
+        "zeile": 5,
+        "spalte": 3,
+        "schichten": 2
+      },
+      {
+        "zeile": 0,
+        "spalte": 3,
+        "schichten": 2
+      },
+      {
+        "zeile": 7,
+        "spalte": 4,
+        "schichten": 2
+      },
+      {
+        "zeile": 3,
+        "spalte": 7,
+        "schichten": 2
+      },
+      {
+        "zeile": 4,
+        "spalte": 0,
+        "schichten": 2
+      }
+    ],
+    "sterne": [
+      4000,
+      4600,
+      5400
+    ],
+    "hintergrund": "kosmos",
+    "tutorial": false
+  }
+]

@@ -1,0 +1,592 @@
+"""Gezeichnete Oberflaeche und eigenstaendige Figurenportraets."""
+
+import math
+import pygame
+from functools import lru_cache
+from spiel.ressourcen import pfad_zu_ressource
+
+from spiel.sprache import Sprache
+
+BREITE = 1280
+HOEHE = 720
+FARBEN_FIGUREN = (
+    (65, 224, 242),
+    (161, 220, 255),
+    (255, 128, 188),
+    (167, 139, 250),
+    (255, 212, 119),
+    (119, 239, 183),
+    (255, 133, 122),
+)
+HAAR_FARBEN = (
+    (32, 90, 150),
+    (214, 235, 248),
+    (193, 91, 145),
+    (90, 67, 151),
+    (42, 44, 63),
+    (42, 139, 136),
+    (176, 54, 65),
+)
+DUNKEL = (7, 23, 50)
+NACHT = (12, 39, 78)
+TUERKIS = (25, 200, 197)
+CYAN = (96, 231, 255)
+GOLD = (255, 212, 119)
+WEISS = (238, 249, 255)
+
+
+class Darstellung:
+    """Enthaelt ausschliesslich Funktionen zum Zeichnen und Formatieren."""
+
+    def __init__(self) -> None:
+        self.zeit = 0.0
+        self.reduziert = False
+        self._schriften: dict[int, pygame.font.Font] = {}
+        self._sterne = [
+            (
+                (index * 197 + 31) % BREITE,
+                (index * 113 + 17) % HOEHE,
+                1 + index % 3,
+                index * 0.73,
+            )
+            for index in range(48)
+        ]
+
+    def schrift(self, groesse: int) -> pygame.font.Font:
+        if groesse not in self._schriften:
+            self._schriften[groesse] = pygame.font.SysFont("segoeui,dejavusans,arial", groesse)
+        return self._schriften[groesse]
+
+    @lru_cache(maxsize=256)
+    def _schriftbild(self, inhalt, groesse, farbe):
+        return self.schrift(groesse).render(inhalt, True, farbe)
+
+    @lru_cache(maxsize=32)
+    def _originalbild(self, name):
+        """Lädt Medien einmalig; fehlende Bilder behalten den gezeichneten Ersatz."""
+        try:
+            return pygame.image.load(str(pfad_zu_ressource("medien", "grafiken", name))).convert_alpha()
+        except (OSError, pygame.error):
+            return None
+
+    @lru_cache(maxsize=256)
+    def _bildgroesse(self, name, breite, hoehe):
+        original = self._originalbild(name)
+        return pygame.transform.smoothscale(original, (breite, hoehe)) if original else None
+
+    def bild(self, oberflaeche, name, rechteck):
+        bild = self._bildgroesse(name, max(1, rechteck.width), max(1, rechteck.height))
+        if bild is None:
+            return False
+        oberflaeche.blit(bild, rechteck)
+        return True
+
+    @lru_cache(maxsize=12)
+    def _hintergrundbild(self, thema):
+        bild = self._bildgroesse(f"{thema}.jpg", BREITE + 24, HOEHE + 24)
+        if bild is None:
+            return None
+        bild = bild.copy()
+        abdunklung = pygame.Surface(bild.get_size(), pygame.SRCALPHA)
+        abdunklung.fill((4, 17, 48, 65 if thema in ("shop", "kosmos") else 82))
+        bild.blit(abdunklung, (0,0))
+        return bild
+
+    @lru_cache(maxsize=128)
+    def _tastengrund(self, breite, hoehe, aktiv, deaktiviert):
+        bild = pygame.Surface((breite, hoehe), pygame.SRCALPHA)
+        start = (75, 38, 125) if aktiv else (20, 72, 120)
+        ende = (16, 136, 155) if aktiv else (23, 45, 93)
+        if deaktiviert:
+            start, ende = (45, 52, 70), (25, 30, 48)
+        for y in range(hoehe):
+            t = y / max(1, hoehe-1)
+            farbe = tuple(round(a+(b-a)*t) for a,b in zip(start,ende))
+            pygame.draw.line(bild, farbe, (0,y), (breite,y))
+        maske = pygame.Surface(bild.get_size(), pygame.SRCALPHA)
+        pygame.draw.rect(maske, (255,255,255,255), maske.get_rect(), border_radius=14)
+        bild.blit(maske,(0,0),special_flags=pygame.BLEND_RGBA_MULT)
+        return bild
+
+    def text(
+        self,
+        oberflaeche: pygame.Surface,
+        inhalt: str,
+        position: tuple[int, int],
+        groesse: int = 20,
+        farbe: tuple[int, int, int] = WEISS,
+        zentriert: bool = False,
+    ) -> pygame.Rect:
+        bild = self._schriftbild(inhalt, groesse, farbe)
+        rechteck = bild.get_rect()
+        if zentriert:
+            rechteck.center = position
+        else:
+            rechteck.topleft = position
+        oberflaeche.blit(bild, rechteck)
+        return rechteck
+
+    def text_umgebrochen(
+        self,
+        oberflaeche: pygame.Surface,
+        inhalt: str,
+        position: tuple[int, int],
+        max_breite: int,
+        groesse: int = 20,
+        farbe: tuple[int, int, int] = WEISS,
+    ) -> list[pygame.Rect]:
+        schrift = self.schrift(groesse)
+        zeilen: list[str] = []
+        zeile = ""
+        for wort in inhalt.replace("\n", " \n ").split(" "):
+            if wort == "\n":
+                zeilen.append(zeile)
+                zeile = ""
+                continue
+            kandidat = f"{zeile} {wort}".strip()
+            if zeile and schrift.size(kandidat)[0] > max_breite:
+                zeilen.append(zeile)
+                zeile = wort
+            else:
+                zeile = kandidat
+        if zeile:
+            zeilen.append(zeile)
+
+        rechtecke = []
+        for index, textzeile in enumerate(zeilen):
+            bild = self._schriftbild(textzeile, groesse, farbe)
+            rechteck = bild.get_rect(topleft=(position[0], position[1] + index * (groesse + 4)))
+            oberflaeche.blit(bild, rechteck)
+            rechtecke.append(rechteck)
+        return rechtecke
+
+    @staticmethod
+    def panel(
+        oberflaeche: pygame.Surface,
+        rechteck: pygame.Rect,
+        fuellung: tuple[int, int, int] = (13, 43, 82),
+        rand: tuple[int, int, int] = (58, 158, 194),
+        radius: int = 18,
+    ) -> None:
+        pygame.draw.rect(oberflaeche, (4, 12, 32), rechteck.move(0, 5), border_radius=radius)
+        pygame.draw.rect(oberflaeche, fuellung, rechteck, border_radius=radius)
+        pygame.draw.rect(oberflaeche, rand, rechteck, 2, border_radius=radius)
+
+    def taste(
+        self,
+        oberflaeche: pygame.Surface,
+        rechteck: pygame.Rect,
+        inhalt: str,
+        aktiv: bool = False,
+        deaktiviert: bool = False,
+        groesse: int = 20,
+    ) -> None:
+        if deaktiviert:
+            hintergrund = (24, 39, 66)
+            rand = (64, 82, 111)
+            farbe = (142, 157, 177)
+        elif aktiv:
+            hintergrund = (20, 109, 141)
+            rand = CYAN
+            farbe = WEISS
+        else:
+            hintergrund = (18, 62, 105)
+            rand = (67, 148, 181)
+            farbe = (218, 242, 255)
+        ziel = rechteck.inflate(4, 2) if aktiv and not deaktiviert and not self.reduziert else rechteck
+        oberflaeche.blit(self._tastengrund(ziel.width, ziel.height, aktiv, deaktiviert), ziel)
+        pygame.draw.rect(oberflaeche, rand, ziel, 2, border_radius=14)
+        if aktiv and not self.reduziert and not deaktiviert:
+            x = ziel.x + 12 + int((self.zeit * 74) % max(1, ziel.width - 24))
+            pygame.draw.line(oberflaeche, (175, 249, 246), (x, ziel.y+4), (min(ziel.right-10,x+23), ziel.y+4), 2)
+        while groesse > 11 and self.schrift(groesse).size(inhalt)[0] > rechteck.width - 12:
+            groesse -= 1
+        self.text(
+            oberflaeche,
+            inhalt,
+            rechteck.center,
+            groesse,
+            farbe,
+            zentriert=True,
+        )
+
+    def hintergrund(
+        self,
+        oberflaeche: pygame.Surface,
+        zeit: float,
+        reduziert: bool = False,
+        thema: str = "kosmos",
+    ) -> None:
+        self.zeit, self.reduziert = zeit, reduziert
+        bild = self._hintergrundbild(thema)
+        if bild is not None:
+            versatz_x = 0 if reduziert else int(math.sin(zeit * .14)*10)
+            versatz_y = 0 if reduziert else int(math.cos(zeit * .11)*8)
+            oberflaeche.blit(bild, (-12+versatz_x, -12+versatz_y))
+            if not reduziert:
+                for index in range(42):
+                    x = int((index * 197 + zeit * (10+index%4*4)) % BREITE)
+                    y = int((index * 113 + zeit*(6+index%3*3)) % HOEHE)
+                    radius = 1+index%3
+                    farbe = ((255,161,211),(99,242,235),(255,221,157))[index%3]
+                    if index % 4 == 0:
+                        pygame.draw.polygon(oberflaeche, farbe, [(x,y-5),(x+3,y),(x,y+5),(x-3,y)])
+                    else:
+                        pygame.draw.circle(oberflaeche, farbe, (x,y), radius)
+            return
+        paletten = {
+            "kirschblueten": ((13, 30, 65), (77, 61, 110), (24, 58, 91)),
+            "wald": ((7, 37, 61), (20, 92, 102), (15, 72, 98)),
+            "unterwasser": ((4, 31, 72), (16, 97, 137), (14, 77, 120)),
+            "himmel": ((13, 32, 75), (63, 117, 171), (26, 83, 134)),
+            "kosmos": ((7, 23, 50), (12, 39, 78), (16, 86, 126)),
+        }
+        startfarbe, endfarbe, landschaft = paletten.get(thema, paletten["kosmos"])
+        oberflaeche.fill(startfarbe)
+        for index in range(30):
+            anteil = index / 29
+            farbe = (
+                int(startfarbe[0] + (endfarbe[0] - startfarbe[0]) * anteil),
+                int(startfarbe[1] + (endfarbe[1] - startfarbe[1]) * anteil),
+                int(startfarbe[2] + (endfarbe[2] - startfarbe[2]) * anteil),
+            )
+            pygame.draw.rect(
+                oberflaeche,
+                farbe,
+                pygame.Rect(0, index * 24, BREITE, 25),
+            )
+        for index, (x, y, radius, phase) in enumerate(self._sterne):
+            bewegung = 0 if reduziert else math.sin(zeit * 0.8 + phase) * 5
+            alpha = 115 + int(70 * math.sin(zeit * 1.2 + phase))
+            farbe = (80, 196, 224) if index % 3 else (255, 214, 160)
+            pygame.draw.circle(
+                oberflaeche,
+                farbe,
+                (int(x), int(y + bewegung)),
+                radius,
+            )
+            if alpha > 165 and radius > 2:
+                pygame.draw.circle(
+                    oberflaeche, (180, 236, 255), (int(x), int(y + bewegung)), 1
+                )
+        pygame.draw.ellipse(
+            oberflaeche,
+            landschaft,
+            pygame.Rect(-180, 505, 780, 320),
+        )
+        pygame.draw.ellipse(
+            oberflaeche,
+            tuple(min(255, kanal + 7) for kanal in landschaft),
+            pygame.Rect(640, 535, 830, 270),
+        )
+        pygame.draw.arc(
+            oberflaeche,
+            (41, 141, 174),
+            pygame.Rect(180, 40, 920, 600),
+            0.2,
+            2.8,
+            2,
+        )
+        if not reduziert:
+            for index in range(10):
+                x = int((index * 149 + zeit * (9 + index % 3)) % BREITE)
+                y = int((index * 79 + math.sin(zeit + index) * 25) % HOEHE)
+                pygame.draw.circle(oberflaeche, (100, 206, 211), (x, y), 2)
+
+    @staticmethod
+    def stern(oberflaeche, mitte, radius, aktiv=True, leuchten=False):
+        """Zeichnet einen echten fünfeckigen Stern, unabhängig vom Schriftzeichensatz."""
+        radius=max(2,int(radius))
+        x,y=mitte
+        def kontur(r,phase=-math.pi/2):
+            return [(round(x+math.cos(phase+i*math.pi/5)*r*(1 if i%2==0 else .44)),
+                     round(y+math.sin(phase+i*math.pi/5)*r*(1 if i%2==0 else .44))) for i in range(10)]
+        if aktiv and leuchten:
+            pygame.draw.circle(oberflaeche,(54,53,88),mitte,radius+8)
+            pygame.draw.circle(oberflaeche,(130,105,66),mitte,radius+4,2)
+        punkte=kontur(radius)
+        pygame.draw.polygon(oberflaeche,(255,190,57) if aktiv else (36,49,78),punkte)
+        pygame.draw.polygon(oberflaeche,(255,239,169) if aktiv else (113,135,166),punkte,max(1,radius//10))
+        if aktiv and radius>=9:
+            pygame.draw.polygon(oberflaeche,(255,225,129),
+            [(x,y),(x,y-radius+3),punkte[1],punkte[2]])
+
+    @staticmethod
+    def flagge(oberflaeche, rechteck, sprache):
+        """Deutschland und Großbritannien: gezeichnet statt Emoji."""
+        r=rechteck
+        if sprache=="de":
+            for i,farbe in enumerate(((15,18,24),(221,34,48),(255,202,45))):
+                oben=r.y+round(i*r.height/3);unten=r.y+round((i+1)*r.height/3)
+                pygame.draw.rect(oberflaeche,farbe,pygame.Rect(r.x,oben,r.width,unten-oben))
+        else:
+            pygame.draw.rect(oberflaeche,(20,41,95),r)
+            alt=oberflaeche.get_clip();oberflaeche.set_clip(r)
+            pygame.draw.line(oberflaeche,(255,255,255),r.topleft,r.bottomright,max(2,r.height//4))
+            pygame.draw.line(oberflaeche,(255,255,255),r.topright,r.bottomleft,max(2,r.height//4))
+            pygame.draw.line(oberflaeche,(195,24,49),r.topleft,r.bottomright,max(1,r.height//9))
+            pygame.draw.line(oberflaeche,(195,24,49),r.topright,r.bottomleft,max(1,r.height//9))
+            pygame.draw.line(oberflaeche,(255,255,255),(r.centerx,r.top),(r.centerx,r.bottom),max(3,r.height//3))
+            pygame.draw.line(oberflaeche,(255,255,255),(r.left,r.centery),(r.right,r.centery),max(3,r.height//3))
+            pygame.draw.line(oberflaeche,(195,24,49),(r.centerx,r.top),(r.centerx,r.bottom),max(2,r.height//5))
+            pygame.draw.line(oberflaeche,(195,24,49),(r.left,r.centery),(r.right,r.centery),max(2,r.height//5))
+            oberflaeche.set_clip(alt)
+        pygame.draw.rect(oberflaeche,(222,235,248),r,1)
+
+    def spezialsymbol(self, oberflaeche, mitte, radius, spezial):
+        """Ein sichtbares Symbol pro Fähigkeit, auch bei fehlenden Schriftzeichen."""
+        r=max(3,int(radius));x,y=mitte
+        farbe={"linie_h":(88,242,255),"linie_v":(88,242,255),"aura":(255,215,103),"explosion":(255,126,180),"diagonal":(151,251,182),"kreuz":(200,158,255),"nova":(255,144,107)}.get(spezial,GOLD)
+        pygame.draw.circle(oberflaeche,(8,22,47),mitte,r)
+        pygame.draw.circle(oberflaeche,farbe,mitte,r,max(1,r//5))
+        d=max(2,r-3);breite=max(1,r//5)
+        if spezial in ("linie_h","linie_v","kreuz","diagonal"):
+            linien=[]
+            if spezial in ("linie_h","kreuz"): linien.append(((x-d,y),(x+d,y)))
+            if spezial in ("linie_v","kreuz"): linien.append(((x,y-d),(x,y+d)))
+            if spezial=="diagonal":
+                e=max(1,int(d*.70))
+                linien=[((x-e,y-e),(x+e,y+e)),((x-e,y+e),(x+e,y-e))]
+            for anfang,ende in linien:
+                pygame.draw.line(oberflaeche,farbe,anfang,ende,breite+1)
+        elif spezial=="aura":
+            self.stern(oberflaeche,mitte,d,True)
+        elif spezial=="nova":
+            pygame.draw.circle(oberflaeche,farbe,mitte,d,1)
+            self.stern(oberflaeche,mitte,max(2,d-1),True)
+        else:
+            punkte=[(round(x+math.cos(i*math.pi/4)*d*(1 if i%2==0 else .4)),round(y+math.sin(i*math.pi/4)*d*(1 if i%2==0 else .4))) for i in range(8)]
+            pygame.draw.polygon(oberflaeche,farbe,punkte)
+        return farbe
+
+    def portraet(
+        self,
+        oberflaeche: pygame.Surface,
+        rechteck: pygame.Rect,
+        typ: int,
+        zeit: float = 0.0,
+        ausgewaehlt: bool = False,
+        spezial: str | None = None,
+        reduziert: bool = False,
+    ) -> None:
+        """Zeichnet unterscheidbare, nicht-sexualisierte Fantasy-Gesichter."""
+        typ = max(0, min(6, typ))
+        farbe = FARBEN_FIGUREN[typ]
+        haar = HAAR_FARBEN[typ]
+        if self.bild(oberflaeche, f"figur_{typ}.jpg", rechteck):
+            rand = max(1, rechteck.width // 30)
+            if ausgewaehlt:
+                rand = 3 if reduziert else 3 + int((math.sin(zeit*7)+1)*1.5)
+            pygame.draw.rect(oberflaeche, farbe, rechteck, rand, border_radius=3)
+            if spezial:
+                radius=max(6,rechteck.width//5)
+                mitte=(rechteck.right-radius-1,rechteck.y+radius+1)
+                farbe=self.spezialsymbol(oberflaeche,mitte,radius,spezial)
+                pygame.draw.rect(oberflaeche,farbe,rechteck,max(2,rand),border_radius=3)
+                if not reduziert and rechteck.width>=30:
+                    pygame.draw.circle(oberflaeche,farbe,(rechteck.x+5,rechteck.bottom-5),2+int((math.sin(zeit*7)+1)*1.3))
+            return
+        pygame.draw.rect(
+            oberflaeche,
+            (11, 34, 69),
+            rechteck,
+            border_radius=max(7, rechteck.width // 5),
+        )
+        pygame.draw.rect(
+            oberflaeche,
+            farbe if ausgewaehlt else (47, 105, 150),
+            rechteck,
+            (
+                3
+                if reduziert
+                else 3 + int((math.sin(zeit * 7) + 1) / 2)
+            )
+            if ausgewaehlt
+            else 1,
+            border_radius=max(7, rechteck.width // 5),
+        )
+        padding = max(4, rechteck.width // 12)
+        innen = rechteck.inflate(-padding * 2, -padding * 2)
+        mitte_x = innen.centerx
+        kopf_breite = int(innen.width * 0.63)
+        kopf_hoehe = int(innen.height * 0.71)
+        kopf = pygame.Rect(
+            mitte_x - kopf_breite // 2,
+            innen.y + int(innen.height * 0.17),
+            kopf_breite,
+            kopf_hoehe,
+        )
+
+        pygame.draw.ellipse(
+            oberflaeche,
+            haar,
+            pygame.Rect(
+                kopf.x - kopf_breite * 0.08,
+                kopf.y - kopf_hoehe * 0.17,
+                kopf_breite * 1.16,
+                kopf_hoehe * 0.67,
+            ),
+        )
+        pygame.draw.ellipse(oberflaeche, (255, 223, 199), kopf)
+        pygame.draw.rect(
+            oberflaeche,
+            (39, 143, 166),
+            pygame.Rect(
+                mitte_x - kopf_breite * 0.34,
+                kopf.bottom - kopf_hoehe * 0.13,
+                kopf_breite * 0.68,
+                max(4, kopf_hoehe * 0.18),
+            ),
+            border_radius=4,
+        )
+
+        auge_y = kopf.y + int(kopf.height * 0.52)
+        auge_offset = int(kopf.width * 0.22)
+        auge_radius = max(2, int(rechteck.width * 0.035))
+        for auge_x in (mitte_x - auge_offset, mitte_x + auge_offset):
+            pygame.draw.ellipse(
+                oberflaeche,
+                (42, 68, 96),
+                pygame.Rect(
+                    auge_x - auge_radius,
+                    auge_y - auge_radius,
+                    auge_radius * 2,
+                    auge_radius * 2,
+                ),
+            )
+            pygame.draw.circle(
+                oberflaeche,
+                (255, 255, 255),
+                (auge_x - 1, auge_y - 1),
+                max(1, auge_radius // 3),
+            )
+
+        stirn = [
+            (kopf.left, kopf.top + kopf.height * 0.42),
+            (kopf.left + kopf.width * 0.08, kopf.top + kopf.height * 0.02),
+            (kopf.centerx, kopf.top + kopf.height * 0.20),
+            (kopf.right - kopf.width * 0.05, kopf.top - kopf.height * 0.02),
+            (kopf.right, kopf.top + kopf.height * 0.42),
+            (kopf.centerx, kopf.top + kopf.height * 0.35),
+        ]
+        pygame.draw.polygon(oberflaeche, haar, stirn)
+        if typ == 2:
+            for versatz in (-1, 1):
+                pygame.draw.circle(
+                    oberflaeche,
+                    haar,
+                    (
+                        int(kopf.centerx + versatz * kopf.width * 0.54),
+                        int(kopf.centery + kopf.height * 0.04),
+                    ),
+                    max(3, int(kopf.width * 0.22)),
+                )
+        elif typ == 3:
+            pygame.draw.ellipse(
+                oberflaeche,
+                haar,
+                pygame.Rect(kopf.right - 4, kopf.y, kopf.width * 0.4, kopf.height),
+            )
+        elif typ == 4:
+            pygame.draw.polygon(
+                oberflaeche,
+                farbe,
+                [
+                    (kopf.left, kopf.y - 2),
+                    (kopf.left + kopf.width * 0.36, kopf.y - 7),
+                    (kopf.left + kopf.width * 0.50, kopf.y + 3),
+                    (kopf.left + kopf.width * 0.63, kopf.y - 5),
+                    (kopf.right, kopf.y + 3),
+                ],
+            )
+        elif typ == 5:
+            pygame.draw.circle(
+                oberflaeche,
+                (214, 246, 255),
+                (int(mitte_x - kopf.width * 0.23), auge_y),
+                max(4, int(kopf.width * 0.16)),
+                2,
+            )
+            pygame.draw.circle(
+                oberflaeche,
+                (214, 246, 255),
+                (int(mitte_x + kopf.width * 0.23), auge_y),
+                max(4, int(kopf.width * 0.16)),
+                2,
+            )
+        elif typ == 6:
+            pygame.draw.polygon(
+                oberflaeche,
+                farbe,
+                [
+                    (kopf.left + kopf.width * 0.2, kopf.bottom - 3),
+                    (kopf.right - kopf.width * 0.08, kopf.bottom - 3),
+                    (kopf.right + 4, innen.bottom),
+                    (kopf.left + kopf.width * 0.2, innen.bottom),
+                ],
+            )
+
+        if typ == 0:
+            pygame.draw.arc(
+                oberflaeche,
+                CYAN,
+                pygame.Rect(kopf.left + 2, kopf.top + 2, kopf.width * 0.28, kopf.height * 0.19),
+                0.15,
+                2.8,
+                max(2, rechteck.width // 18),
+            )
+        elif typ == 1:
+            pygame.draw.polygon(
+                oberflaeche,
+                (223, 248, 255),
+                [
+                    (kopf.centerx, kopf.top - 5),
+                    (kopf.centerx - 4, kopf.top + 1),
+                    (kopf.centerx - 1, kopf.top + 4),
+                    (kopf.centerx + 4, kopf.top + 1),
+                ],
+            )
+        elif typ == 2:
+            pygame.draw.circle(
+                oberflaeche, (255, 203, 222), (kopf.centerx, kopf.top + 4), max(3, rechteck.width // 16)
+            )
+        elif typ == 3:
+            pygame.draw.circle(
+                oberflaeche,
+                (245, 222, 255),
+                (kopf.right - 2, kopf.top + 5),
+                max(4, rechteck.width // 13),
+                2,
+            )
+
+        if spezial:
+            radius=max(6,rechteck.width//5)
+            self.spezialsymbol(oberflaeche,(rechteck.right-radius-1,rechteck.y+radius+1),radius,spezial)
+
+    def powerup_symbol(
+        self, oberflaeche: pygame.Surface, rechteck: pygame.Rect, name: str
+    ) -> None:
+        if self.bild(oberflaeche, f"{name}.jpg", rechteck):
+            return
+        zentrum = rechteck.center
+        if name == "hammer":
+            pygame.draw.line(
+                oberflaeche, (207, 151, 94), (zentrum[0] - 8, zentrum[1] + 10), (zentrum[0] + 10, zentrum[1] - 10), 6
+            )
+            pygame.draw.rect(
+                oberflaeche, GOLD, pygame.Rect(zentrum[0] - 11, zentrum[1] - 14, 24, 11), border_radius=4
+            )
+        elif name == "zeitkristall":
+            pygame.draw.polygon(
+                oberflaeche, (158, 238, 255), [
+                    (zentrum[0], zentrum[1] - 16), (zentrum[0] + 12, zentrum[1]),
+                    (zentrum[0], zentrum[1] + 16), (zentrum[0] - 12, zentrum[1]),
+                ]
+            )
+            pygame.draw.line(oberflaeche, WEISS, (zentrum[0], zentrum[1] - 11), (zentrum[0], zentrum[1] + 11), 2)
+        else:
+            pygame.draw.circle(oberflaeche, GOLD, zentrum, 15, 2)
+            pygame.draw.arc(
+                oberflaeche, CYAN, pygame.Rect(zentrum[0] - 10, zentrum[1] - 10, 20, 20), 0.4, 5.2, 3
+            )
+            pygame.draw.circle(oberflaeche, WEISS, (zentrum[0] + 4, zentrum[1] - 4), 3)
