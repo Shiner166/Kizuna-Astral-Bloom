@@ -1,0 +1,187 @@
+# KIZUNA: Astral Bloom
+**Connect. Awaken. Shine.**
+
+Ein eigenständiges, offline spielbares Anime-Match-3-Spiel in Python und Pygame. Die überarbeitete Fassung verwendet den ursprünglichen KIZUNA-Titelentwurf, sieben eigene Anime-Porträts, fünf Kapitel-Hintergründe und einen illustrierten magischen Shop.
+
+## Start unter Windows / VS Code
+
+**Portable Version:** Das komplette Windows-64-Bit-Archiv entpacken und `Kizuna-Start.exe` doppelt anklicken. Python und Pygame sind in `runtime/` enthalten. In der Quellcode-Version sucht derselbe Starter eine bereits eingerichtete Python-/Pygame-Umgebung; alternativ mit VS Code starten. Die EXE ist nicht digital signiert; Windows wurde hier nicht nativ getestet.
+
+
+Entpacke das ZIP-Archiv in einen neuen Ordner und öffne den Ordner `Kizuna-Astral-Bloom` in VS Code. Voraussetzung: Python 3.12.
+
+Im VS-Code-Terminal:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe main.py
+```
+
+Alternativ bei bereits eingerichtetem Pygame: `python main.py`.
+
+**Hinweise:** Die erste Sprache ist Englisch. Oben rechts im Hauptmenü oder in den Einstellungen lässt sich jederzeit auf Deutsch wechseln. Eine bereits gespeicherte Sprachwahl bleibt erhalten. Spielstände werden wie zuvor im benutzerspezifischen Ordner `KizunaAstralBloom` gespeichert. Der neue Projektordner enthält keine Spielstände. Sicherung deines bisherigen Git-Projekts vor einer Übernahme empfohlen; die vorhandene `.github/copilot-instructions.md` behalten.
+
+## Bedienung
+
+- Zwei benachbarte Porträts anklicken, ein Porträt mit der Maus in eine Richtung ziehen oder per Pfeiltasten und Enter auswählen.
+- Drei oder mehr gleiche Porträts in einer Reihe kombinieren. Spezialfiguren und Kaskaden erhöhen die Chancen auf hohe Punktzahlen.
+- Goldene Rahmen markieren einen gültigen Zug. Ungültige Tausche werden animiert zurückgenommen.
+- Esc: Pause / zurück; F11: Vollbild; 1, 2, 3: vorhandene Power-ups benutzen.
+- In den Einstellungen können Musik, Effekte und reduzierte Bewegung eingestellt werden.
+
+## Version 7 – Eclipse of the Guardians
+
+Neues visuelles Desktop-Update. Die Kampagne bleibt bei 20 Leveln und sieben Figuren; alle bisherigen Modi, Stimmen, Spielstände und fünf Weltmusikstücke bleiben erhalten.
+
+### Das neue Hauptmenü und die animierte Weltkarte
+- Vollflächiges neues Anime-Ensemble-Motiv aller sieben Charaktere. Das ursprüngliche KIZUNA-Cover bleibt unverändert. Neu gestaltet: große Starttaste mit Lichtschweif, handgezeichnete Funktionszeichen, Spielerprofil, animierte Charakterdialoge, Parallax-Bewegung und Blüten.
+- Eine zusammenhängende illustrierte Karte mit fünf schwebenden Reichen, abgestuften Levelpfaden, leuchtenden freigeschalteten Reisestrecken, Boss-Siegeln, Sternen und Schloss-Symbolen. Der nächste Level pulsiert. Alle 20 Level bleiben direkt anklickbar.
+- Alle Animationen respektieren die Einstellung für reduzierte Bewegung.
+
+### Boss-Kämpfe: Level 4, 8, 12, 16, 20
+- Fünf neue gefährliche Original-Wächter, jeweils eigene Illustration, große Arena, Einführungsdialog, Angriffsmuster und Farbwelt. Die Figur ist jetzt nahezu die gesamte rechte Bildhälfte statt nur ein kleines Seitenporträt.
+- Team startet mit **100 LP**. Ein gültiger Zug zählt die Angriffsuhr herunter. Angriffe erfolgen zunächst alle vier gültigen Züge, nach einem Angriff in Phase 2 alle drei. Ungültige Tausche werden nicht bestraft.
+- Bei halben Boss-LP beginnt Phase 2: höhere Schadenswerte (20 bis 30 statt 14 bis 24), größere sichtbare Aura.
+- Der letzte Zug vor einem angekündigten Angriff ist die Verteidigung: kombiniere die angezeigte Schwäche oder erzeuge/aktiviere eine Astralkraft. Ein erfolgreicher Block verhindert Schaden und bringt Bonuspunkte; ansonsten verliert das Team LP und der Boss aktiviert seinen Schild.
+- Der Schild halbiert normalen Schaden und kann durch die angegebene Schwäche oder eine aktivierte Astralkraft gebrochen werden. Ein gefallener Wächter liefert einmalig einen Bonus in Höhe von 25 Prozent des Level-Punktziels. Die übrigen Levelziele müssen weiterhin erfüllt werden.
+- Die beiden letzten Bosslevel (16 und 20) haben für den zusätzlichen Kampf 26 bzw. 27 Züge. Punkt-, Stern- und Sammelziele sind unverändert.
+- Neu komponierter, zyklischer Boss-Soundtrack »Eclipse of the Guardians« (1:26), mit rhythmischem Streicher-/Percussion-Motiv. Im Soundtrack-Player ist er ebenfalls auswählbar. Jede der fünf Attacken hat einen eigenen animierten Energieeffekt, mit Angriffsklang bzw. Abwehrklang; reduzierte Bewegung zeigt die lesbare Meldung ohne Vollbild-Effekt.
+- Bei 0 Team-LP endet der Kampf als Niederlage. Keine Zeitstrafe beim Überlegen, keine neuen In-App-Käufe, vollständig offline.
+
+### Prüfung
+30 automatisierte Tests unter Python 3.12 / Pygame 2.6.1 (Linux SDL-Dummy-Treiber), inkl. Angriffslogik, Abwehr, Verlust, ungültige Züge, alle 5 Arenen, Deutsch/Englisch, grafische Ansichten und Audioloading. Eine zusätzliche deterministische Simulation mit kurzer Zugvorschau gewann alle fünf Bosslevel; ein umfangreiches manuelles Balance-Testing unter Windows steht noch aus. Die Windows-Portable-Ausgabe enthält dieselbe Spielversion, dieselben Medien, die vorherige Windows-Laufzeitumgebung und den vorhandenen Starter.
+
+## Version 6 – Bonds of Eternity
+
+Desktop-Update für Windows/PC. Das ursprüngliche Cover, die 20 Kampagnenlevel, sieben Figurentypen, sieben Astralkräfte, Shop, fünf Musikstücke, XP, Missionen und bisherige Spielstände bleiben erhalten.
+
+### Korrekturen und Audio
+
+- **Kristallsiegel:** Die vorher wie leere Felder aussehenden Rauten waren absichtliche Hindernisse. Sie besitzen jetzt eine detaillierte, große Kristallillustration im Feld. Ein bzw. zwei Leuchtpunkte zeigen verbleibende Schichten, goldene Umrandung kennzeichnet zwei Schichten. Kombiniere angrenzende Figuren; nach dem Entfernen wird der Platz gefüllt. Klick auf einen Kristall erklärt seine Funktion, statt ihn auszuwählen. Auch während Fallanimationen bleiben die Kristalle sichtbar.
+- **Startmünzen:** Neue Spielstände beginnen mit 0 Münzen. Bestehende Guthaben bleiben unverändert.
+- **Soundtrack:** Im Spiel werden nur Weltname, Titel, Dauer und Wiedergabestatus angezeigt. Die fünf ursprünglichen Audiodateien bleiben unverändert.
+- **Stimmen:** Fünf fertige japanische, synthetische Reaktionen sind in beiden ZIP-Paketen vorhanden: „Sugoi!“, „Kawaii!“, „Perfect!“, „Kirameke!“ und „Yatta!“. Die mit OpenJTalk/HTS Voice Mei (MMDAgent, Nagoya Institute of Technology, CC BY 3.0) erzeugten und nachbearbeiteten OGG-Dateien liegen unter `medien/stimmen/standard/`. Im Einstellungsmenü kann man alle fünf nacheinander testen; Stimmen bleiben abschaltbar. Eigene heruntergeladene bzw. lizenzierte Clips direkt in `medien/stimmen/` haben Vorrang. Keine Live-Sprecheraufnahme, kein fremder Anime; die frühere optionale OYU-Quelle wird nicht weiterverteilt. Lizenz: `medien/stimmen/standard/QUELLE.txt` und LICENSE-Mei-CC-BY-3.0.txt.
+
+### Erweiterungen
+
+- **Kizuna-Teams:** Unter Spielmodi → Kizuna-Teams werden vier Partnerkombinationen erklärt. Beide benachbarten Figuren müssen eine markierte Astralkraft besitzen. Beim Tausch werden neben der bisherigen Spezialkombination das charakterabhängige Angriffsmuster und 100 zusätzliche Punkte ausgelöst, mit animierter Kizuna-Einblendung.
+  - Aoi + Yuki: Aurora-Flut – beide Reihen und Spalten.
+  - Hana + Kai: Blütenhain – zwei große Bereiche.
+  - Luna + Ren: Mondfinsternis – die beiden Diagonalmuster.
+  - Ren + Akio: Sonnensturm – doppelte Flammenwelle.
+- **Wächter:** Fünf neu illustrierte individuelle Wächter, illustrierte Kampf-Einstiege mit Schwächen und bevorzugten Astralkräften. Jeder fünfte gültige Zug aktiviert ein Schild, das normalen Schaden reduziert und durch einen passenden Charaktertreffer oder eine Astralkraft gebrochen wird. Die grafische Schadensanzeige begleitet Treffer. Der normale Levelabschluss erfordert weiterhin sämtliche Ziele.
+- **Festkostüme und Geschichten:** Sieben neue Anime-Porträts, je eine alternative Festkleidung mit fröhlichem Gesichtsausdruck. Ab 90 Bindungs-XP lässt sich das Festkostüm im Charakteralbum an-/auslegen. Es wird auf dem Spielfeld und im Avatar verwendet; die Grundfarben bleiben erkennbar. Charaktergeschichten haben je zwei freischaltbare Texte (90/300 XP). Bei besonderen Kombinationen reagiert das große Charakterporträt optisch mit einem alternativen Ausdruck.
+- **Endlosmodus:** Ohne Zuglimit, wählbare Welt, freie Rekordjagd. F oder „Rekord speichern & beenden“ beendet den Lauf. Eigene lokale Bestenliste je Spielername, unabhängig von der Kampagne. Keine Nutzung der Shop-Power-ups, kein Münzfarmen.
+- **Festivals:** Vier jederzeit verfügbare lokale Herausforderungen mit individuellen illustrierten Kulissen: Sakura-Festival, Sommerwunderland, Halloween-Geisterwald und Winterzauber. Je 75 Münzen beim ersten erfolgreichen Abschluss, eigene Rekorde; danach kannst du sie erneut spielen, ohne die einmalige Prämie zu verdoppeln.
+- **Levelatelier:** Erstelle eine eigene lokale Vorlage (Welt, Züge, Punkteziel, bis zu zwölf Siegel). Linksklick auf ein Feld wechselt frei → eine Schicht → zwei Schichten → frei. Speichern und Testen sind direkt im Atelier verfügbar, ohne die Kampagne zu verändern.
+- **Lebendige Welten:** Langsamer animierter Tageslichtwechsel, Regen, Schnee, Herbstblätter, Glühwürmchen, schwebende Blüten, Vögel und kleine Fischsilhouetten. Reduzierte Bewegung deaktiviert die aufwendigen atmosphärischen Bewegungen.
+- **Fortschritt:** Atomar gespeicherte lokale Kostümauswahl, Festivalbelohnungen, persönliche Endlos-Rangliste, eigene Vorlage. Alte Spielstände werden ergänzt. Keine Cloud, kein Konto, keine Smartphone-Implementierung.
+
+**Prüfung:** 25 automatisierte Tests unter Python 3.12.16 / Pygame 2.6.1 mit Dummy-SDL, visuelle Renderkontrolle der neuen Bildschirme, Checks der portablen ZIP-Datei und der fünf Stimmen. Ein nativer Windows-Test ist nicht möglich gewesen. Spätere Wächter und Festivallevel benötigen weiterhin menschliche Balance-Tests. Die Figurenanimationen verwenden Standbildvarianten, Lichteffekte und Übergänge statt vollständiger Live2D-/Skelettanimationen. Das Atelier speichert eine eigene Vorlage; mehrere Speicherplätze sind noch nicht vorgesehen. Die frühere Idee, nach Android/iOS zu portieren, wurde bewusst zurückgestellt.
+
+## Version 5 – Living Worlds (historisch)
+
+- **Animiertes Hauptmenü:** Cover bleibt unverändert; neue Glasflächen, bewegte Charakterringe, Spieler-XP, Rang und gewählter Avatar.
+- **Weltkarte:** fünf illustrierte Kapitel mit je vier Leveln, sichtbare Freischaltung, Fortschrittsbalken, Sternwertung, Bestwerte und Ziele. Die fünf Welten besitzen eigene atmosphärische Partikel.
+- **Wächterkämpfe:** Level 4, 8, 12, 16 und 20 enthalten einen eigenen Kapitelwächter mit Lebenspunkten. Kaskaden, erzeugte und aktivierte Astralkräfte verursachen Schaden. Alle bisherigen Levelziele bleiben bestehen – für einen Sieg muss auch der Wächter besiegt sein. Ein grafisches Siegel und eine Lebensanzeige kennzeichnen den Kampf.
+- **Kapitelgeschichte:** kurze illustrierte Einstiege beim ersten Start von Level 5, 9, 13 und 17. Bereits abgeschlossene Kapitel sind beim Update nicht erneut abzuspielen.
+- **Charakteralbum:** alle sieben Porträts mit eigenen Dialogen und sammelbarer Bindungs-XP. Sie entsteht aus im erfolgreich abgeschlossenen Level kombinierten Charakteren. Bei 90 und 300 XP werden automatisch neue Porträtrahmen freigeschaltet. Den Avatar kannst du jederzeit wählen.
+- **Missionen und Erfolge:** drei tägliche Ziele mit einmaligen Münzbelohnungen (1 Sieg, 3 Sterne, 2 eingesetzte Kräfte) sowie acht dauerhafte Erfolge. Fortschritt wird bei erfolgreichen Levelabschlüssen gespeichert; der Tageswechsel folgt der lokalen Systemzeit. Keine Internetverbindung erforderlich.
+- **Bedienung:** zusätzlich zum Anklicken und zur Tastatur können Figuren mit der Maus in Richtung eines Nachbarfelds gezogen werden. Eine native Android/iOS-Version ist noch nicht enthalten.
+- **Musikplayer:** über Weltkarte → Soundtrack alle fünf Stücke direkt anhören, auch noch gesperrte Welten. Die vorhandene Musik bleibt für das Hauptmenü und das erste Kapitel bestehen. Beim Weltwechsel wird automatisch weich aus- und eingeblendet. Kein Neustart zwischen Leveln derselben Welt; in der Pause läuft das Weltstück weiter.
+- **Originalsoundtrack:** fünf Stereo-OGG-Dateien, ca. 13:18 Minuten Gesamtspielzeit, jeweils in Endlosschleife. Die vier neuen Kompositionen wurden ohne fremde Musikaufnahmen mit synthetischen Instrumenten erzeugt.
+
+| Welt | Titel | Dauer | Klangfarben |
+|---|---|---:|---|
+| Der Anfang | Azure Reverie | 2:40 | Sanfte Klänge und Glocken (unverändert) |
+| Magischer Wald | Verdant Whispers | 2:28 | Harfe, Flöte, Streicher |
+| Versunkene Welt | Beneath the Tides | 3:00 | E-Piano, Glasglocken, tiefe Klangflächen |
+| Himmelsreich | Wings of Daybreak | 2:20 | Klavier, Streicher, Harfe |
+| Sternendimension | Echoes of Eternity | 2:49 | Ambient-Pads, Celesta, kosmische Glocken |
+
+Die neuen Titel liegen in `medien/musik/`. Das Kompositionsskript `werkzeuge/komponiere_weltenmusik.py` benötigt NumPy und FFmpeg nur zur Neuerzeugung. Lautstärkepegel wurden technisch geprüft; die subjektive Klangqualität ist noch von dir zu beurteilen. Externe Stimmen bleiben wie bisher optional: Kopiere deine vorhandenen Dateien aus dem alten Ordner nach `medien/stimmen/`.
+
+**Historischer Stand von Version 5:** Spielerfortschritt und Bestenliste blieben lokal. Die in Version 6 umgesetzten Erweiterungen stehen oben. Die späteren Wächterlevel benötigen menschliche Balance- und Spieltests. Der bestehende Fortschritt wird übernommen. Wenn du zwischen verschiedenen Versionen wechselst, können alte Versionen neue Fortschrittsfelder nicht erhalten; sichere deshalb deinen Spielstand.
+
+## Version 4 – Astral Impact
+
+- **Bildschirmweite Spezialeffekte:** neue Astral-Ebene mit farbigen Lichtstrahlen, Ringen, Blüten, Funkeln, Lichtbändern, Supernova-Schockwellen und Anime-Titelleisten inklusive Charakterportrait. Die Effekte entstehen beim Erzeugen UND beim Auslösen einer Kraft. Mehrfachkombinationen und Kaskaden erhalten eigene Einblendungen. Die Effekt-Ebene ist zeitbasiert, pausiert im Pausenmenü, verändert die Spielregeln nicht und lässt sich mit „Reduzierte Bewegung“ deaktivieren. Sie kann mehrere gleichzeitige Spezialauslöser darstellen (maximal vier, um die Grafiklast zu begrenzen).
+- **Sound:** sieben eigene Astralklangfarben, die unabhängig von der Hintergrundmusik abgespielt werden. Japanische Combo-Reaktionsnamen: Sugoi!, Wa, sugoi!, Saikou!. Sprache lässt sich separat abschalten.
+- **Optionale Anime-Stimmen:** das passende kostenlose OYU KAWAII VOICE SAMPLE PACK VOL.1 ist dokumentiert, aber wegen nicht zugänglicher externer Downloads nicht enthalten. Lade das Originalpaket unter https://oyu-bgm.booth.pm/items/6322979 herunter; führe `python werkzeuge/stimmen_importieren.py` aus und wähle die ZIP-Datei. Danach das Spiel neu starten. Die Einstellungen zeigen, ob Stimmen geladen sind, und bieten eine Hörprobe. Details und Lizenz: `medien/stimmen/README.md`. Keine Open-Source/CC0-Audios behauptet.
+- **Größeres Fenster:** Standard 1536 × 864 statt 1280 × 720, mit automatischer Größenanpassung an kleinere Monitore; die interne 16:9-Auflösung bleibt erhalten. F11 schaltet in den Vollbildmodus.
+- **Standardsprache:** Englisch ist für neue Spielstände und als Fallback gesetzt. Eine bewusst gespeicherte Sprachwahl bleibt erhalten.
+- **Tests:** 13 automatisierte Regressionstests, zusätzlich visuelle Kontrolle der gerenderten Spezialeffekte. Die importierten Sprachdateien wurden mit synthetischen Testdateien geprüft; die echten Sprecher-Samples und Windows-Audioausgabe konnten hier nicht gehört werden.
+
+## Version 3 – Astral Awakening
+
+- **Sterne:** echte gezeichnete Sternsymbole statt fehlender Unicode-Zeichen, animierte Vergabe mit Klang. Im Level und im Levelmenü sind die Punkteschwellen sichtbar. Für jeden Stern müssen sämtliche Levelziele erfüllt sein. Nach Erreichen des Minimalziels kann man weiterspielen oder das Level mit der Bildschirmtaste / F abschließen; beim dritten Stern oder bei Zugende endet es automatisch. Beispiel Level 1: 300, 345 und 405 Punkte.
+- **Musik:** das eigene ruhige, 160 Sekunden lange Instrumentalstück *Azure Reverie* liegt als OGG vor und läuft als Endlosschleife unabhängig von den Spieleffekten. Lautstärke und Stummschaltung bleiben einstellbar. Falls beim Update keine Musik zu hören ist, bestehende Lautstärke- und Stummschaltungseinstellungen prüfen.
+- **Kombos:** animierte Meldungen, aufsteigende Punkte, verschiedene Klangfolgen, Lichtstrahlen, Partikel, Explosionen und besondere Markierungen. Eine neue Spezialfigur kann in jeder Kaskade entstehen und bleibt während ihrer Erzeugungswelle erhalten.
+- **Hauptmenü / Pause:** individuelle, lokalisierte Charakterdialoge, Länderflaggen für Deutsch und Englisch und Rückkehr ins Hauptmenü mit Sicherheitsabfrage.
+- **Spielername:** bei jedem Start bestätigen oder ändern (1–20 Zeichen). Lokale Bestenliste speichert den besten abgeschlossenen Levelversuch je Name und Level. Der vorhandene Fortschritt, Münzen und Shop-Inventar bleiben auf diesem Computer gemeinsam nutzbar; kein Online-Konto. Alte, namenlose Bestwerte bleiben erhalten, werden aber keinem Spieler automatisch zugeschrieben.
+- **Stimmen (historischer Stand):** Version 3 hatte noch keine eingebauten Sprachclips. Version 6 enthält eigene synthetisierte japanische Standardreaktionen; siehe oben.
+
+### Die sieben Astralkräfte
+
+Eine markierte Spezialfigur mit einer beliebigen benachbarten freien Figur tauschen, um sie auszulösen. Spezialfiguren können sich ebenfalls gegenseitig auslösen und ihre Effekte kombinieren.
+
+| Formation | Astralkraft | Wirkung |
+|---|---|---|
+| 4 gleiche horizontal | Wellenstrahl | Ganze waagerechte Reihe |
+| 4 gleiche vertikal | Himmelsstrahl | Ganze senkrechte Spalte |
+| 4 gleiche als 2×2 | Sternendiagonale | Beide Diagonalen |
+| 5 gleiche in Reihe | Seelen-Aura | Alle Porträts des getauschten Nachbartyps |
+| T- oder L-Form | Blütenexplosion | 3×3 Bereich |
+| Plusform | Astralkreuz | Ganze Reihe und Spalte |
+| 6+ gleiche in Reihe | Supernova | 5×5 Bereich |
+
+Die sieben Anime-Figuren bleiben unverändert. Astralkräfte sind Markierungen auf diesen Porträts, keine zusätzlichen Figurentypen.
+
+## Vorherige Überarbeitung (Version 2)
+
+- Rekonstruktion des ursprünglichen KIZUNA-Titelcovers als SVG und PNG.
+- Originelle KI-generierte Anime-Grafiken: sieben Porträts, fünf Kapitel-Hintergründe, ein Shop-Hintergrund und drei Power-up-Illustrationen.
+- Vergrößertes Tutorial mit vier Schritten und Zeilenumbrüchen, vollständige deutsche und englische Texte mit Umlauten.
+- Animierte Tausch-/Rücktauschbewegungen, Treffer-Partikel, Fallbewegungen, Kaskaden, Misch-Effekt, Punktanimation, Titelpuls, schwebende Partikel, Parallax, Charakterwechsel, Button-Reflexe und Menüübergänge.
+- Ressourcen- und Text-Caching, direkte Ausgabe bei 1280 × 720, beschleunigte lokale Zugprüfung.
+- Die Spiellogik bleibt von der zeitbasierten Darstellung getrennt. Eingaben werden während der Auflösung gesperrt; Pause und Beenden bleiben möglich.
+- Shop, Inventar und lokaler Spielstand stammen aus der bestehenden Implementierung.
+- Die 20 Level-Konfigurationen und Übersetzungsdateien fehlten in den übergebenen Python-Dateien. Sie wurden anhand des bisherigen Projektkonzepts neu erstellt; die genauen Werte der nicht mitgelieferten Originaldateien sind unbekannt. Späte Level müssen noch durch menschliche Spieltests ausbalanciert werden.
+
+## Tests
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+25 automatisierte Tests bestanden (18 bestehende und 7 neue) mit Python 3.12.16 / Pygame 2.6.1 auf Linux und virtuellem SDL-Bildschirm und Audioausgabe (Dummy-Treiber): Leveldaten, Startfeld, Übersetzungsplatzhalter, Tausch und Rücktausch, beschleunigte Zugprüfung, Menüs, Tutorial, Umfang und Auflösung der Animationen, Eingabesperre, Pausenfunktion, Bildressourcen, sieben Spezialformationen, Vierertausch und Strahlwirkung, Sternziele, Nameneingabe, Bestenliste, Spielstandmigration und gestartete Musik parallel zu einem Combo-Sound. Die v5-Tests prüfen die Weltmusik-Wechsel einschließlich Ersatztrack, Missionen mit einmaliger Belohnung und Tageswechsel, Bindungs-XP, Avatar, Wächterbedingung, Karten-/Story-/Album-/Soundtrack-Bedienung sowie Wischzüge. Die v6-Tests prüfen Startguthaben, Migration, Kostüme, Zusatzmodi, vier Teamkräfte, Siegelabbau, Wächter-Schild, neue Assets, Standardstimmen, Navigation und Speicherung. Windows-spezifische Darstellung, Audioausgabe und reales Spielerlebnis sind noch auf deinem Rechner zu testen. Eine garantierte Absturzfreiheit lässt sich daraus nicht ableiten.
+
+## Ressourcen
+
+Alle neuen Bilddateien sind im Projekt unter `medien/grafiken/` enthalten. Keine Downloads oder Internetverbindung zum Spielen notwendig. Die Bilder wurden als eigene Anime-Fantasy-Stilillustrationen erstellt, nicht aus bekannten Spielen oder Anime-Serien übernommen. Einzelne Gesichtsmimik/Blinzel-Spriteframes sind nicht enthalten. Die eigene Musikkomposition und die synthetischen Klangreaktionen werden offline abgespielt. Das optionale Werkzeug zum Erzeugen des Musikstücks liegt unter `werkzeuge/komponiere_musik.py` (benötigt NumPy und FFmpeg, für das normale Spiel nicht erforderlich). Für die spätere Veröffentlichung die Nutzungsbedingungen der Grafiken und den Spielnamen prüfen.
+
+## Projektstruktur
+
+```text
+Kizuna-Astral-Bloom/
+├── main.py
+├── requirements.txt
+├── requirements-dev.txt
+├── spiel/
+│   ├── anwendung.py
+│   ├── animationen.py
+│   ├── darstellung.py
+│   ├── spielzustand.py
+│   └── weitere Spielmodule
+├── daten/
+│   ├── level/level.json
+│   └── sprachen/
+├── medien/
+│   ├── grafiken/
+│   ├── musik/ (fünf Weltstücke)
+│   └── stimmen/README.md
+├── werkzeuge/
+└── tests/
+```

@@ -20,6 +20,8 @@ class Level:
     sterne: tuple[int, int, int]
     hintergrund: str
     tutorial: bool = False
+    modus: str = "kampagne"
+    saison: str = ""
 
 
 def _pruefe_nichtnegative_ganzzahl(daten: dict[str, Any], schluessel: str) -> int:

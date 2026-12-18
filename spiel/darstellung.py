@@ -41,6 +41,7 @@ class Darstellung:
     def __init__(self) -> None:
         self.zeit = 0.0
         self.reduziert = False
+        self.kostueme=set()
         self._schriften: dict[int, pygame.font.Font] = {}
         self._sterne = [
             (
@@ -61,7 +62,7 @@ class Darstellung:
     def _schriftbild(self, inhalt, groesse, farbe):
         return self.schrift(groesse).render(inhalt, True, farbe)
 
-    @lru_cache(maxsize=32)
+    @lru_cache(maxsize=128)
     def _originalbild(self, name):
         """Lädt Medien einmalig; fehlende Bilder behalten den gezeichneten Ersatz."""
         try:
@@ -216,23 +217,18 @@ class Darstellung:
         zeit: float,
         reduziert: bool = False,
         thema: str = "kosmos",
+        saison: str = "",
     ) -> None:
         self.zeit, self.reduziert = zeit, reduziert
-        bild = self._hintergrundbild(thema)
+        bild = self._hintergrundbild("festival_"+saison) if saison else self._hintergrundbild(thema)
+        if bild is None and saison:bild=self._hintergrundbild(thema)
         if bild is not None:
             versatz_x = 0 if reduziert else int(math.sin(zeit * .14)*10)
             versatz_y = 0 if reduziert else int(math.cos(zeit * .11)*8)
             oberflaeche.blit(bild, (-12+versatz_x, -12+versatz_y))
             if not reduziert:
-                for index in range(42):
-                    x = int((index * 197 + zeit * (10+index%4*4)) % BREITE)
-                    y = int((index * 113 + zeit*(6+index%3*3)) % HOEHE)
-                    radius = 1+index%3
-                    farbe = ((255,161,211),(99,242,235),(255,221,157))[index%3]
-                    if index % 4 == 0:
-                        pygame.draw.polygon(oberflaeche, farbe, [(x,y-5),(x+3,y),(x,y+5),(x-3,y)])
-                    else:
-                        pygame.draw.circle(oberflaeche, farbe, (x,y), radius)
+                self.weltatmosphaere(oberflaeche,zeit,thema)
+                self.wetter(oberflaeche,zeit,thema,saison)
             return
         paletten = {
             "kirschblueten": ((13, 30, 65), (77, 61, 110), (24, 58, 91)),
@@ -292,6 +288,147 @@ class Darstellung:
                 x = int((index * 149 + zeit * (9 + index % 3)) % BREITE)
                 y = int((index * 79 + math.sin(zeit + index) * 25) % HOEHE)
                 pygame.draw.circle(oberflaeche, (100, 206, 211), (x, y), 2)
+
+    @lru_cache(maxsize=42)
+    def _glasbild(self, breite, hoehe, rand):
+        """Leicht transparente, abgestufte Karten mit runden Kanten und Lichtreflex."""
+        flaeche=pygame.Surface((breite,hoehe),pygame.SRCALPHA)
+        maske=pygame.Surface((breite,hoehe),pygame.SRCALPHA)
+        pygame.draw.rect(maske,(255,255,255,255),maske.get_rect(),border_radius=18)
+        for y in range(hoehe):
+            t=y/max(1,hoehe-1)
+            pygame.draw.line(flaeche,(int(17-9*t),int(48-22*t),int(84-25*t),int(218+20*t)),(0,y),(breite,y))
+        flaeche.blit(maske,(0,0),special_flags=pygame.BLEND_RGBA_MULT)
+        pygame.draw.rect(flaeche,(*rand,183),flaeche.get_rect(),2,border_radius=18)
+        pygame.draw.line(flaeche,(*rand,130),(20,2),(breite-22,2),1)
+        return flaeche
+
+    def glas(self, ziel, rechteck, rand=CYAN):
+        pygame.draw.rect(ziel,(9,24,49),rechteck.move(0,4),2,border_radius=18)
+        ziel.blit(self._glasbild(rechteck.width,rechteck.height,rand),rechteck)
+
+    @lru_cache(maxsize=36)
+    def _ausschnitt(self, name, breite, hoehe):
+        bild=self._originalbild(name)
+        if bild is None:return None
+        w,h=bild.get_size();faktor=max(breite/w,hoehe/h)
+        skal=pygame.transform.smoothscale(bild,(max(breite,round(w*faktor)),max(hoehe,round(h*faktor))))
+        r=pygame.Rect((skal.get_width()-breite)//2,(skal.get_height()-hoehe)//2,breite,hoehe)
+        return skal.subsurface(r).copy()
+
+    def ausschnitt(self,ziel,name,rect):
+        bild=self._ausschnitt(name,rect.width,rect.height)
+        if bild is None:return False
+        ziel.blit(bild,rect)
+        return True
+
+    def fortschrittsbalken(self,ziel,rect,anteil,farbe=CYAN):
+        pygame.draw.rect(ziel,(33,55,86),rect,border_radius=7)
+        breite=round(rect.width*max(0.,min(1.,anteil)))
+        if breite:
+            pygame.draw.rect(ziel,farbe,pygame.Rect(rect.x,rect.y,breite,rect.height),border_radius=7)
+
+    def weltatmosphaere(self,ziel,zeit,thema):
+        """Eigene, dezente Teilchenphysik je Welt – rein optisch und bewegungsreduziert abschaltbar."""
+        if thema=="kirschblueten":
+            for i in range(34):
+                y=round((i*73+zeit*(15+i%3*9))%HOEHE)
+                x=round((i*173+zeit*13+24*math.sin(zeit*.9+i))%BREITE)
+                r=2+i%4;wa=math.sin(zeit*1.1+i)*r
+                pygame.draw.polygon(ziel,((255,178,211),(255,210,228),(222,157,221))[i%3],
+                    [(x-r,y),(x+round(wa),y-r-2),(x+r,y),(x+round(wa),y+r+2)])
+        elif thema=="wald":
+            for i in range(42):
+                x=int((i*173+22*math.sin(zeit*.45+i))%BREITE);y=int((i*91+16*math.cos(zeit*.5+i))%HOEHE)
+                p=(1+math.sin(zeit*1.4+i*.7))/2;r=1+int(p*2)
+                pygame.draw.circle(ziel,(50+int(70*p),110+int(90*p),70+int(75*p)),(x,y),r+2,1)
+                pygame.draw.circle(ziel,(190,248,166),(x,y),r)
+        elif thema=="unterwasser":
+            for i in range(28):
+                x=int((i*197+19*math.sin(zeit*.6+i))%BREITE);y=int((i*113-zeit*(16+i%5*7))%HOEHE)
+                r=3+i%6;pygame.draw.circle(ziel,(95,192,218),(x,y),r,1)
+                pygame.draw.circle(ziel,(195,243,255),(x-r//2,y-r//2),1)
+        elif thema=="himmel":
+            # Helle Wolkenfäden gleiten in verschiedenen Geschwindigkeiten über die Kulisse.
+            for i in range(20):
+                x=int((i*191+zeit*(12+i%3*5))%BREITE);y=round((i*49+9*math.sin(i+zeit*.4))%HOEHE)
+                pygame.draw.line(ziel,(156,210,239),(x,y),(min(BREITE,x+18+i%4*10),y),1)
+                pygame.draw.circle(ziel,(229,245,255),(x,y),2)
+        else:
+            for i in range(46):
+                x=(i*173)%BREITE;y=(i*91)%HOEHE
+                p=(1+math.sin(zeit*1.7+i*.62))/2
+                farbe=(int(100+p*150),int(155+p*90),255)
+                pygame.draw.circle(ziel,farbe,(x,y),1+int(p*2))
+                if i%7==0 and p>.80:
+                    pygame.draw.line(ziel,farbe,(x-4,y),(x+4,y),1)
+                    pygame.draw.line(ziel,farbe,(x,y-4),(x,y+4),1)
+            for i in range(3):
+                phase=(zeit*.22+i*.34)%1
+                x=int(phase*(BREITE+200)-150);y=80+i*147+int(phase*190)
+                pygame.draw.line(ziel,(157,190,244),(x-28,y-12),(x,y),2)
+
+    @lru_cache(maxsize=24)
+    def _lichtschicht(self,phase):
+        flaeche=pygame.Surface((BREITE,HOEHE),pygame.SRCALPHA)
+        farbe=(12,28,93,phase*9) if phase>=0 else (255,171,101,-phase*6)
+        flaeche.fill(farbe)
+        return flaeche
+
+    def wetter(self,ziel,zeit,thema,saison=""):
+        """Langsamer Tageslichtwechsel, Regen, Schneeflocken und Saisonpartikel."""
+        phase=round(4*math.sin(zeit/32))
+        ziel.blit(self._lichtschicht(phase),(0,0))
+        # Kleine wandernde Silhouetten im Hintergrund, immer hinter den Spielkarten.
+        if thema=="himmel" or saison=="sommer":
+            for i in range(5):
+                x=int((i*207+zeit*(10+i%2*4))%(BREITE+60))-30
+                y=int(88+i*41+8*math.sin(zeit*.4+i))
+                h=3+int((math.sin(zeit*3+i)+1)*3)
+                pygame.draw.lines(ziel,(180,222,238),False,[(x-9,y-h),(x,y),(x+9,y-h)],2)
+        elif thema=="unterwasser":
+            for i in range(6):
+                x=int((i*207+zeit*(8+i%2*4))%(BREITE+60))-30
+                y=int(80+i*97+9*math.sin(zeit*.7+i))
+                pygame.draw.ellipse(ziel,(68,154,194),(x,y,13,6),1)
+                pygame.draw.polygon(ziel,(68,154,194),[(x,y+3),(x-5,y),(x-5,y+7)],1)
+        if saison=="winter" or (thema=="himmel" and int(zeit//30)%3==1):
+            for i in range(47):
+                y=round((i*73+zeit*(15+i%3*8))%HOEHE)
+                x=round((i*173+18*math.sin(zeit*.4+i))%BREITE)
+                pygame.draw.circle(ziel,(218,243,255),(x,y),2+i%3)
+        elif saison=="herbst" or (thema=="wald" and int(zeit//30)%3==1):
+            for i in range(35):
+                x=round((i*129+zeit*24)%BREITE);y=round((i*77+zeit*40)%HOEHE)
+                if saison=="herbst":
+                    pygame.draw.ellipse(ziel,(241,160+i%4*18,78),(x,y,9,5))
+                else:pygame.draw.line(ziel,(129,193,222),(x,y),(x-4,y+11),1)
+        elif saison=="sommer":
+            for i in range(18):
+                x=round((i*123+zeit*9)%BREITE);y=round((i*97-zeit*14)%HOEHE)
+                pygame.draw.circle(ziel,(255,234,140),(x,y),2+i%3,1)
+
+    def kristall(self,ziel,rect,schichten,zeit=0.,reduziert=False):
+        """Massiver, klar von Figuren unterscheidbarer Siegelkristall mit LP-Punkten."""
+        pygame.draw.rect(ziel,(15,47,83),rect,border_radius=9)
+        innen=rect.inflate(-4,-4)
+        if not self.bild(ziel,"kristall.jpg",innen):
+            x,y=rect.center;r=max(8,rect.width//2-5)
+            p=[(x,y-r),(x+r*.82,y-r*.38),(x+r*.82,y+r*.45),(x,y+r),(x-r*.82,y+r*.45),(x-r*.82,y-r*.38)]
+            pygame.draw.polygon(ziel,(47,155,210),p)
+            pygame.draw.polygon(ziel,(207,249,255),p,2)
+            pygame.draw.polygon(ziel,(113,225,249),[p[0],p[1],(x,y),(x-r*.82,y-r*.38)])
+            pygame.draw.polygon(ziel,(29,94,167),[(x,y),p[2],p[3]])
+        farbe=GOLD if schichten==2 else (161,240,255)
+        pygame.draw.rect(ziel,farbe,rect,2,border_radius=8)
+        pygame.draw.rect(ziel,(8,24,52),pygame.Rect(rect.centerx-15,rect.bottom-14,30,11),border_radius=5)
+        for i in range(schichten):
+            pygame.draw.circle(ziel,farbe,(rect.centerx+(i-(schichten-1)/2)*10,rect.bottom-9),3)
+        if not reduziert and rect.width>32:
+            p=(math.sin(zeit*3+rect.x*.07)+1)/2
+            x,y=rect.right-9,rect.y+9
+            pygame.draw.line(ziel,(200,250,255),(x-3,y),(x+3,y),1)
+            pygame.draw.line(ziel,(200,250,255),(x,y-3),(x,y+3),1)
 
     @staticmethod
     def stern(oberflaeche, mitte, radius, aktiv=True, leuchten=False):
@@ -373,7 +510,17 @@ class Darstellung:
         typ = max(0, min(6, typ))
         farbe = FARBEN_FIGUREN[typ]
         haar = HAAR_FARBEN[typ]
-        if self.bild(oberflaeche, f"figur_{typ}.jpg", rechteck):
+        datei=f"kostuem_{typ}.jpg" if typ in self.kostueme and self._originalbild(f"kostuem_{typ}.jpg") is not None else f"figur_{typ}.jpg"
+        if not reduziert and rechteck.width>=78 and typ not in self.kostueme and zeit>0:
+            if (zeit+typ*.39)%4.8<.14:datei=f"blinzeln_{typ}.jpg"
+        if self.bild(oberflaeche, datei, rechteck):
+            # Eine dezente bewegte obere Bildebene simuliert ein leichtes Haarwehen.
+            if not reduziert and rechteck.width>=125 and zeit>0:
+                oben=pygame.Rect(rechteck.x+4,rechteck.y+4,rechteck.width-8,max(1,rechteck.height//5))
+                streifen=oberflaeche.subsurface(oben.clip(oberflaeche.get_rect())).copy() if oberflaeche.get_rect().contains(oben) else None
+                if streifen:
+                    alt=oberflaeche.get_clip();oberflaeche.set_clip(oben)
+                    oberflaeche.blit(streifen,(oben.x+round(math.sin(zeit*1.6+typ)*1.5),oben.y));oberflaeche.set_clip(alt)
             rand = max(1, rechteck.width // 30)
             if ausgewaehlt:
                 rand = 3 if reduziert else 3 + int((math.sin(zeit*7)+1)*1.5)

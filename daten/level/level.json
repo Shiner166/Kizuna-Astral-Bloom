@@ -535,7 +535,7 @@
   {
     "id": 16,
     "kapitel": "kapitel.4",
-    "zuege": 23,
+    "zuege": 26,
     "punkteziel": 3200,
     "sammelziele": [
       {
@@ -813,7 +813,7 @@
   {
     "id": 20,
     "kapitel": "kapitel.5",
-    "zuege": 20,
+    "zuege": 27,
     "punkteziel": 4000,
     "sammelziele": [
       {

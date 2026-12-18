@@ -1,5 +1,11 @@
 # Japanische Anime-Reaktionen für KIZUNA
 
+## In Version 6 direkt enthalten
+
+Fünf kurze fertige OGG-Dateien unter `standard/`: Sugoi, Kawaii, Perfect, Kirameke, Yatta. Synthetisiert mit OpenJTalk / HTS Voice Mei (CC BY 3.0), lizenziert und nachbearbeitet. Sie funktionieren offline, ohne dass eine zusätzliche Installation erforderlich ist. Attribution und Lizenz in `standard/QUELLE.txt` und `standard/LICENSE-Mei-CC-BY-3.0.txt`. Keine echten Anime-Aufnahmen; du kannst deine eigenen Dateien weiterhin im übergeordneten Ordner ablegen. Diese werden bevorzugt. In Einstellungen → Stimmenpaket testet der Button die fünf Rufe nacheinander.
+
+Die nachfolgende OYU-Quelle ist nur eine optionale Alternative für eigene Downloads.
+
 ## Empfohlen: OYU KAWAII VOICE SAMPLE PACK VOL.1
 
 Originalquelle des kostenlosen Pakets von おゆひよこ (Oyu Hiyoko):
@@ -28,6 +34,6 @@ Alternativ: `python werkzeuge/stimmen_importieren.py "C:\Users\DeinName\Download
 
 Manuell sind auch eigene lizenzierte Dateien als `combo2.ogg`, `combo3.ogg`, `combo4.ogg`, `spezial.ogg`, `sieg.ogg` möglich (alternativ WAV/MP3). Der frühere Dateiname `combo.ogg` bleibt ein Fallback. Für „Kawaii!“ oder „Perfect!“ können eigene passende Reaktionen verwendet werden; diese exakten Samples sind im empfohlenen Paket nicht verifiziert.
 
-Die Entwicklungsumgebung konnte den externen Audio-Download nicht durchführen. Daher werden keine Sprachsamples mitgeliefert. Die Stimme bleibt deaktiviert, solange keine Dateien installiert sind; die animierten Meldungen und eigenen Klangreaktionen funktionieren ohne Stimmen. Die Anbindung und der Import sind Bestandteil des Spiels.
+Die OYU-Dateien wurden nicht heruntergeladen und sind nicht Bestandteil des Archivs. Die mitgelieferten Standardrufe übernehmen die Wiedergabe. Die Anbindung und der optionale Import bleiben Bestandteil des Spiels.
 
 Stimmen einzeln in den Einstellungen abschaltbar. Kurze Abstände und ein eigener Audiokanal verhindern gleichzeitige Rufe. Hintergrundmusik läuft weiter.

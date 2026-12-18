@@ -1,0 +1,12 @@
+KIZUNA – Synthetische japanische Standardreaktionen
+HTS Voice "Mei" – released by MMDAgent Project Team
+Copyright (c) 2009–2013 Nagoya Institute of Technology, Department of Computer Science.
+Creative Commons Attribution 3.0 (CC BY 3.0):
+https://creativecommons.org/licenses/by/3.0/
+https://www.mmdagent.jp/
+Das KIZUNA-Projekt hat fünf eigene kurze Textphrasen mit pyopenjtalk-plus/HTS Voice Mei synthetisiert, Tonhöhe und Geschwindigkeit angepasst, bearbeitet und als OGG exportiert. Keine Originalaufnahmen eines Anime oder Spiels; keine Zustimmung oder Empfehlung des Urhebers impliziert.
+combo2: すごーい！ (Sugoi)
+combo3: かわいい！ (Kawaii)
+combo4: パーフェクト！ (Perfect)
+spezial: きらめけ！ (Kirameke)
+sieg: やったー！ (Yatta)

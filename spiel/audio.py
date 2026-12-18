@@ -7,11 +7,25 @@ import pygame
 from spiel.ressourcen import pfad_zu_ressource
 
 LOGGER=logging.getLogger(__name__)
+WELTMUSIK = {
+    "kirschblueten": ("azure_reverie.ogg", "Azure Reverie"),
+    "wald": ("verdant_whispers.ogg", "Verdant Whispers"),
+    "unterwasser": ("beneath_the_tides.ogg", "Beneath the Tides"),
+    "himmel": ("wings_of_daybreak.ogg", "Wings of Daybreak"),
+    "kosmos": ("echoes_of_eternity.ogg", "Echoes of Eternity"),
+    "boss": ("eclipse_of_the_guardians.ogg", "Eclipse of the Guardians"),
+}
+STARTWELT = "kirschblueten"
+
 
 class Audio:
     def __init__(self) -> None:
         self.aktiv = False
         self.musik_verfuegbar = False
+        self.musik_wunsch = STARTWELT
+        self.musik_aktuell = STARTWELT
+        self.musik_faktor = 0.0
+        self._musik_wechselt = False
         self.musik_lautstaerke = .38
         self.effekt_lautstaerke = .55
         self.stumm = False
@@ -19,6 +33,7 @@ class Audio:
         self.toene: dict[str, pygame.mixer.Sound] = {}
         self.stimmen: dict[str, pygame.mixer.Sound] = {}
         self.letzte_stimme = 0
+        self.standardstimmen = set()
         try:
             if not pygame.mixer.get_init():
                 pygame.mixer.init(frequency=44100,size=-16,channels=2,buffer=512)
@@ -40,6 +55,8 @@ class Audio:
                 "stern":self._ton((880,1175,1568),.30),
                 "sieg":self._ton((523,659,784,1047),.82),
                 "niederlage":self._ton((392,349,294),.50),
+                "boss_angriff":self._magie(170,55,.95),
+                "boss_abwehr":self._ton((440,660,880,1320),.55),
             }
             # Eigene Klangfarben für die sieben Kräfte: leises Rauschen plus Arpeggios.
             for art,(start,ende,dauer) in {
@@ -52,11 +69,7 @@ class Audio:
         except pygame.error as fehler:
             LOGGER.warning("Audioausgabe nicht verfügbar: %s",fehler)
             return
-        try:
-            pygame.mixer.music.load(str(pfad_zu_ressource("medien","musik","azure_reverie.ogg")))
-            self.musik_verfuegbar=True
-        except (pygame.error,OSError) as fehler:
-            LOGGER.warning("Musikdatei nicht verfügbar: %s",fehler)
+        self._musik_laden(STARTWELT)
         for name in ("combo2","combo3","combo4","spezial","sieg","combo"):
             for endung in (".ogg",".wav",".mp3"):
                 pfad=pfad_zu_ressource("medien","stimmen",name+endung)
@@ -66,6 +79,17 @@ class Audio:
                         break
                     except (pygame.error,OSError):
                         LOGGER.warning("Stimme %s nicht ladbar.",pfad.name)
+        # Eigene heruntergeladene Stimmen haben immer Vorrang vor den mitgelieferten Ersatzrufen.
+        for name in ("combo2","combo3","combo4","spezial","sieg"):
+            if name in self.stimmen or (name.startswith("combo") and "combo" in self.stimmen):
+                continue
+            pfad=pfad_zu_ressource("medien","stimmen","standard",name+".ogg")
+            if pfad.is_file():
+                try:
+                    self.stimmen[name]=pygame.mixer.Sound(str(pfad))
+                    self.standardstimmen.add(name)
+                except (pygame.error,OSError):
+                    LOGGER.warning("Standardstimme nicht ladbar: %s",name)
         self._aktualisiere_musik()
 
     def _ton(self, frequenzen: tuple[float,...], dauer: float) -> pygame.mixer.Sound:
@@ -118,13 +142,57 @@ class Audio:
             if not stimmen or stumm:
                 pygame.mixer.Channel(2).stop()
 
+    @property
+    def musiktitel(self) -> str:
+        return WELTMUSIK[self.musik_aktuell][1]
+
+    def _musik_laden(self, welt: str) -> None:
+        """Spielmusik streamen; fehlende Weltdateien fallen auf das Anfangsstück zurück."""
+        if not self.aktiv:
+            return
+        alternativen = (welt,) if welt == STARTWELT else (welt, STARTWELT)
+        self.musik_verfuegbar = False
+        for thema in alternativen:
+            try:
+                pygame.mixer.music.load(str(pfad_zu_ressource("medien","musik",WELTMUSIK[thema][0])))
+                self.musik_aktuell = thema
+                self.musik_faktor = 0.0
+                pygame.mixer.music.set_volume(0.0)
+                pygame.mixer.music.play(loops=-1)
+                self.musik_verfuegbar = True
+                return
+            except (pygame.error,OSError) as fehler:
+                LOGGER.warning("Weltmusik %s nicht verfügbar: %s", thema, fehler)
+
+    def setze_welt(self, welt: str) -> None:
+        """Ein neuer Titel wird weich ausgeblendet und ersetzt, nicht bei jedem Level neu gestartet."""
+        welt = welt if welt in WELTMUSIK else STARTWELT
+        if welt == self.musik_wunsch:
+            return
+        self.musik_wunsch = welt
+        self._musik_wechselt = not (welt == self.musik_aktuell and self.musik_verfuegbar)
+
+    def update(self, delta: float) -> None:
+        """Nichtblockierende Überblendung über die laufende Hauptschleife."""
+        if not self.aktiv:
+            return
+        delta = max(0.0,min(.25,delta))
+        if self._musik_wechselt:
+            self.musik_faktor=max(0.0,self.musik_faktor-delta/0.55)
+            if self.musik_faktor <= 0.001 or not self.musik_verfuegbar:
+                self._musik_laden(self.musik_wunsch)
+                self._musik_wechselt=False
+        else:
+            self.musik_faktor=min(1.,self.musik_faktor+delta/.85)
+        self._aktualisiere_musik()
+
     def _aktualisiere_musik(self)->None:
         if not self.aktiv or not self.musik_verfuegbar:
             return
         try:
-            pygame.mixer.music.set_volume(0. if self.stumm else self.musik_lautstaerke)
+            pygame.mixer.music.set_volume(0. if self.stumm else self.musik_lautstaerke*self.musik_faktor)
             if not pygame.mixer.music.get_busy():
-                pygame.mixer.music.play(loops=-1,fade_ms=1200)
+                pygame.mixer.music.play(loops=-1)
         except pygame.error as fehler:
             self.musik_verfuegbar=False
             LOGGER.warning("Musikstart fehlgeschlagen: %s",fehler)

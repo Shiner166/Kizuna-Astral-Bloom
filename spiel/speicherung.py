@@ -8,6 +8,10 @@ from pathlib import Path
 import shutil
 import tempfile
 from typing import Any, Callable
+from spiel.fortschritt import TAGESZIELE, tagesstand, leere_tagesmissionen
+from spiel.spielmodi import pruefe_atelier, standard_atelier, SAISONEN
+from spiel.ausbau import (standard_stadt,standard_talente,validiere_stadt,validiere_talente,
+    stadt_bauen,talent_lernen,ressourcen_belohnung,ressourcen_gutschreiben,kampagnenboni)
 
 LOGGER = logging.getLogger(__name__)
 VERSION_SPIELSTAND = 1
@@ -21,10 +25,21 @@ def standard_spielstand() -> dict[str, Any]:
         "sprache": "en",
         "spielername": "",
         "rangliste": [],
+        "avatar": 0,
+        "kostueme": [],
+        "zusatzrekorde": {},
+        "endlos_bestenliste": [],
+        "festival_belohnt": [],
+        "atelier": standard_atelier(),
+        "figuren_xp": {str(i):0 for i in range(7)},
+        "stadt": standard_stadt(),
+        "talente": standard_talente(),
+        "boss_tutorial_gesehen": False,
+        "tagesmissionen": leere_tagesmissionen(),
         "freigeschaltet": 1,
         "sterne": {},
         "bestwerte": {},
-        "muenzen": 150,
+        "muenzen": 0,
         "inventar": {name: 0 for name in POWERUPS},
         "abgeschlossen": [],
         "einstellungen": {
@@ -58,6 +73,7 @@ class Speicherung:
         self.daten = standard_spielstand()
         self.warnung: str | None = None
         self._wiederholungsbelohnungen: set[int] = set()
+        self.letzte_ressourcen={}
         self.lade()
 
     @staticmethod
@@ -107,6 +123,54 @@ class Speicherung:
                 if gueltiger_name(name) and type(level) is int and 1<=level<=20 and type(punkte) is int and punkte>=0 and type(sterne) is int and 0<=sterne<=3:
                     standard["rangliste"].append({"name":name.strip(),"level":level,"punkte":punkte,"sterne":sterne})
 
+        avatar=daten.get("avatar",0)
+        standard["avatar"]=avatar if type(avatar) is int and 0<=avatar<7 else 0
+        xp=daten.get("figuren_xp",{})
+        if isinstance(xp,dict):
+            for i in range(7):
+                wert=xp.get(str(i),0)
+                if type(wert) is int and 0<=wert<=10_000_000:
+                    standard["figuren_xp"][str(i)]=wert
+        standard["stadt"]=validiere_stadt(daten.get("stadt"))
+        if "stadt" not in daten:
+            # Einmalige faire Gutschrift der bereits erreichten Kampagnenlevel.
+            for nummer in standard["abgeschlossen"]:
+                sterne=daten.get("sterne",{}).get(str(nummer),1)
+                sterne=sterne if type(sterne) is int and 0<=sterne<=3 else 1
+                ressourcen_gutschreiben(standard["stadt"],ressourcen_belohnung(nummer,sterne))
+        standard["talente"]=validiere_talente(daten.get("talente"),standard["figuren_xp"])
+        standard["boss_tutorial_gesehen"]=daten.get("boss_tutorial_gesehen") is True
+        mission=daten.get("tagesmissionen",{})
+        if isinstance(mission,dict) and isinstance(mission.get("tag"),str):
+            standard["tagesmissionen"]["tag"]=mission["tag"]
+            for k,_,_ in TAGESZIELE:
+                wert=mission.get(k,0)
+                if type(wert) is int and 0<=wert<=100000:
+                    standard["tagesmissionen"][k]=wert
+            belohnt=mission.get("belohnt",[])
+            if isinstance(belohnt,list):
+                standard["tagesmissionen"]["belohnt"]=[k for k,_,_ in TAGESZIELE if k in belohnt]
+
+        kostueme=daten.get("kostueme",[])
+        if isinstance(kostueme,list):
+            standard["kostueme"]=sorted({typ for typ in kostueme if type(typ) is int and 0<=typ<7 and standard["figuren_xp"][str(typ)]>=90})
+        rekorde=daten.get("zusatzrekorde",{})
+        if isinstance(rekorde,dict):
+            keys=("endlos","atelier",*("festival."+x for x in SAISONEN))
+            standard["zusatzrekorde"]={k:v for k,v in rekorde.items() if k in keys and type(v) is int and 0<=v<=10**12}
+        endlos=daten.get("endlos_bestenliste",[])
+        if isinstance(endlos,list):
+            namen=set()
+            for e in endlos[:1000]:
+                if isinstance(e,dict) and gueltiger_name(e.get("name")) and type(e.get("punkte")) is int and 0<=e["punkte"]<=10**12 and e["name"].casefold() not in namen:
+                    standard["endlos_bestenliste"].append({"name":e["name"],"punkte":e["punkte"]})
+                    namen.add(e["name"].casefold())
+        belohnt=daten.get("festival_belohnt",[])
+        if isinstance(belohnt,list):standard["festival_belohnt"]=[s for s in SAISONEN if s in belohnt]
+        standard["atelier"]=pruefe_atelier(daten.get("atelier"))
+        # Fehlerhafte Einzelwerte dürfen nicht zu einem Absturz im Weltkarten-HUD führen.
+        standard["sterne"]={k:v for k,v in standard["sterne"].items() if k in {str(n) for n in range(1,21)} and type(v) is int and 0<=v<=3}
+        standard["bestwerte"]={k:v for k,v in standard["bestwerte"].items() if k in {str(n) for n in range(1,21)} and type(v) is int and v>=0}
         standard["freigeschaltet"] = daten["freigeschaltet"]
         standard["muenzen"] = daten["muenzen"]
         return standard
@@ -213,7 +277,13 @@ class Speicherung:
             raise ValueError("Ungültiger Spielername.")
         self.transaktion(lambda daten: daten.update({"spielername":name.strip()}))
 
-    def level_abgeschlossen(self, nummer: int, punkte: int, sterne: int) -> int:
+    def avatar_waehlen(self, typ: int) -> None:
+        if type(typ) is not int or not 0<=typ<7:
+            raise ValueError("Ungültiger Avatar.")
+        self.transaktion(lambda daten:daten.update(avatar=typ))
+
+    def level_abgeschlossen(self, nummer: int, punkte: int, sterne: int,
+                            figuren: dict[int,int] | None = None, kraefte: int = 0) -> int:
         """Schaltet Folgestufen frei und vergibt Erst- oder Sitzungsbelohnungen."""
         if not 1 <= nummer <= 20 or punkte < 0 or not 0 <= sterne <= 3:
             raise ValueError("Ungueltige Levelabschlussdaten.")
@@ -222,7 +292,13 @@ class Speicherung:
         if wiederholt and nummer in self._wiederholungsbelohnungen:
             belohnung = 0
 
+        bonus=kampagnenboni(self.daten)
+        belohnung=belohnung*(100+bonus["muenzen"])//100
+        ressourcen=ressourcen_belohnung(nummer,sterne,wiederholt,bonus["ressourcen"])
+
         def aenderung(daten: dict[str, Any]) -> None:
+            nonlocal belohnung
+            ressourcen_gutschreiben(daten["stadt"],ressourcen)
             daten["abgeschlossen"] = sorted(set(daten["abgeschlossen"]) | {nummer})
             daten["freigeschaltet"] = max(
                 daten["freigeschaltet"], min(21, nummer + 1)
@@ -233,6 +309,23 @@ class Speicherung:
             daten["bestwerte"][str(nummer)] = max(
                 punkte, daten["bestwerte"].get(str(nummer), 0)
             )
+            # XP für tatsächlich kombinierte Porträts; der alte Spielstand bleibt kompatibel.
+            if isinstance(figuren,dict):
+                for typ,menge in figuren.items():
+                    if type(typ) is int and 0<=typ<7 and type(menge) is int and menge>0:
+                        key=str(typ)
+                        daten["figuren_xp"][key]=min(10_000_000,daten["figuren_xp"][key]+menge*(100+bonus["xp"])//100)
+            # Tagesziele erhalten ausschließlich nach abgeschlossenen Leveln Fortschritt.
+            mission=dict(tagesstand(daten))
+            mission["siege"]+=1
+            mission["sterne"]+=sterne
+            mission["kraefte"]+=max(0,kraefte) if type(kraefte) is int else 0
+            mission["belohnt"]=list(mission["belohnt"])
+            for ziel,schwelle,tagesbonus in TAGESZIELE:
+                if mission[ziel]>=schwelle and ziel not in mission["belohnt"]:
+                    mission["belohnt"].append(ziel)
+                    belohnung+=tagesbonus
+            daten["tagesmissionen"]=mission
             daten["muenzen"] += belohnung
             name=daten["spielername"]
             if gueltiger_name(name):
@@ -246,6 +339,60 @@ class Speicherung:
                 daten["rangliste"]=eintraege[:1000]
 
         self.transaktion(aenderung)
+        self.letzte_ressourcen=ressourcen
         if wiederholt:
             self._wiederholungsbelohnungen.add(nummer)
         return belohnung
+
+    def baue_gebaeude(self,gebaeude):
+        """Validiert und speichert Kauf und Ressourcenabzug atomar."""
+        from spiel.ausbau import bau_status
+        if bau_status(self.daten["stadt"],gebaeude) not in ("stadt.bauen","stadt.ausbauen"):return False
+        self.transaktion(lambda d: stadt_bauen(d["stadt"],gebaeude))
+        return True
+
+    def lerne_talent(self,typ,talent):
+        from spiel.ausbau import talent_status
+        if talent_status(self.daten,typ,talent)!="talent.lernen":return False
+        self.transaktion(lambda d: talent_lernen(d,typ,talent))
+        return True
+
+    def boss_tutorial_abschliessen(self):
+        self.transaktion(lambda d:d.update(boss_tutorial_gesehen=True))
+
+    def kostuem_wechseln(self, typ: int) -> bool:
+        if type(typ) is not int or not 0<=typ<7 or self.daten["figuren_xp"][str(typ)]<90:
+            return False
+        def aenderung(daten):
+            liste=set(daten["kostueme"])
+            if typ in liste:liste.remove(typ)
+            else:liste.add(typ)
+            daten["kostueme"]=sorted(liste)
+        self.transaktion(aenderung)
+        return True
+
+    def atelier_speichern(self, konfiguration):
+        sauber=pruefe_atelier(konfiguration)
+        self.transaktion(lambda d:d.update(atelier=sauber))
+
+    def zusatz_abschluss(self, schluessel, punkte, gewonnen, saison="") -> int:
+        """Eigene Rekorde; Festivalprämie einmal pro Festival; kein Kampagnenfortschritt."""
+        if schluessel not in ("endlos","atelier",*("festival."+s for s in SAISONEN)):
+            raise ValueError("Ungültiger Rekord")
+        bonus=0
+        def aenderung(daten):
+            nonlocal bonus
+            daten["zusatzrekorde"][schluessel]=max(min(10**12,max(0,int(punkte))),daten["zusatzrekorde"].get(schluessel,0))
+            if schluessel=="endlos" and gueltiger_name(daten["spielername"]):
+                name=daten["spielername"]
+                e=next((x for x in daten["endlos_bestenliste"] if x["name"].casefold()==name.casefold()),None)
+                wert=min(10**12,max(0,int(punkte)))
+                if e is None:daten["endlos_bestenliste"].append({"name":name,"punkte":wert})
+                elif wert>e["punkte"]:e.update(name=name,punkte=wert)
+                daten["endlos_bestenliste"].sort(key=lambda x:x["punkte"],reverse=True)
+                daten["endlos_bestenliste"]=daten["endlos_bestenliste"][:1000]
+            if gewonnen and saison in SAISONEN and schluessel=="festival."+saison and saison not in daten["festival_belohnt"]:
+                daten["festival_belohnt"].append(saison)
+                bonus=75;daten["muenzen"]+=bonus
+        self.transaktion(aenderung)
+        return bonus

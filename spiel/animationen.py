@@ -22,6 +22,13 @@ class Animationsschritt:
     spezial_aktiv: dict[Position, str] = field(default_factory=dict)
     punkte: int = 0
     kombinationen: int = 0
+    team: str = ""
+    hueter_schaden: int = 0
+    boss_schaden: int = 0
+    boss_abwehr: bool = False
+    boss_angriff: int = 0
+    boss_felder: set[Position] = field(default_factory=set)
+    boss_wandel: bool = False
 
 def stand(feld, ziele=None):
     """Erstellt unveränderliche Darstellungsdaten, ohne das Feld zu verändern."""
