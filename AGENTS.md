@@ -20,7 +20,7 @@ Je nach Änderung setzt der Lead die folgenden Sub-Agents parallel ein:
 | UI / UX & VFX Designer | Hauptmenü, Weltkarte, Stadt, HUD, Charakterdarstellung, visuelle Effekte, Lesbarkeit und Barrierefreiheit |
 | Audio Designer | Musikstücke, Effekte, Stimmen, Lautstärke und Synchronisation; Herkunft und Lizenzen dokumentieren |
 | QA / Test Engineer | Unabhängige Regressionstests, Fehlerreproduktion, Stabilität, Spielbalance, Rendering- und Sprachtests |
-| Release / Documentation Engineer | Englische README, Änderungsprotokoll, Windows-Portable-Paket, konsistente Versionen und Prüfungen |
+| Release / Documentation Engineer | Englische README, Änderungsprotokoll, Quellcode-Paket, konsistente Versionen und Prüfungen |
 
 Der Lead entscheidet, welche Rollen für einen konkreten Auftrag benötigt
 werden. Eine Person oder ein Agent kann mehrere Rollen übernehmen; nicht jede
@@ -46,9 +46,12 @@ festhalten.
   jeweils zuständige Entwickler die Produktionsdatei.
 - Der Lead führt nach der Integration die gesamte Testsuite aus und kontrolliert
   wichtige neue Ansichten. Keine Freigabe mit bekannten kritischen Fehlern.
-- Quellcode, Portable-Paket, README und Änderungsprotokoll müssen denselben
-  Versionsstand enthalten. Native Windows-Tests nur als erfolgreich bezeichnen,
-  wenn sie tatsächlich ausgeführt wurden. Keine Benutzerspielstände einpacken.
+- Quellcode, README und Änderungsprotokoll müssen denselben Versionsstand
+  enthalten. Seit Version 10.1 auf Daniels Wunsch ausschließlich ein
+  Quellcode-ZIP ohne EXE und ohne eingebettete Windows-Laufzeit veröffentlichen.
+  Portable-Pakete bis zu einer ausdrücklichen erneuten Freigabe nicht erstellen.
+  Native Windows-Tests nur als erfolgreich bezeichnen, wenn sie tatsächlich
+  ausgeführt wurden. Keine Benutzerspielstände einpacken.
 - Unaufgeforderte Design- oder Spielregeländerungen vermeiden. Vorschläge als
   solche kennzeichnen und Entscheidungen, Einschränkungen oder offene Tests
   transparent machen.
@@ -66,5 +69,7 @@ Headless (Linux CI / Entwicklungsumgebung):
 SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy python -m pytest -q
 ```
 
-Der Windows-Portable-Starter benötigt den kompletten Runtime- und Spieleordner.
+Start aus der Quelle: Python 3.12 verwenden, Abhängigkeiten über
+`python -m pip install -r requirements.txt` installieren und das Spiel mit
+`python main.py` starten. Ein Portable-Starter wird derzeit nicht veröffentlicht.
 Vor einem Update bestehende Spielstände sichern.

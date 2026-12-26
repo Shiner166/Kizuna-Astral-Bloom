@@ -10,6 +10,8 @@ import pygame
 from spiel.audio import Audio, STARTWELT
 from spiel.weltoberflaeche import (MENUE_TASTEN, LEVEL_TASTEN, SAMMEL_TASTEN, SAMMLUNG_AVATAR, ZURUECK, INTRO_OK, MUSIK_TASTE, MUSIK_ZEILEN, MUSIK_WELTEN, WELTTHEMEN, zeichne_soundtrack, zeichne_hauptmenue, zeichne_weltkarte, zeichne_sammlung, zeichne_missionen, zeichne_intro)
 from spiel.effekte import Bildschirmeffekte, PRIORITAET, spezialteilnehmer
+from spiel.ultimateoberflaeche import (ULTIMATE_CUTIN_DAUER, ULTIMATE_TASTATUR, ULTIMATE_AKADEMIE,
+    ultimate_tasten, zeichne_ultimate_cutin, zeichne_ultimate_banner, UltimateTraining)
 from spiel.animationen import Animationsschritt, stand, hindernisse_kopieren
 from spiel.konfiguration import FORTSETZEN_AKTIV
 from spiel.darstellung import (
@@ -25,7 +27,15 @@ from spiel.darstellung import (
     Darstellung,
 )
 from spiel.level import Level, lade_kampagne
-from spiel.spielmodi import zusatzlevel, rekord_schluessel, standard_atelier, SAISONEN
+from spiel.fortschritt import spieler_xp
+from spiel.siegesoberflaeche import (ErgebnisFortschritt, zeichne_ergebnis, ergebnis_tasten,
+    naechstes_level, wiederholen_angeboten, sichtbare_sterne)
+from spiel.heldenoberflaeche import (garderobe_oeffnen, garderobe_taste, garderobe_klick, zeichne_garderobe)
+from spiel.kampfoberflaeche import NORMAL_ABSCHLUSS, NORMAL_POWERUP_TASTEN, NORMAL_PAUSE, zeichne_kampf
+from spiel.bossarena import (BOSS_BRETT, BOSS_PAUSE, BOSS_POWERUP_TASTEN,
+                            BOSS_AUFTRITT_DAUER, BOSS_SIEG_DAUER, zeichne_bossarena)
+from spiel.spielmodi import zusatzlevel, rekord_schluessel, standard_atelier, SAISONEN, festival_fortschritt
+from spiel.festivaloberflaeche import festival_oeffnen, festival_taste, festival_klick, zeichne_festival
 from spiel.atelieroberflaeche import (MODUS_TASTEN,FEST_TASTEN,TEAM_TASTE,ATELIER_BRETT,ATELIER_OPTIONS,
     ATELIER_WERTE,ATELIER_SAVE,ATELIER_TEST,ATELIER_CLEAR,STORY_TASTE,STORY_OK,KOSTUEM_TASTE,ENDLOS_WELT,ENDLOS_LISTE,
     zeichne_modi,zeichne_feste,zeichne_atelier,zeichne_teams,zeichne_story,zeichne_endlosliste)
@@ -45,12 +55,13 @@ STANDARD_FENSTER = (1536, 864)
 SPRACHE_TASTE = pygame.Rect(1110, 30, 124, 42)
 PROFIL_TASTE = pygame.Rect(765, 30, 320, 42)
 PROFIL_OK = pygame.Rect(450, 450, 380, 60)
-LEVEL_ABSCHLUSS = pygame.Rect(820, 478, 385, 44)
+LEVEL_ABSCHLUSS = NORMAL_ABSCHLUSS
+STARTBILD_DAUER = 2.0
 PAUSEN_TASTEN = tuple(pygame.Rect(452, 205+i*65, 376, 51) for i in range(6))
 TUTORIAL_SKIP = pygame.Rect(255, 515, 240, 58)
 TUTORIAL_AKADEMIE = pygame.Rect(515, 515, 250, 58)
 TUTORIAL_OK = pygame.Rect(785, 515, 240, 58)
-BRETT_X = 255
+BRETT_X = 363
 BRETT_Y = 108
 POWERUP_PREISE = {"hammer": 50, "zeitkristall": 90, "sternenwirbel": 120}
 POWERUP_NAMEN = {
@@ -71,7 +82,7 @@ class Anwendung:
     def __init__(self) -> None:
         pygame.mixer.pre_init(44100,-16,2,512)
         pygame.init()
-        pygame.display.set_caption("KIZUNA: Astral Bloom – Living Haven, Atlas & Heroes")
+        pygame.display.set_caption("KIZUNA: Astral Bloom – Astral Ascension")
         self.speicherung = Speicherung()
         self.vollbild = bool(self.speicherung.daten["einstellungen"]["vollbild"])
         self.fenster = pygame.display.set_mode(
@@ -90,16 +101,22 @@ class Anwendung:
             pfad_zu_ressource("daten", "level", "level.json")
         )
         self.screen = "profil"
+        # Das alte Titelmotiv ist nur beim tatsächlichen Spielstart sichtbar.
+        self.startbild_zeit = STARTBILD_DAUER
         self.narrativ = NarrativOberflaeche(self)
         self.akademie = None
+        self.ultimate_training = None
+        self.bindungsoberflaeche = None
         self.name_eingabe = self.speicherung.daten.get("spielername","")
         self.name_fehler = False
-        pygame.key.start_text_input()
+        pygame.key.stop_text_input()
         self.popup_schritt = None
         self.popup_zeit = 0.0
         self.boss_info=None
         self.boss_info_zeit=0.0
         self.ergebnis_zeit = 0.0
+        self.ergebnis_fortschritt = ErgebnisFortschritt()
+        self.ergebnis_fokus = 0
         self.sterne_gezeigt = 0
         self.abbruch_ziel = "beenden"
         self.animationsschritte: list[Animationsschritt] = []
@@ -137,7 +154,13 @@ class Anwendung:
         self.cutin_art="linie_h"
         self.cutin_teilnehmer: tuple[tuple[int,str], ...] = ()
         self.cutin_team = ""
+        self.cutin_ultimate_typ = -1
         self.wandel_zeit=0.
+        self.boss_auftritt_zeit = 0.0
+        self.boss_sieg_zeit = 0.0
+        self.boss_letzte_phase = 1
+        self._boss_auftritt_offen = False
+        self._boss_sieg_offen = False
         self.ressourcen_belohnung={}
         self.stimmenprobe=0
         self.settings_fokus = 0
@@ -198,15 +221,28 @@ class Anwendung:
 
     @property
     def brett_x(self):
-        return 43 if self.bossarena else BRETT_X
+        return BOSS_BRETT.x if self.bossarena else BRETT_X
 
     @property
     def brett_y(self):
-        return 120 if self.bossarena else BRETT_Y
+        return BOSS_BRETT.y if self.bossarena else BRETT_Y
 
     @property
     def abschluss_rechteck(self):
         return pygame.Rect(862,632,372,45) if self.bossarena else LEVEL_ABSCHLUSS
+
+    @property
+    def startbild_aktiv(self) -> bool:
+        return self.screen == "profil" and self.startbild_zeit > 0
+
+    def _startbild_aktualisieren(self, delta: float) -> None:
+        """Eine echte Sekunde ohne blockierendes Warten; danach Namenseingabe."""
+        if not self.startbild_aktiv:
+            return
+        self.startbild_zeit = max(0.0, self.startbild_zeit - max(0.0, delta))
+        if self.startbild_zeit <= 1e-9:
+            self.startbild_zeit = 0.0
+            pygame.key.start_text_input()
 
     @property
     def reduziert(self) -> bool:
@@ -248,6 +284,7 @@ class Anwendung:
             self.meldung("status.speicherfehler")
             return
         pygame.key.stop_text_input()
+        self.startbild_zeit = 0.0
         self.name_fehler=False
         self.screen="menue"
 
@@ -255,7 +292,15 @@ class Anwendung:
         self.name_eingabe=self.speicherung.daten.get("spielername","")
         self.name_fehler=False
         self.screen="profil"
+        self.startbild_zeit = 0.0  # Ein Profilwechsel ist kein Neustart.
         pygame.key.start_text_input()
+
+    def _bindung_oeffnen(self, typ: int, rueckkehr: str = "sammlung") -> None:
+        """Begegnungen aus Stadt und Heldenportal nutzen dieselbe Oberfläche."""
+        from spiel.bindungsoberflaeche import BindungsOberflaeche
+        self.sammlung_fokus = typ
+        self.bindungsoberflaeche = BindungsOberflaeche(self, typ, rueckkehr=rueckkehr)
+        self.screen = "bindung"
 
     def _sprache_taste(self) -> None:
         self.darstellung.taste(self.zeichenflaeche,SPRACHE_TASTE,"",self._hover(SPRACHE_TASTE))
@@ -270,6 +315,7 @@ class Anwendung:
             self.popup_schritt=None
             self.bildschirmeffekte.zuruecksetzen()
             self.spiel=None
+            self._bosskino_zuruecksetzen()
             self.kapitel_intro=False
             self.boss_tutorial_sichtbar=False
             self.tutorial_sichtbar=False
@@ -313,11 +359,16 @@ class Anwendung:
         nummer=level.nummer
         self.level_nummer = nummer
         self.spiel = Spielzustand(level,boni=kampagnenboni(self.speicherung.daten))
+        self._bosskino_zuruecksetzen()
+        self._boss_auftritt_offen = self.bossarena
+        self._boss_sieg_offen = self.bossarena
         self.ressourcen_belohnung={}
+        self.ergebnis_fortschritt = ErgebnisFortschritt()
+        self.ergebnis_fokus = 0
         self.boss_tutorial_sichtbar=level.modus=="kampagne" and nummer==4 and not self.speicherung.daten["boss_tutorial_gesehen"]
         self.boss_tutorial_seite=self.boss_quiz=0
         if level.modus=="endlos": self.spiel.ziel_erreicht=True
-        self.audio.setze_welt("boss" if self.spiel.hueter_max else self.spiel.level.hintergrund)
+        self.audio.setze_welt(self._kampfmusik())
         # Die neuen Story-Szenen liegen außerhalb des laufenden Spielfelds.
         # Der alte Kapitelhinweis dient nur als Ersatz bei fehlenden Story-Daten.
         self.kapitel_intro=False
@@ -359,10 +410,22 @@ class Anwendung:
         ):
             return
         self.abschluss_verarbeitet = True
+        # Vorher-/Nachher-Werte entstehen um dieselbe atomare Speichertransaktion.
+        # Der Renderer vergibt nie Münzen, Ressourcen oder XP.
+        daten_vor = self.speicherung.daten
+        xp_vor = spieler_xp(daten_vor)
+        muenzen_vor = daten_vor["muenzen"]
+        ressourcen_vor = dict(daten_vor["stadt"]["ressourcen"])
+        kampagne = self.spiel.level.modus == "kampagne"
+        key = str(self.level_nummer) if kampagne else rekord_schluessel(self.spiel.level)
+        bereich = "bestwerte" if kampagne else "zusatzrekorde"
+        best_vor = daten_vor[bereich].get(key,0)
+        gespeichert = True
         if self.spiel.level.modus!="kampagne":
             try:
                 self.abschluss_belohnung=self.speicherung.zusatz_abschluss(rekord_schluessel(self.spiel.level),self.spiel.punkte,self.spiel.gewonnen,self.spiel.level.saison)
             except OSError:
+                gespeichert = False
                 self.meldung("status.speicherfehler")
             self.audio.spiele("sieg" if self.spiel.gewonnen else "niederlage")
             if self.spiel.gewonnen:self.audio.stimme("sieg")
@@ -373,17 +436,27 @@ class Anwendung:
                     self.level_nummer, self.spiel.punkte, sterne,
                     self.spiel.figuren_treffer, self.spiel.kraefte_aktiviert
                 )
-                self.ressourcen_belohnung=dict(self.speicherung.letzte_ressourcen)
             except OSError:
+                gespeichert = False
                 LOGGER.exception("Levelabschluss konnte nicht gespeichert werden.")
                 self.meldung("status.speicherfehler")
         else:
             self.audio.spiele("niederlage")
+        daten_nach = self.speicherung.daten
+        best_nach = daten_nach[bereich].get(key,0)
+        self.ergebnis_fortschritt = ErgebnisFortschritt(
+            xp_vor, spieler_xp(daten_nach), best_nach,
+            gespeichert and best_nach > best_vor, gespeichert
+        )
+        self.abschluss_belohnung = max(0, daten_nach["muenzen"]-muenzen_vor) if gespeichert else 0
+        self.ressourcen_belohnung = {k:max(0,v-ressourcen_vor[k])
+            for k,v in daten_nach["stadt"]["ressourcen"].items()} if gespeichert and kampagne and self.spiel.gewonnen else {}
         self.ergebnis_zeit = 0.0
+        self.ergebnis_fokus = 0
         self.sterne_gezeigt = 0
         self.screen = "ergebnis"
         if self.spiel.level.modus=="kampagne" and self.spiel.gewonnen:
-            if not self.narrativ.oeffne_fuer(self.level_nummer,"nach","ergebnis"):
+            if not gespeichert or not self.narrativ.oeffne_fuer(self.level_nummer,"nach","ergebnis"):
                 self.audio.spiele("sieg")
                 self.audio.stimme("sieg")
 
@@ -406,7 +479,54 @@ class Anwendung:
         ereignis = self.bildschirmeffekte.ereignis
         auslaufende_kraft = not self.reduziert and ereignis is not None and ereignis.art != "kombo"
         return bool(self.animationsschritte or self.cutin_zeit > 0
-                    or self.wandel_zeit > 0 or self._wandel_ausstehend or auslaufende_kraft)
+                    or self.wandel_zeit > 0 or self._wandel_ausstehend or auslaufende_kraft
+                    or self.boss_auftritt_zeit > 0 or self.boss_sieg_zeit > 0)
+
+    def _bosskino_zuruecksetzen(self) -> None:
+        """Jeder neue Kampf erhält eigene einmalige Auftakt- und Siegessequenzen."""
+        self.boss_auftritt_zeit = self.boss_sieg_zeit = 0.0
+        self.boss_letzte_phase = 1
+        self._boss_auftritt_offen = self._boss_sieg_offen = False
+
+    def _bosskino_aktualisieren(self, delta: float) -> None:
+        """Reine Präsentation: nie Züge, LP oder Spielstand ändern.
+
+        Der Auftakt wartet auf Story und Tutorials. Die Siegessequenz startet
+        erst nach allen Treffer-, Fall-, Sound- und Verwandlungsabschnitten.
+        Pause/Abbruchdialog frieren beide Timer ein.
+        """
+        if self.screen != "spiel" or not self.bossarena or self.abbruch_bestaetigen:
+            return
+        if self.reduziert:
+            self.boss_auftritt_zeit = self.boss_sieg_zeit = 0.0
+            self._boss_auftritt_offen = self._boss_sieg_offen = False
+            if self.spiel.hueter_phase == 2:
+                self.boss_letzte_phase = 2
+            return
+        if self.kapitel_intro or self.boss_tutorial_sichtbar or self.tutorial_sichtbar:
+            return
+        dauer = max(0.0, delta)
+        if self.boss_auftritt_zeit > 0:
+            self.boss_auftritt_zeit = max(0.0, self.boss_auftritt_zeit - dauer)
+            return
+        if self.boss_sieg_zeit > 0:
+            self.boss_sieg_zeit = max(0.0, self.boss_sieg_zeit - dauer)
+            return
+        if self.animation_laeuft or self.boss_info_zeit > 0 or self.bildschirmeffekte.aktiv:
+            return
+        if self.spiel.hueter_phase == 2:
+            self.boss_letzte_phase = 2
+        if self._boss_auftritt_offen:
+            self._boss_auftritt_offen = False
+            if self.spiel.anzahl_zuege == 0 and not self.spiel.beendet and self.spiel.hueter_lp > 0:
+                self.boss_auftritt_zeit = BOSS_AUFTRITT_DAUER
+                return
+        if self._boss_sieg_offen and self.spiel.hueter_lp <= 0:
+            self._boss_sieg_offen = False
+            self.boss_sieg_zeit = BOSS_SIEG_DAUER
+            self.popup_zeit = self.team_zeit = 0.0
+            self.auswahl = None
+            self.hinweis_zug = None
 
     def _animationsfolge_zuruecksetzen(self) -> None:
         self.animationsschritte.clear()
@@ -416,6 +536,7 @@ class Anwendung:
         self.cutin_zeit = self.wandel_zeit = 0.0
         self.cutin_teilnehmer = ()
         self.cutin_team = ""
+        self.cutin_ultimate_typ = -1
 
     def _spezialmotiv(self, schritt: Animationsschritt) -> tuple[str, int]:
         """Wählt dieselbe wichtigste Kraft wie die Bildschirm-VFX."""
@@ -427,6 +548,8 @@ class Anwendung:
     @staticmethod
     def _stimme_fuer_treffer(schritt: Animationsschritt) -> str | None:
         """Pro Welle höchstens einen Ruf mit eindeutiger Priorität wählen."""
+        if schritt.ultimate_typ >= 0:
+            return f"ultimate_{schritt.ultimate_typ}"
         if schritt.team:
             return "combo4"
         if schritt.kaskade >= 2:
@@ -445,8 +568,13 @@ class Anwendung:
         ereignis = self.bildschirmeffekte.ereignis
         # Eine gewöhnliche Folgekaskade soll eine noch sichtbare Spezialkraft
         # nicht vorzeitig durch ein neues Bildschirmereignis ersetzen.
-        if self.reduziert or spezial or not ereignis or ereignis.art == "kombo":
+        if self.reduziert or spezial or schritt.ultimate_typ >= 0 or not ereignis or ereignis.art == "kombo":
             self.bildschirmeffekte.starte(schritt, self.reduziert)
+        if schritt.ultimate_typ >= 0:
+            self.reaktion_typ = schritt.ultimate_typ
+            self.audio.spiele(f"ultimate_{schritt.ultimate_typ}")
+            self.audio.stimme(f"ultimate_{schritt.ultimate_typ}")
+            return
         if spezial:
             art, self.reaktion_typ = self._spezialmotiv(schritt)
         elif schritt.kaskade>1 or schritt.kombinationen>1:
@@ -482,12 +610,20 @@ class Anwendung:
         if not self.animationsschritte:
             return False
         schritt = self.animationsschritte[0]
+        ultimate = schritt.art == "treffer" and schritt.ultimate_typ >= 0
         spezial = schritt.art == "treffer" and (schritt.spezial_aktiv or schritt.spezial_neu)
         # Die nächste filmische Szene darf den vorherigen Effekt nicht verdecken.
-        if (spezial or schritt.art == "bossangriff") and self.bildschirmeffekte.aktiv:
+        if (ultimate or spezial or schritt.art == "bossangriff") and self.bildschirmeffekte.aktiv:
             return False
         self._animationschritt_gestartet = True
-        if spezial:
+        if ultimate:
+            self.cutin_ultimate_typ = schritt.ultimate_typ
+            self.cutin_zeit = ULTIMATE_CUTIN_DAUER
+            self.cutin_teilnehmer = ()
+            self.cutin_team = ""
+            self.popup_zeit = self.team_zeit = self.letzter_treffer_timer = 0.
+        elif spezial:
+            self.cutin_ultimate_typ = -1
             self.cutin_art, self.cutin_typ = self._spezialmotiv(schritt)
             self.cutin_teilnehmer = spezialteilnehmer(schritt)
             self.cutin_team = schritt.team
@@ -524,6 +660,7 @@ class Anwendung:
             # Visuell überspringen, akustisch aber alle Kaskaden aussprechen.
             # Der letzte Treffer behält sein normales reduziertes Feedback.
             for schritt in treffer[:-1]:
+                if schritt.ultimate_typ >= 0:self.audio.spiele(f"ultimate_{schritt.ultimate_typ}")
                 stimme = self._stimme_fuer_treffer(schritt)
                 if stimme:
                     self.audio.stimme(stimme)
@@ -533,6 +670,10 @@ class Anwendung:
             doppel = next((s for s in treffer if len(s.kombipartner) == 2), None)
             if doppel is None:
                 doppel = next((s for s in treffer if len(spezialteilnehmer(s)) == 2), None)
+            ultimativ = next((s for s in treffer if s.ultimate_typ >= 0), None)
+            if ultimativ is not None:
+                doppel = ultimativ
+                self.reaktion_typ = ultimativ.ultimate_typ
             if doppel is not None:
                 self.popup_schritt = doppel
                 self.popup_zeit = 1.65
@@ -574,6 +715,7 @@ class Anwendung:
                 # Exakt hier wird der zuvor eingefrorene Treffer freigegeben.
                 if self.animationsschritte and self._animationschritt_gestartet:
                     self._treffer_feedback(self.animationsschritte[0])
+                self.cutin_ultimate_typ = -1
             elif self.wandel_zeit > 0:
                 dauer = min(rest, self.wandel_zeit)
                 self._verstreiche_feedback_zeit(dauer)
@@ -589,6 +731,7 @@ class Anwendung:
                 if not self.bildschirmeffekte.aktiv:
                     self._wandel_ausstehend = False
                     self.wandel_zeit = 1.35
+                    self.boss_letzte_phase = 2
                     self.popup_zeit = self.team_zeit = 0.0
                     self.audio.spiele("boss_angriff")
                     continue
@@ -650,6 +793,28 @@ class Anwendung:
         else:
             self.auswahl = zweite
             self.audio.spiele("auswahl")
+
+    def _ultimate_aktivieren(self, typ: int) -> bool:
+        if (self.screen != "spiel" or self.spiel is None or self.animation_laeuft
+                or self.tutorial_sichtbar or self.boss_tutorial_sichtbar or self.kapitel_intro
+                or self.hammer_zielauswahl or self.abbruch_bestaetigen):
+            return False
+        vorher = self.spiel.punkte
+        if not self.spiel.ultimate_aktivieren(typ):
+            self.meldung("ultimate.nicht_bereit")
+            return False
+        self.auswahl = self.hinweis_zug = None
+        self.inaktivitaet = 0.
+        if hasattr(self,"_keyboard_first"):del self._keyboard_first
+        self._start_animation()
+        self._werte_punkte_animation(vorher)
+        self._verarbeite_abschluss()
+        return True
+
+    def _ultimate_training_oeffnen(self):
+        self.audio.stimmen_zuruecksetzen()
+        self.ultimate_training=UltimateTraining(self)
+        self.screen="ultimate_training"
 
     def _klicke_spielfeld(self, maus: tuple[int, int]) -> None:
         if self.spiel is None or self.animation_laeuft or self.boss_tutorial_sichtbar:
@@ -856,6 +1021,12 @@ class Anwendung:
 
     def _ereignisse_verarbeiten(self) -> None:
         for ereignis in pygame.event.get():
+            # Schließen und Größenänderungen bleiben beim Startbild erlaubt.
+            # Tasten, Texte und Klicks werden nicht zur Namenseingabe durchgereicht.
+            if self.startbild_aktiv and ereignis.type not in (
+                pygame.QUIT, pygame.VIDEORESIZE, pygame.MOUSEMOTION
+            ):
+                continue
             if ereignis.type == pygame.QUIT:
                 if self.screen in ("spiel", "pause"):
                     self.abbruch_ziel = "beenden"
@@ -914,11 +1085,39 @@ class Anwendung:
                 self.abbruch_bestaetigen = False
                 self.abbruch_ziel="beenden"
             return
+        if self.screen in ("festival","festival_detail"):
+            festival_taste(self,taste)
+            return
+        if self.screen=="ultimate_training":
+            self.ultimate_training.taste(taste)
+            return
         if self.screen=="akademie" and self.akademie is not None:
+            if self.akademie.ansicht=="auswahl" and taste==pygame.K_u:
+                self._ultimate_training_oeffnen()
+                return
             self.akademie.taste(taste)
+            return
+        if self.screen == "bindung" and self.bindungsoberflaeche is not None:
+            self.bindungsoberflaeche.tastendruck(taste)
             return
         if self.screen in ("narrativ","storyarchiv","begegnungen"):
             self.narrativ.taste(taste)
+            return
+        if self.screen == "garderobe":
+            garderobe_taste(self,taste)
+            return
+        if self.screen == "ergebnis":
+            if taste in (pygame.K_ESCAPE,pygame.K_m):
+                self._ergebnis_aktion(1)
+            elif taste==pygame.K_r and wiederholen_angeboten(self):
+                self._ergebnis_aktion(2)
+            elif taste==pygame.K_TAB:
+                self._sprache_wechseln("en" if self.sprache.sprache=="de" else "de")
+            elif taste in (pygame.K_LEFT,pygame.K_RIGHT):
+                ids=[i for i,_ in ergebnis_tasten(self)]
+                self.ergebnis_fokus=ids[(ids.index(self.ergebnis_fokus)+(1 if taste==pygame.K_RIGHT else -1))%len(ids)] if self.ergebnis_fokus in ids else 0
+            elif taste in (pygame.K_RETURN,pygame.K_KP_ENTER,pygame.K_SPACE):
+                self._ergebnis_aktion(self.ergebnis_fokus)
             return
         if self.screen=="profil":
             if taste in (pygame.K_RETURN,pygame.K_KP_ENTER):
@@ -989,6 +1188,9 @@ class Anwendung:
                 self._menue_aktion(9)
             elif taste==pygame.K_a:
                 self._menue_aktion(10)
+            elif taste==pygame.K_b:
+                from spiel.havenoberflaeche import begegnung_typ
+                self._bindung_oeffnen(begegnung_typ(self), "menue")
         elif self.screen == "level":
             if taste in (pygame.K_LEFT, pygame.K_RIGHT, pygame.K_UP, pygame.K_DOWN):
                 delta = {
@@ -1009,17 +1211,14 @@ class Anwendung:
                 self.modus_fokus=(self.modus_fokus+(1 if taste==pygame.K_RIGHT else -1))%3
             elif taste in (pygame.K_RETURN,pygame.K_SPACE):
                 self._modus_aktion(self.modus_fokus)
-        elif self.screen=="festival":
-            if taste in (pygame.K_LEFT,pygame.K_RIGHT):self.fest_fokus=(self.fest_fokus+(1 if taste==pygame.K_RIGHT else -1))%4
-            elif taste in (pygame.K_RETURN,pygame.K_SPACE):self._starte_konfiguration(zusatzlevel("festival",saison=self.fest_fokus))
         elif self.screen=="atelier":
             if taste==pygame.K_s:self._atelier_speichern()
             elif taste==pygame.K_RETURN:self._atelier_test()
         elif self.screen=="story":
             if taste in (pygame.K_RETURN,pygame.K_SPACE):self.screen="sammlung"
         elif self.screen=="soundtrack":
-            if taste in (pygame.K_UP,pygame.K_DOWN):
-                self.musik_vorschau=(self.musik_vorschau+(1 if taste==pygame.K_DOWN else -1))%len(MUSIK_WELTEN)
+            if taste in (pygame.K_UP,pygame.K_DOWN,pygame.K_LEFT,pygame.K_RIGHT):
+                self.musik_vorschau=(self.musik_vorschau+{pygame.K_UP:-1,pygame.K_DOWN:1,pygame.K_LEFT:-7,pygame.K_RIGHT:7}[taste])%len(MUSIK_WELTEN)
         elif self.screen=="stadt":
             if taste==pygame.K_c:self.narrativ.begegnungen_oeffnen()
             elif taste in (pygame.K_LEFT,pygame.K_RIGHT,pygame.K_UP,pygame.K_DOWN):
@@ -1032,9 +1231,9 @@ class Anwendung:
         elif self.screen=="sammlung":
             if taste==pygame.K_t:self.screen="talente"
             elif taste==pygame.K_s:self.screen="story"
+            elif taste==pygame.K_b:self._bindung_oeffnen(self.sammlung_fokus)
             elif taste==pygame.K_k:
-                try:self.speicherung.kostuem_wechseln(self.sammlung_fokus)
-                except OSError:self.meldung("status.speicherfehler")
+                garderobe_oeffnen(self)
             elif taste==pygame.K_TAB:
                 self._sprache_wechseln("en" if self.sprache.sprache=="de" else "de")
             elif taste in (pygame.K_LEFT,pygame.K_RIGHT):
@@ -1050,7 +1249,9 @@ class Anwendung:
                 return
             if self.animation_laeuft:
                 return
-            if taste == pygame.K_f:
+            if taste in ULTIMATE_TASTATUR and ultimate_tasten(self):
+                self._ultimate_aktivieren(ULTIMATE_TASTATUR.index(taste))
+            elif taste == pygame.K_f:
                 self._level_abschliessen()
             elif taste in (pygame.K_1, pygame.K_2, pygame.K_3):
                 produkt = POWERUPS[taste - pygame.K_1]
@@ -1087,10 +1288,6 @@ class Anwendung:
         elif self.screen == "bestenliste":
             if taste in (pygame.K_RETURN, pygame.K_SPACE):
                 self.screen = "menue"
-        elif self.screen == "ergebnis":
-            if taste in (pygame.K_RETURN, pygame.K_SPACE):
-                self._ergebnis_aktion(0)
-
     def _spielfeld_tastatur(self, taste: int) -> None:
         if self.spiel is None or self.tutorial_sichtbar:
             return
@@ -1151,11 +1348,26 @@ class Anwendung:
             elif self._taste_bei(maus, pygame.Rect(647, 410, 195, 55)):
                 self.kauf_auswahl = None
             return
+        if self.screen in ("festival","festival_detail"):
+            festival_klick(self,maus)
+            return
+        if self.screen=="ultimate_training":
+            self.ultimate_training.klick(maus)
+            return
         if self.screen=="akademie" and self.akademie is not None:
+            if self.akademie.ansicht=="auswahl" and ULTIMATE_AKADEMIE.collidepoint(maus):
+                self._ultimate_training_oeffnen()
+                return
             self.akademie.klick(maus)
+            return
+        if self.screen == "bindung" and self.bindungsoberflaeche is not None:
+            self.bindungsoberflaeche.mausklick(maus)
             return
         if self.screen in ("narrativ","storyarchiv","begegnungen"):
             self.narrativ.klick(maus)
+            return
+        if self.screen == "garderobe":
+            garderobe_klick(self,maus)
             return
         if self.screen=="profil":
             if self._taste_bei(maus,PROFIL_OK):
@@ -1172,12 +1384,16 @@ class Anwendung:
                 self.screen = "menue"
         elif self.screen == "menue":
             # Die Startzentrale nutzt das gleiche Profil und die gleiche Stadtökonomie.
-            from spiel.havenoberflaeche import HAVEN_PROFIL_TASTE, HAVEN_GEBAEUDE_TASTEN, HAVEN_HELDEN_TASTEN, HAVEN_EXTRA
+            from spiel.havenoberflaeche import (HAVEN_PROFIL_TASTE, HAVEN_GEBAEUDE_TASTEN,
+                HAVEN_HELDEN_TASTEN, HAVEN_EXTRA, HAVEN_BEGEGNUNG_TASTE, begegnung_typ)
             if self._taste_bei(maus, HAVEN_PROFIL_TASTE):
                 self._profil_oeffnen()
                 return
             if self._taste_bei(maus, SPRACHE_TASTE):
                 self._sprache_wechseln("en" if self.sprache.sprache=="de" else "de")
+                return
+            if HAVEN_BEGEGNUNG_TASTE.collidepoint(maus):
+                self._bindung_oeffnen(begegnung_typ(self), "menue")
                 return
             for i, rechteck in enumerate(HAVEN_GEBAEUDE_TASTEN):
                 if rechteck.collidepoint(maus):
@@ -1235,11 +1451,6 @@ class Anwendung:
             else:
                 for i,r in enumerate(MODUS_TASTEN):
                     if r.collidepoint(maus):self._modus_aktion(i);break
-        elif self.screen=="festival":
-            if ZURUECK.collidepoint(maus):self.screen="modi"
-            else:
-                for i,r in enumerate(FEST_TASTEN):
-                    if r.collidepoint(maus):self.fest_fokus=i;self._starte_konfiguration(zusatzlevel("festival",saison=i));break
         elif self.screen=="atelier":
             self._atelier_klick(maus)
         elif self.screen in ("teams","endlosliste"):
@@ -1272,11 +1483,12 @@ class Anwendung:
                 if rechteck.collidepoint(maus):
                     self._menue_aktion(index)
                     return
-            if TALENT_TASTE.collidepoint(maus):self.screen="talente"
+            if heldenoberflaeche.HELDEN_BINDUNG.collidepoint(maus):
+                self._bindung_oeffnen(self.sammlung_fokus)
+            elif TALENT_TASTE.collidepoint(maus):self.screen="talente"
             elif STORY_TASTE.collidepoint(maus):self.screen="story"
             elif KOSTUEM_TASTE.collidepoint(maus):
-                try:self.speicherung.kostuem_wechseln(self.sammlung_fokus)
-                except OSError:self.meldung("status.speicherfehler")
+                garderobe_oeffnen(self)
             elif ZURUECK.collidepoint(maus):
                 self.screen="menue"
             elif SAMMLUNG_AVATAR.collidepoint(maus):
@@ -1311,14 +1523,18 @@ class Anwendung:
                     self.tutorial_sichtbar = False
                     self.tutorial_gesehen = True
                 return
-            if self._taste_bei(maus, pygame.Rect(1112, 28, 122, 48)):
+            if self._taste_bei(maus, BOSS_PAUSE if self.bossarena else NORMAL_PAUSE):
                 self.screen = "pause"
                 return
             if self.abschluss_rechteck.collidepoint(maus) and self.spiel and self.spiel.ziel_erreicht:
                 self._level_abschliessen()
                 return
+            for typ,rect in enumerate(ultimate_tasten(self)):
+                if rect.collidepoint(maus):
+                    self._ultimate_aktivieren(typ)
+                    return
             for index, produkt in enumerate(POWERUPS):
-                rechteck = pygame.Rect(802 + index * 137, 550 if self.bossarena else 576, 128, 62)
+                rechteck = (BOSS_POWERUP_TASTEN if self.bossarena else NORMAL_POWERUP_TASTEN)[index]
                 if rechteck.collidepoint(maus):
                     self._powerup_aktivieren(produkt)
                     return
@@ -1410,7 +1626,7 @@ class Anwendung:
 
     def _modus_aktion(self,index):
         if index==0:self._starte_konfiguration(zusatzlevel("endlos",welt=self.endlos_welt))
-        elif index==1:self.screen="festival"
+        elif index==1:festival_oeffnen(self)
         elif index==2:self.screen="atelier"
 
     def _atelier_speichern(self):
@@ -1560,42 +1776,61 @@ class Anwendung:
             self.screen = "menue"
 
     def _zusatz_rueckkehr(self):
-        return {"endlos":"modi","festival":"festival","atelier":"atelier"}.get(self.spiel.level.modus,"level") if self.spiel else "level"
+        if self.spiel and self.spiel.level.modus=="festival":
+            from spiel.festivaloberflaeche import festival_rueckkehr
+            festival_rueckkehr(self)
+            return "festival_detail"
+        return {"endlos":"modi","atelier":"atelier"}.get(self.spiel.level.modus,"level") if self.spiel else "level"
 
     def _ergebnis_aktion(self, index: int) -> None:
         if self.spiel is None:
             self.screen = "menue"
             return
-        if self.spiel.level.modus!="kampagne":
-            self._starte_konfiguration(self.spiel.level)
-        elif not self.spiel.gewonnen:
-            self._starte_level(self.level_nummer)
-        elif self.level_nummer >= 20:
-            self.screen = "menue"
-        else:
-            self._starte_level(self.level_nummer + 1)
+        if index==1:
+            self.screen=self._zusatz_rueckkehr()
+        elif index==2 and wiederholen_angeboten(self):
+            self._starte_konfiguration(self.spiel.level) if self.spiel.level.modus=="festival" else self._starte_level(self.level_nummer)
+        elif index==0:
+            folge=naechstes_level(self)
+            if self.spiel.level.modus=="festival" and folge:
+                self._starte_konfiguration(folge)
+            elif self.spiel.level.modus!="kampagne":
+                self._starte_konfiguration(self.spiel.level)
+            elif folge:
+                self._starte_level(folge.nummer)
+            elif self.spiel.gewonnen and self.level_nummer>=20:
+                self.screen="menue"
+            else:
+                self._starte_level(self.level_nummer)
 
     def _ergebnis_klick(self, maus: tuple[int, int]) -> None:
-        if pygame.Rect(420, 510, 210, 54).collidepoint(maus):
-            self._ergebnis_aktion(0)
-        elif pygame.Rect(650, 510, 210, 54).collidepoint(maus):
-            self.screen = self._zusatz_rueckkehr()
+        for index, rechteck in ergebnis_tasten(self):
+            if rechteck.collidepoint(maus):
+                self._ergebnis_aktion(index)
+                return
+
+    def _kampfmusik(self):
+        if self.spiel and self.spiel.hueter_max:return "boss"
+        if self.spiel and self.spiel.level.modus=="festival":return "festival_"+self.spiel.level.saison
+        return self.spiel.level.hintergrund if self.spiel else STARTWELT
 
     def _update(self) -> None:
         self.zeit += self.delta
         in_welt=self.screen in ("spiel","pause","ergebnis") or (self.screen=="shop" and self.shop_rueckkehr=="pause")
-        musik_welt = MUSIK_WELTEN[self.musik_vorschau] if self.screen=="soundtrack" else ("boss" if self.spiel.hueter_max else self.spiel.level.hintergrund) if self.spiel and in_welt else STARTWELT
+        musik_welt = MUSIK_WELTEN[self.musik_vorschau] if self.screen=="soundtrack" else self._kampfmusik() if self.spiel and in_welt else STARTWELT
         if self.screen=="narrativ":musik_welt=self.narrativ.musik_welt
-        elif self.screen in ("storyarchiv","begegnungen"):musik_welt="story_romantik"
-        elif self.screen=="akademie":musik_welt="akademie"
+        elif self.screen in ("storyarchiv","begegnungen","bindung"):musik_welt="story_romantik"
+        elif self.screen in ("akademie","ultimate_training"):musik_welt="akademie"
+        elif self.screen in ("festival","festival_detail"):musik_welt="festival_"+SAISONEN[self.fest_fokus]
         self.audio.setze_welt(musik_welt)
         # Musik läuft wie zuvor. Der Sprachkanal folgt hingegen dem Spiel:
         # beim Pausieren anhalten, in Menüs keine alten Kaskaden ausgeben.
-        stimmenkontext = "spiel" if in_welt or self.screen=="akademie" else "vorschau" if self.screen == "einstellungen" else "aus"
+        stimmenkontext = "spiel" if in_welt or self.screen in ("akademie","ultimate_training") else "vorschau" if self.screen == "einstellungen" else "aus"
         stimmenpause = self.abbruch_bestaetigen or self.screen == "pause" or (self.screen == "shop" and self.shop_rueckkehr == "pause")
         self.audio.stimmen_kontext(stimmenkontext, pausiert=stimmenpause)
         self.audio.update(self.delta)
         if self.screen=="akademie" and self.akademie is not None:self.akademie.update(self.delta)
+        elif self.screen=="ultimate_training" and self.ultimate_training is not None:self.ultimate_training.update(self.delta)
         elif self.screen=="narrativ":self.narrativ.update(self.delta)
         self.klickpartikel = [p for p in self.klickpartikel if self.zeit-p[2] < .32]
         if self.screen != self.letzter_bildschirm:
@@ -1604,14 +1839,17 @@ class Anwendung:
         self.uebergangszeit = max(0.0, self.uebergangszeit - self.delta)
         if self.screen == "spiel" and not self.abbruch_bestaetigen:
             self._verarbeite_animationen(self.delta)
+            self._bosskino_aktualisieren(self.delta)
             if self.spiel and self.spiel.beendet and not self.animation_laeuft:
                 self._verarbeite_abschluss()
         if self.screen=="ergebnis":
             self.ergebnis_zeit+=self.delta
             verdient=self._starzahl(self.spiel.level,self.spiel.punkte) if self.spiel and self.spiel.gewonnen else 0
-            sichtbar=verdient if self.reduziert else min(verdient,max(0,int((self.ergebnis_zeit-.10)/.35)+1) if self.ergebnis_zeit>=.10 else 0)
+            sichtbar=sichtbare_sterne(verdient,self.ergebnis_zeit,self.reduziert)
             if sichtbar>self.sterne_gezeigt:
-                self.audio.spiele("stern")
+                # Bei reduzierter Bewegung nur ein Klang, im normalen Modus
+                # pro Stern ein leicht ansteigender, eigenständiger Effekt.
+                self.audio.spiele(f"stern{sichtbar}")
                 self.sterne_gezeigt=sichtbar
         self.status_zeit = max(0.0, self.status_zeit - self.delta)
         self.shop_licht = max(0.0, self.shop_licht - self.delta)
@@ -1636,6 +1874,14 @@ class Anwendung:
 
     def _zeichne_menue(self) -> None:
         zeichne_hauptmenue(self)
+
+    def _zeichne_startbild(self) -> None:
+        """Das ursprüngliche Ensemble-Titelbild, ohne interaktive alte Menütasten."""
+        d,b = self.darstellung,self.zeichenflaeche
+        b.fill(NACHT)
+        if not d.ausschnitt(b,"hauptmenue.jpg",pygame.Rect(0,0,BREITE,HOEHE)):
+            d.hintergrund(b,self.zeit,self.reduziert,"kosmos")
+        d.bild(b,"kizuna_cover.png",pygame.Rect(42,40,418,178))
 
     def _zeichne_profil(self) -> None:
         self.darstellung.hintergrund(self.zeichenflaeche,self.zeit,self.reduziert,"kosmos")
@@ -1700,252 +1946,25 @@ class Anwendung:
         if self.spiel is None:
             return
         if self.bossarena:
-            from spiel.bossarena import zeichne_bossarena
             zeichne_bossarena(self)
-            return
-        level = self.spiel.level
-        self.darstellung.hintergrund(
-            self.zeichenflaeche,
-            self.zeit,
-            self.reduziert,
-            thema=level.hintergrund,
-            saison=level.saison,
-        )
-        self.darstellung.text(
-            self.zeichenflaeche,
-            self.uebersetzung("spiel.level", nummer=level.nummer) if level.modus=="kampagne" else self.uebersetzung(level.kapitel),
-            (48, 34),
-            30,
-            WEISS,
-        )
-        self.darstellung.text(
-            self.zeichenflaeche,
-            self.uebersetzung(level.kapitel) if level.modus=="kampagne" else self.uebersetzung("modus.lokal"),
-            (50, 75),
-            18,
-            CYAN,
-        )
-        self.darstellung.panel(
-            self.zeichenflaeche, pygame.Rect(36, 132, 192, 528)
-        )
-        reaktion=self.popup_zeit>0 and self.popup_schritt and (self.popup_schritt.spezial_aktiv or self.popup_schritt.spezial_neu or self.popup_schritt.kaskade>1 or self.popup_schritt.kombinationen>1)
-        typ = self.reaktion_typ if reaktion else (level.nummer + int(self.zeit // 8)) % 7
-        if self.spiel.hueter_max:
-            self.darstellung.bild(self.zeichenflaeche,f"hueter_{(level.nummer-1)//4}.jpg",pygame.Rect(76,144,112,112))
-        elif reaktion and not self.reduziert:
-            r=pygame.Rect(90,148,84,84)
-            self.darstellung.bild(self.zeichenflaeche,f"kostuem_{typ}.jpg",r)
-            pygame.draw.rect(self.zeichenflaeche,GOLD,r.inflate(6,6),2,border_radius=9)
-            self.darstellung.stern(self.zeichenflaeche,(r.right+4,r.y+4),9,True)
-        else:self.darstellung.portraet(
-            self.zeichenflaeche,
-            pygame.Rect(93, 151, 78, 78),
-            typ,
-            self.zeit,
-            reduziert=self.reduziert,
-        )
-        self.darstellung.text(
-            self.zeichenflaeche,
-            self.uebersetzung("welt.hueter") if self.spiel.hueter_max else self.uebersetzung(f"figur.{typ}"),
-            (132, 265 if self.spiel.hueter_max else 245),
-            19,
-            FARBEN_FIGUREN[typ],
-            zentriert=True,
-        )
-        self.darstellung.text_umgebrochen(
-            self.zeichenflaeche,
-            self.uebersetzung("hueter.schwach",name=self.uebersetzung(f"figur.{self.spiel.hueter_typ}")) if self.spiel.hueter_max else self.uebersetzung("spiel.kristall_hilfe") if level.hindernisziel else self.uebersetzung("spiel.hinweis"),
-            (50, 287 if self.spiel.hueter_max else 274),
-            max_breite=164,
-            groesse=13 if self.spiel.hueter_max else 14,
-            farbe=(188, 220, 237),
-        )
-        # Kompakte Legende: Die Spieler können jede Astralkraft am Symbol erkennen.
-        self.darstellung.text(self.zeichenflaeche,self.uebersetzung("spiel.astralkraefte"),(132,380),16,GOLD,True)
-        for i,(muster,spezial) in enumerate((
-            ("4 H","linie_h"),("4 V","linie_v"),("2x2","diagonal"),
-            ("5","aura"),("T/L","explosion"),("+","kreuz"),("6+","nova"),
-        )):
-            y=412+i*35
-            self.darstellung.spezialsymbol(self.zeichenflaeche,(62,y),11,spezial)
-            self.darstellung.text(self.zeichenflaeche,muster,(78,y-11),12,CYAN)
-            self.darstellung.text(self.zeichenflaeche,self.uebersetzung("spezial."+spezial),(78,y+3),12,WEISS)
-        self.darstellung.panel(
-            self.zeichenflaeche, pygame.Rect(790, 108, 445, 436)
-        )
-        self.darstellung.text(
-            self.zeichenflaeche,
-            self.uebersetzung("spiel.punkte"),
-            (820, 136),
-            17,
-            (186, 218, 236),
-        )
-        self.darstellung.text(
-            self.zeichenflaeche,
-            str(
-                round(
-                    self.punkte_von
-                    + (self.punkte_bis - self.punkte_von)
-                    * min(1.0, self.punkte_animation)
-                )
-            ),
-            (820, 164),
-            34,
-            GOLD,
-        )
-        self.darstellung.text(
-            self.zeichenflaeche,
-            self.uebersetzung("modus.rekord",punkte=self.speicherung.daten["zusatzrekorde"].get("endlos",0)) if level.modus=="endlos" else self.uebersetzung("spiel.ziel", punkte=level.punkteziel),
-            (1020, 173),
-            16,
-            WEISS,
-        )
-        self.darstellung.text(
-            self.zeichenflaeche,
-            self.uebersetzung("modus.ohne_limit") if level.modus=="endlos" else self.uebersetzung("spiel.zuege", zuege=self.spiel.zuege),
-            (820, 224),
-            20,
-            CYAN,
-        )
-        # Sanft interpolierter Fortschrittsbalken; Wertung bleibt im Spielzustand.
-        punktestand_animiert = self.punkte_von+(self.punkte_bis-self.punkte_von)*self.punkte_animation
-        anteil = min(1., punktestand_animiert / max(1, self.speicherung.daten["zusatzrekorde"].get("endlos",0) or 1000 if level.modus=="endlos" else level.punkteziel))
-        balken = pygame.Rect(820, 202, 385, 9)
-        pygame.draw.rect(self.zeichenflaeche,(53,74,113),balken,border_radius=5)
-        if anteil > 0:
-            pygame.draw.rect(self.zeichenflaeche,TUERKIS,pygame.Rect(balken.x,balken.y,max(1,int(balken.width*anteil)),balken.height),border_radius=5)
-        if self.punkte_animation < 1 and self.punkte_bis > self.punkte_von and not self.reduziert:
-            self.darstellung.text(self.zeichenflaeche,f"+{self.punkte_bis-self.punkte_von}",(1000,195-int(25*self.punkte_animation)),18,GOLD,True)
-        if self.spiel.hueter_max:
-            lp=self.spiel.hueter_lp
-            hueter=self.uebersetzung(f"hueter.{(level.nummer-1)//4+1}")
-            self.darstellung.text(self.zeichenflaeche,hueter+("  •  "+self.uebersetzung("hueter.schild") if self.spiel.hueter_schild else ""),(820,246),16,(255,188,222))
-            self.darstellung.text(self.zeichenflaeche,f"{lp} / {self.spiel.hueter_max}",(1195,251),13,(255,170,213),True)
-            # Ein leuchtendes Siegel kennzeichnet den Wächter des Kapitels.
-            mitte=(735,57);farbe=(245,142,207)
-            pygame.draw.circle(self.zeichenflaeche,farbe,mitte,23,2)
-            winkel=0 if self.reduziert else self.zeit*.85
-            punkte=[(round(mitte[0]+math.cos(winkel+i*math.tau/8)*17),round(mitte[1]+math.sin(winkel+i*math.tau/8)*17)) for i in range(8)]
-            pygame.draw.polygon(self.zeichenflaeche,farbe,punkte,2)
-            self.darstellung.stern(self.zeichenflaeche,mitte,11,lp<=0)
-            self.darstellung.text(self.zeichenflaeche,self.uebersetzung("welt.hueter"),(771,49),18,farbe)
-            self.darstellung.fortschrittsbalken(self.zeichenflaeche,pygame.Rect(820,275,385,8),lp/self.spiel.hueter_max,(239,110,175))
-            if self.popup_schritt and self.popup_zeit>0 and self.popup_schritt.hueter_schaden:
-                self.darstellung.text(self.zeichenflaeche,"-"+str(self.popup_schritt.hueter_schaden),(1167,219),18,GOLD,True)
-                if not self.reduziert:
-                    pygame.draw.rect(self.zeichenflaeche,(255,183,224),pygame.Rect(74,142,116,116),3)
-
-        if level.sammelziele:
-            ypos = 291 if self.spiel.hueter_max else 271
-            for figuren_typ, menge in level.sammelziele.items():
-                self.darstellung.text(
-                    self.zeichenflaeche,
-                    self.uebersetzung(
-                        "spiel.sammeln",
-                        name=self.uebersetzung(f"figur.{figuren_typ}"),
-                        aktuell=self.spiel.gesammelt.get(figuren_typ, 0),
-                        ziel=menge,
-                    ),
-                    (820, ypos),
-                    16,
-                    FARBEN_FIGUREN[figuren_typ],
-                )
-                ypos += 29
-        if level.hindernisziel:
-            self.darstellung.text(
-                self.zeichenflaeche,
-                self.uebersetzung(
-                    "spiel.hindernisse",
-                    aktuell=self.spiel.entfernte_hindernisse,
-                    ziel=level.hindernisziel,
-                ),
-                (820, 318 if self.spiel.hueter_max and level.sammelziele else 291 if self.spiel.hueter_max else 310 if level.sammelziele else 271),
-                16,
-                (194, 225, 255),
-            )
-        # Alle drei Schwellen stehen während des gesamten Levels im HUD.
-        self.darstellung.text(self.zeichenflaeche,self.uebersetzung("modus.meilensteine") if level.modus=="endlos" else self.uebersetzung("spiel.sternziele"),(820,344),17,CYAN)
-        for i,schwelle in enumerate(level.sterne):
-            x=864+i*135
-            erreicht=self.spiel.ziel_erreicht and punktestand_animiert>=schwelle
-            self.darstellung.stern(self.zeichenflaeche,(x,389),22,erreicht)
-            self.darstellung.text(self.zeichenflaeche,str(schwelle),(x,424),18,GOLD if erreicht else WEISS,True)
-        if self.spiel.ziel_erreicht and not self.spiel.beendet:
-            self.darstellung.text(self.zeichenflaeche,self.uebersetzung("modus.endlos_hilfe_kurz") if level.modus=="endlos" else self.uebersetzung("spiel.ziel_erreicht"),(1012,454),15,CYAN,True)
-            self.darstellung.taste(self.zeichenflaeche,LEVEL_ABSCHLUSS,self.uebersetzung("modus.endlos_ende") if level.modus=="endlos" else self.uebersetzung("spiel.abschliessen"),True,self.animation_laeuft,groesse=17)
         else:
-            self.darstellung.text_umgebrochen(self.zeichenflaeche,self.uebersetzung("spiel.spezial_hilfe"),(820,464),380,15,(190,220,236))
-        pause = pygame.Rect(1112, 28, 122, 48)
-        self.darstellung.taste(
-            self.zeichenflaeche,
-            pause,
-            self.uebersetzung("spiel.pause"),
-            self._hover(pause),
-            groesse=16,
-        )
-        self._zeichne_brett()
-        for index, produkt in enumerate(POWERUPS if level.modus not in ("atelier","endlos") else ()):
-            x = 802 + index * 137
-            rechteck = pygame.Rect(x, 576, 128, 62)
-            bestand = self.speicherung.daten["inventar"][produkt]
-            aktiv = self._hover(rechteck) or (
-                self.hammer_zielauswahl and produkt == "hammer"
-            )
-            self.darstellung.panel(
-                self.zeichenflaeche,
-                rechteck,
-                (14, 64, 101),
-                CYAN if aktiv else (61, 140, 175),
-                12,
-            )
-            self.darstellung.powerup_symbol(
-                self.zeichenflaeche,
-                pygame.Rect(x + 8, 587, 38, 38),
-                produkt,
-            )
-            self.darstellung.text(
-                self.zeichenflaeche,
-                self.uebersetzung(f"powerup.kurz.{produkt}"),
-                (x + 50, 586),
-                13,
-                WEISS,
-            )
-            self.darstellung.text(
-                self.zeichenflaeche,
-                f"{index + 1}  x{bestand}",
-                (x + 52, 609),
-                14,
-                GOLD,
-            )
-        if level.modus in ("atelier","endlos"):
-            self.darstellung.text_umgebrochen(self.zeichenflaeche,self.uebersetzung("modus.keine_powerups"),(820,582),392,16,(183,222,239))
-        self.darstellung.text(self.zeichenflaeche,self.uebersetzung("musik.titel",name=self.audio.musiktitel),(260,650),14,(183,222,239))
-        self.darstellung.text(
-            self.zeichenflaeche,
-            self.uebersetzung("spiel.fps", fps=int(self.fps)),
-            (1180, 682),
-            13,
-            (147, 195, 219),
-            True,
-        )
-        if self.status_schluessel and self.status_zeit > 0:
-            self.darstellung.text(
-                self.zeichenflaeche,
-                self.uebersetzung(self.status_schluessel, **self.status_werte),
-                (BREITE // 2, 684),
-                17,
-                GOLD,
-                True,
-            )
-        self._zeichne_spieloverlays()
+            zeichne_kampf(self)
 
     def _zeichne_brett(self):
-        pygame.draw.rect(
-            self.zeichenflaeche,
-            (8, 24, 52),
-            pygame.Rect(self.brett_x - 9, self.brett_y - 9, TILE * 8 + 18, TILE * 8 + 18),
-            border_radius=17,
-        )
+        # Einheitlicher, goldgefasster Spielrahmen in beiden Kampfansichten.
+        b = self.zeichenflaeche
+        r = pygame.Rect(self.brett_x-9,self.brett_y-9,TILE*8+18,TILE*8+18)
+        e = 10
+        punkte = ((r.x+e,r.y),(r.right-e,r.y),(r.right,r.y+e),(r.right,r.bottom-e),
+                  (r.right-e,r.bottom),(r.x+e,r.bottom),(r.x,r.bottom-e),(r.x,r.y+e))
+        pygame.draw.polygon(b,(6,19,43),punkte)
+        pygame.draw.polygon(b,(129,90,45),punkte,5)
+        pygame.draw.polygon(b,GOLD,punkte,2)
+        innen=r.inflate(-8,-8)
+        pygame.draw.rect(b,(71,160,197),innen,1,border_radius=7)
+        for x,y in (r.midtop,r.midbottom):
+            pygame.draw.polygon(b,(255,231,173),((x,y-5),(x+6,y),(x,y+5),(x-6,y)))
+
         schritt = self.animationsschritte[0] if self.animationsschritte else None
         hindernisse = schritt.hindernisse if schritt else self.spiel.feld.hindernisse
         for zeile in range(SPIELFELD_GROESSE):
@@ -1963,7 +1982,7 @@ class Anwendung:
                 )
                 figur = self.spiel.feld.figuren[zeile][spalte]
                 if figur is not None and schritt is None:
-                    inset = 5 if hindernisse[zeile][spalte] else 4
+                    inset = 4 if hindernisse[zeile][spalte] else 3
                     avatar = rechteck.inflate(-inset * 2, -inset * 2)
                     self.darstellung.portraet(
                         self.zeichenflaeche,
@@ -1973,6 +1992,7 @@ class Anwendung:
                         ausgewaehlt=self.auswahl == position,
                         spezial=figur.spezial,
                         reduziert=self.reduziert,
+                        standardkleidung=True,
                     )
                 if hindernisse[zeile][spalte]:
                     self.darstellung.kristall(self.zeichenflaeche,rechteck,hindernisse[zeile][spalte],self.zeit,self.reduziert)
@@ -2018,7 +2038,8 @@ class Anwendung:
 
     def _zeichne_spieloverlays(self):
         if self.screen == "spiel" and self.bildschirmeffekte.aktiv and not self.reduziert and not self.tutorial_sichtbar:
-            self.bildschirmeffekte.zeichne(self.zeichenflaeche,self.darstellung,self.uebersetzung)
+            self.bildschirmeffekte.zeichne(self.zeichenflaeche,self.darstellung,self.uebersetzung,
+                                          (self.brett_x,self.brett_y,TILE))
         elif self.popup_schritt is not None and self.popup_zeit>0:
             self._zeichne_popup()
         # Die neue VFX-Leiste enthält schon beide Teamfiguren. Den separaten
@@ -2051,7 +2072,8 @@ class Anwendung:
         elif self.boss_tutorial_sichtbar and self.screen=="spiel":
             zeichne_boss_tutorial(self)
         elif not self.tutorial_sichtbar:
-            zeichne_cutins(self)
+            if self.cutin_zeit and self.cutin_ultimate_typ >= 0:zeichne_ultimate_cutin(self)
+            else:zeichne_cutins(self)
         if self.hammer_zielauswahl:
             self.darstellung.text(
                 self.zeichenflaeche,
@@ -2064,6 +2086,10 @@ class Anwendung:
 
     def _zeichne_popup(self):
         schritt=self.popup_schritt
+        if schritt.ultimate_typ >= 0:
+            zeichne_ultimate_banner(self.zeichenflaeche,self.darstellung,self.uebersetzung,
+                schritt.ultimate_typ,schritt.punkte,len(schritt.ultimate_felder))
+            return
         t=self.popup_zeit
         special=schritt.spezial_neu or schritt.spezial_aktiv
         paar=spezialteilnehmer(schritt)
@@ -2126,14 +2152,14 @@ class Anwendung:
         for figur in schritt.figuren:
             z = figur.start[0] + (figur.ziel[0]-figur.start[0])*weich
             s = figur.start[1] + (figur.ziel[1]-figur.start[1])*weich
-            groesse = TILE-12
+            groesse = TILE-10
             if schritt.art == "mischen":
                 groesse = max(2, int(groesse * weich))
             if treffer_sichtbar and figur.ziel in schritt.treffer:
                 groesse = max(1, int(groesse * (1-t*.95)))
             rect = pygame.Rect(0,0,groesse,groesse)
             rect.center = (round(self.brett_x+(s+.5)*TILE),round(self.brett_y+(z+.5)*TILE))
-            self.darstellung.portraet(self.zeichenflaeche,rect,figur.typ,self.zeit,spezial=figur.spezial)
+            self.darstellung.portraet(self.zeichenflaeche,rect,figur.typ,self.zeit,spezial=figur.spezial,standardkleidung=True)
         if treffer_sichtbar:
             for (z,s),spezial in schritt.spezial_aktiv.items():
                 x=self.brett_x+s*TILE+TILE//2; y=self.brett_y+z*TILE+TILE//2
@@ -2447,90 +2473,7 @@ class Anwendung:
         )
 
     def _zeichne_ergebnis(self) -> None:
-        if self.spiel is None:
-            return
-        self.darstellung.hintergrund(self.zeichenflaeche, self.zeit, self.reduziert)
-        self.darstellung.panel(
-            self.zeichenflaeche, pygame.Rect(310, 156, 660, 470)
-        )
-        gewonnen = self.spiel.gewonnen
-        if gewonnen and not self.reduziert:
-            for i in range(20):
-                x = 340 + (i*119)%600
-                y = 160 + int((i*37-self.zeit*38)%440)
-                r = 2+int((math.sin(self.zeit*3+i)+1)*1.5)
-                pygame.draw.polygon(self.zeichenflaeche,(GOLD,CYAN,(255,155,205))[i%3],[(x,y-r),(x+r,y),(x,y+r),(x-r,y)])
-        titel = (
-            self.uebersetzung("modus.lauf_beendet") if self.spiel.level.modus=="endlos" else self.uebersetzung("spiel.kampagnenende")
-            if gewonnen and self.level_nummer == 20
-            else self.uebersetzung("boss.niederlage" if self.spiel.hueter_max and self.spiel.bindung_lp<=0 else "spiel.sieg" if gewonnen else "spiel.niederlage")
-        )
-        self.darstellung.text(
-            self.zeichenflaeche, titel, (640, 224), 29, GOLD if gewonnen else WEISS, True
-        )
-        self.darstellung.text(
-            self.zeichenflaeche,
-            self.uebersetzung("spiel.level", nummer=self.level_nummer) if self.spiel.level.modus=="kampagne" else self.uebersetzung(self.spiel.level.kapitel),
-            (640, 288),
-            22,
-            CYAN,
-            True,
-        )
-        self.darstellung.text(
-            self.zeichenflaeche,
-            f"{self.uebersetzung('spiel.punkte')}: {self.spiel.punkte}",
-            (640, 327),
-            21,
-            WEISS,
-            True,
-        )
-        sterne = self._starzahl(self.spiel.level,self.spiel.punkte) if gewonnen else 0
-        for i,schwelle in enumerate(self.spiel.level.sterne):
-            aktiv=i<sterne and (self.reduziert or i<self.sterne_gezeigt)
-            lokaltime=self.ergebnis_zeit-(.10+.35*i)
-            puls=0 if self.reduziert or not aktiv else int(9*max(0.,1-lokaltime/.32))
-            self.darstellung.stern(self.zeichenflaeche,(530+110*i,390),37+puls,aktiv,aktiv and not self.reduziert)
-            self.darstellung.text(self.zeichenflaeche,str(schwelle),(530+110*i,442),14,GOLD if aktiv else (181,204,228),True)
-        if gewonnen:
-            self.darstellung.text(
-                self.zeichenflaeche,
-                self.uebersetzung(
-                    "spiel.praemie" if self.spiel.level.modus!="endlos" else "modus.rekord",
-                    muenzen=self.abschluss_belohnung, punkte=self.speicherung.daten["zusatzrekorde"].get("endlos",0),
-                ),
-                (640, 471),
-                17,
-                GOLD,
-                True,
-            )
-        linke_taste = pygame.Rect(420, 510, 210, 54)
-        rechte_taste = pygame.Rect(650, 510, 210, 54)
-        beschriftung = (
-            "spiel.nochmal"
-            if self.spiel.level.modus!="kampagne"
-            else "spiel.nochmal"
-            if not gewonnen
-            else "menue.zurueck"
-            if self.level_nummer == 20
-            else "spiel.naechstes"
-        )
-        self.darstellung.taste(
-            self.zeichenflaeche,
-            linke_taste,
-            self.uebersetzung(beschriftung),
-            self._hover(linke_taste),
-            groesse=17,
-        )
-        self.darstellung.taste(
-            self.zeichenflaeche,
-            rechte_taste,
-            self.uebersetzung("menue.level" if self.spiel.level.modus=="kampagne" else "menue.zurueck"),
-            self._hover(rechte_taste),
-            groesse=17,
-        )
-
-        if gewonnen and self.ressourcen_belohnung:
-            ressourcenleiste(self,self.ressourcen_belohnung,399,582,165,True)
+        zeichne_ergebnis(self)
 
     def _zeichne_beenden_bestaetigung(self) -> None:
         schicht = pygame.Surface((BREITE, HOEHE), pygame.SRCALPHA)
@@ -2548,8 +2491,10 @@ class Anwendung:
         )
 
     def _rendern(self) -> None:
-        self.darstellung.kostueme=set(self.speicherung.daten["kostueme"])
-        if self.screen == "profil":
+        self.darstellung.kostueme_aus_spielstand(self.speicherung.daten)
+        if self.startbild_aktiv:
+            self._zeichne_startbild()
+        elif self.screen == "profil":
             self._zeichne_profil()
         elif self.screen == "sprache":
             self._zeichne_sprachauswahl()
@@ -2571,6 +2516,10 @@ class Anwendung:
             self._zeichne_ergebnis()
         elif self.screen == "sammlung":
             zeichne_sammlung(self)
+        elif self.screen == "garderobe":
+            zeichne_garderobe(self)
+        elif self.screen == "bindung" and self.bindungsoberflaeche is not None:
+            self.bindungsoberflaeche.zeichne()
         elif self.screen == "missionen":
             zeichne_missionen(self)
         elif self.screen=="stadt":zeichne_stadt(self)
@@ -2578,12 +2527,17 @@ class Anwendung:
         elif self.screen == "soundtrack":
             zeichne_soundtrack(self)
         elif self.screen=="modi":zeichne_modi(self)
-        elif self.screen=="festival":zeichne_feste(self)
+        elif self.screen in ("festival","festival_detail"):zeichne_festival(self)
         elif self.screen=="atelier":zeichne_atelier(self)
         elif self.screen=="teams":zeichne_teams(self)
         elif self.screen=="endlosliste":zeichne_endlosliste(self)
         elif self.screen=="story":zeichne_story(self)
-        elif self.screen=="akademie" and self.akademie is not None:self.akademie.zeichnen()
+        elif self.screen=="akademie" and self.akademie is not None:
+            self.akademie.zeichnen()
+            if self.akademie.ansicht=="auswahl":
+                self.darstellung.taste(self.zeichenflaeche,ULTIMATE_AKADEMIE,self.uebersetzung("ultimate.training_kurz"),
+                                      self._hover(ULTIMATE_AKADEMIE),groesse=16)
+        elif self.screen=="ultimate_training" and self.ultimate_training is not None:self.ultimate_training.zeichnen()
         elif self.screen in ("narrativ","storyarchiv","begegnungen"):self.narrativ.zeichnen()
         if self.abbruch_bestaetigen:
             self._zeichne_beenden_bestaetigung()
@@ -2614,10 +2568,16 @@ class Anwendung:
         pygame.display.flip()
 
     def laufen(self) -> None:
+        # Erst das Titelbild anzeigen; Initialisierung/Ladezeit zählt nicht zu
+        # den zwei Sekunden Sichtbarkeit. Der reguläre Hauptloop bleibt reaktionsfähig.
+        self._rendern()
+        self.clock.tick()
         while self.aktiv:
-            self.delta = min(self.clock.tick(60) / 1000.0, 0.05)
+            echte_zeit = self.clock.tick(60) / 1000.0
+            self.delta = min(echte_zeit, 0.05)
             self.fps = self.clock.get_fps()
             self._ereignisse_verarbeiten()
+            self._startbild_aktualisieren(echte_zeit)
             self._update()
             self._rendern()
         pygame.quit()

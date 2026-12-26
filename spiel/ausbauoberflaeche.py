@@ -103,7 +103,10 @@ def zeichne_talente(a):
     d.text(b,t('talent.titel'),(35,21),33,GOLD)
     d.text(b,t('talent.hilfe'),(36,65),16,WEISS)
     d.glas(b,pygame.Rect(35,111,343,503),c)
-    d.ausschnitt(b,f'aktion_{typ}.jpg',pygame.Rect(48,126,317,317))
+    from spiel.bindungen import aktives_kostuem, kostuem_bilddatei
+    portr = pygame.Rect(48,126,317,317)
+    if not d.ausschnitt(b,kostuem_bilddatei(typ,aktives_kostuem(daten,typ),gross=True),portr):
+        d.portraet(b,portr,typ,reduziert=True)
     d.text(b,t('figur.'+str(typ)),(206,467),26,c,True)
     d.text(b,t('talent.punkte',punkte=talentpunkte(daten,typ)),(206,505),19,GOLD,True)
     d.taste(b,TALENT_LINKS,'‹',a._hover(TALENT_LINKS),groesse=27)

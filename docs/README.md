@@ -1,6 +1,6 @@
 # KIZUNA: Astral Bloom – zentrale Projektdokumentation
 
-**Referenzstand: Version 10.0 · Living Haven, Atlas & Heroes**
+**Referenzstand: Version 10.4 · Astral Ascension**
 
 Dieses Verzeichnis ist die gemeinsame Arbeitsgrundlage für Daniel (Project Owner), ChatGPT (Lead Developer), Gemini (Narrative & Tutorial Design) und GitHub Copilot (Implementierung). Die Dokumentation ersetzt weder den Quellcode noch die vorhandene Projekt-README.
 
@@ -11,9 +11,12 @@ Dieses Verzeichnis ist die gemeinsame Arbeitsgrundlage für Daniel (Project Owne
 | Spielwelt und Charaktere | [Kanon-Referenz](story/kanon.md) | Bestehende Lore, offene Entscheidungen gekennzeichnet |
 | Staffel 1 und Fortsetzungen | [Story-Arbeitsplan](story/story-arbeitsplan.md) | Erzählkonzept und Integrationsstand |
 | Regeln und technische Quellen | [Spielmechaniken](gameplay/mechaniken.md) | Unveränderte Basis v9.1 |
-| Oberflächen und Navigation | [Living Haven, Atlas & Heroes](ui/oberflaechen.md) | Integration läuft |
-| Akademie und Nachmach-Übungen | [Tutorial-Anforderungen](tutorial/anforderungen.md) | 55 Lektionen; Zweischrittkurse automatisiert geprüft |
-| Abnahme und Verifikation | [QA und Integration](qa/integration.md) | 108 Tests bestanden; native Windows-Prüfung offen |
+| Charakter-Ultimates und Festepisoden | [Astral Ascension](gameplay/astral-ascension.md) | 7 Ultimates, 4 Festivals mit 12 Etappen, Garderobenfreischaltungen v10.4 |
+| Oberflächen und Navigation | [Living Haven, Atlas & Heroes](ui/oberflaechen.md) | Bestand v10.0 |
+| Bindungen und lebendige Stadt | [Living Bonds](ui/living-bonds.md) | Neue Bindungspfade und dynamischer Haven v10.2 |
+| Kampf und Start | [Astral Awakening](ui/kampf-und-start.md) | Neue Kampflayouts, Wächterarena und Startbild v10.1 |
+| Akademie und Nachmach-Übungen | [Tutorial-Anforderungen](tutorial/anforderungen.md) | Bisherige 55 Lektionen; neues Ultimate-Labor separat in Astral Ascension |
+| Abnahme und Verifikation | [QA und Integration](qa/integration.md) | 223/223 Tests bestanden; native Windows-Prüfung offen |
 | Gemini | [Vollständiger Arbeitsauftrag](ai/gemini-instructions.md) | Unverändertes Briefing v8.1 |
 
 ## Arbeitsweise
@@ -40,8 +43,26 @@ Bei Konflikten: tatsächlicher Quellcode und Daten definieren implementierte Spi
 - Änderungen an Regeln, Lore, Übersetzungen, Datenformaten und Tests gemeinsam dokumentieren. Im Release die englische [README](../README.md) und den [Changelog](../CHANGELOG-DE.md) aktualisieren.
 - Keine doppelten Vollkopien des Produktionsquellcodes im Repository unter `docs/`. Austauschpakete für andere KI-Systeme sind versionierte, separat exportierte Momentaufnahmen.
 - Keine persönlichen Spielstände, Geheimnisse, lokalen Logs, Windows-Runtimes oder Entwicklungs-Caches in die Dokumentation einchecken.
+- Ab Version 10.1 exklusiv Quellcode-ZIP erstellen, ohne EXE oder mitgelieferte Windows-Laufzeit. Eine Portable-Ausgabe erst nach erneuter ausdrücklicher Freigabe durch Daniel bauen.
 
-**Version 10.0:** Die freigegebenen Designkonzepte für Stadt-Hub, Weltatlas
+**Version 10.4:** Sieben individuelle Ultimate-Angriffe mit getrenntem
+Trainingslabor, vier permanente Festepisoden mit insgesamt zwölf
+Herausforderungen, neue saisonale Kostüme und Musik. 223/223 Tests bestanden; native Windows-Ausführung und physische Audioausgabe sind offen.
+
+**Historische Version 10.3:** Garderobe, 42 Story-Ausdrucksvarianten und
+filmischer Siegesbildschirm. 188 automatisierte Tests bestanden.
+
+**Historische Version 10.2:** Lebendige Stadt und sieben individuelle Beziehungspfade,
+21 Begegnungen, sieben neue Kostüme und 14 Ausdrucksvarianten. Startbild
+zwei Sekunden. 157 automatisierte Tests bestanden.
+
+**Historische Version 10.1:** Neue interaktive Kampflayouts, filmisch inszenierte
+Wächterarena und einsekündiges Original-Titelbild vor der Namenseingabe.
+Spielregeln und Speicherformat unverändert. Die abschließende Abnahme
+mit 127 bestandenen Tests ist abgeschlossen; native Windows-Ausführung
+wurde nicht geprüft.
+
+**Historische Version 10.0:** Die freigegebenen Designkonzepte für Stadt-Hub, Weltatlas
 und Heldendashboard sind funktional verbunden. Spielstände, Level und
 Regeln der Version 9.1 bleiben erhalten. Die automatisierte Abnahme mit
 108 bestandenen Tests ist abgeschlossen. Eine native Windows-Prüfung

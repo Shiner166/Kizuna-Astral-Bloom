@@ -1,3 +1,75 @@
+# Version 10.4 – Astral Ascension
+
+- Sieben charaktergebundene Ultimates mit eigener Ladungsleiste, Trefferform, filmischer Illustration, bildschirmweitem Spezialeffekt und individuellem Klang. Aoi: Gezeitenkrone; Yuki: Kristallwalzer; Hana: Blütenheiligtum; Luna: Mondfinsternis; Ren: Dämmerungsklinge; Kai: Smaragdhain; Akio: Phönixaufstieg.
+- In Kampagne und Festival laden zwölf durch gültige Tauschzüge und deren Kaskaden entfernte Figuren desselben Typs die entsprechende Kunst auf. Zwei Ultimates insgesamt pro Partie, jede Kunst höchstens einmal. Keine Zugkosten, keine Ladungsgewinnung durch Ultimate-Angriffe oder einzeln genutzte Power-ups. Endlos- und Atelierrahmen bleiben getrennt.
+- Auswahl per Maus oder F1–F7, echte Treffervorschau beim Überfahren; 0,68 Sekunden kurze Einblendung, danach erst die eigentliche Angriffsanimation. Reduzierte Bewegung überspringt das Kinobild. Sieben wiederholbare, vollständig geladene Übungen im Ultimate-Labor der Astral-Akademie (U); die bestehenden 55 Meisterschaftslektionen bleiben erhalten.
+- Vier dauerhaft zugängliche Festivals mit je drei nacheinander freischaltbaren Herausforderungen, eigenen kurzen Geschichten auf Deutsch und Englisch, separaten Bestwerten, vorhandenen saisonalen Hintergründen und atmosphärischen Partikeln. Die ursprüngliche Etappe und ihre 75-Münzen-Prämie bleiben erhalten; Erstabschlüsse der Folgeetappen gewähren einmalig 100 bzw. 125 Münzen. Keine Abhängigkeit von Kalender, Online-Konto oder Echtzeit-Countdown.
+- Vier neue exklusive kosmetische Festoutfits nach den jeweiligen Finaletappen: Hana – Kirschblütenpoesie, Kai – Sonnenküste, Luna – Mondmaskerade, Akio – Winterglut. Frei auswählbar in der Garderobe; bestehende Kostüme und Standardkleidung in der Handlung unverändert. Alte Festmarker und Bestwerte bleiben gültig und verhindern doppelte Prämien.
+- Sieben neue eigene Ultimate-Einblendungen und vier neue Festoutfits aus ImageGen auf Basis der bestehenden Charakterreferenzen. Vier originale mit Sound erzeugte und für Spielschleifen bearbeitete Festivalstücke à 58,8 Sekunden; insgesamt 13 Titel im Soundtrack. Sieben kurze englische Ultimate-Rufe aus unterschiedlichen Sound-Katalogstimmen, sieben eigene synthetische Effektklänge, fehlende Stimmen fallen auf den bisherigen Spezialruf zurück. Alle Audiodateien offline enthalten; bestehende Combostimmen bleiben erhalten.
+- 20 Kampagnenlevel und Dialog-IDs des Hauptstrangs bleiben bestehen. Die Speicherung ergänzt nur Etappenfortschritt und die saisonale Outfitwahl; vorherige Profil- und Kostümdaten bleiben kompatibel.
+- 223 automatisierte Tests bestanden (188 bisherige, 35 neue), drei isolierte parallele Prozesse mit 90 + 67 + 66 Tests und maximal 167,92 s Laufzeit. Native Windows-Ausführung, physische Audioausgabe und unabhängige Hörprüfung der neuen Sound-Aufnahmen bleiben offen. Ausschließlich ein Quellcode-Archiv ohne Portable, EXE oder eingebettete Windows-Laufzeit.
+
+---
+
+# Version 10.3 – Astral Triumph
+
+- Neue Garderobe im Charakterbildschirm: Standard-, Festtags- und individuelles Bindungskostüm mit Vorschau, Freischaltstatus und direkter Auswahl. Avatar und kleine Charakterbilder folgen dem aktiven Kostüm. Bereits freigeschaltete Kleidung bleibt erhalten.
+- 35 neue eigenständige Story-Porträts in Standardkleidung, je fünf pro Figur. 42 Varianten (inklusive vorhandener Standardbilder) werden in 216 vorhandenen Dialogzeilen gezielt gewählt. Gesprächspartner reagieren ebenfalls passend; keine neuen Kostüme in der Handlung.
+- Animierter Siegesbildschirm mit drei neuen unterschiedlichen Original-Siegesillustrationen (inklusive eigenem Wächter-Sieg), vier gemalten Ressourcenzeichen, nacheinander erscheinenden verdienten Sternen mit individuellen Klangimpulsen, Punktezähler, echtem XP-/Rangfortschritt und Rekordanzeige.
+- Levelvorschau und funktionierende Navigation: Weltkarte, nächstes freigeschaltetes Level oder Wiederholung. Niederlagen, Kampagnenende und Zusatzmodi berücksichtigt. Englische und deutsche Texte.
+- Reduzierte Bewegung, fehlende Bilddateien, Speicherfehler und doppelter Abschluss abgesichert. Keine neuen Spielregeln oder Änderungen der Belohnungsformeln; Spielstandformat unverändert.
+- 188 automatisierte Tests bestanden (157 vorhandene, 31 neue); drei isolierte Prozesse, 153 Sekunden Wandzeit. Eine Plugin-Deprecation-Warnung je Prozess, keine Testfehler.
+- Quellcode-Ausgabe ohne Portable, natives Windows und physische Audioausgabe weiterhin nicht geprüft.
+
+---
+
+# Version 10.2 – Living Bonds
+
+- Sieben individuelle Bindungspfade mit 21 zweisprachigen Begegnungen, freiwilligen Entscheidungen, sieben persönlichen Kostümen und 14 zusätzlichen Ausdrucksvarianten.
+- Astral Haven mit atmosphärischem Zeitverlauf, Wetter, animierten Gefährten, beleuchteten Gebäuden und direktem Begegnungseinstieg.
+- Neues Bindungsportal im Heldenbereich; Maus und Tastatur, Deutsch und Englisch.
+- Freischaltungen folgen der Kampagne; bestehende Spielfortschritte, Ressourcen und Kampfregeln bleiben erhalten.
+- Optionaler, validierter Bindungsbereich im vorhandenen Spielstand; alte Profile bleiben kompatibel.
+- Ursprüngliches Startmotiv nun zwei Sekunden sichtbar, anschließend Namenseingabe.
+- Nur Quellcode-Ausgabe; keine neue Portable-Version.
+- 157 automatisierte Tests bestanden (127 bestehende und 30 neue); native Windows-Ausführung und physische Audioausgabe weiterhin nicht geprüft.
+
+---
+
+# Version 10.1 – Astral Awakening
+
+**Neue Kampflayouts, filmische Wächterarena und ursprüngliches Startbild.**
+
+- Normalkampf als funktionsfähige Umsetzung des freigegebenen Referenzkonzepts:
+  große Gefährtenillustration, Weltatmosphäre, goldener Brett-Rahmen,
+  Astralkräfte-Legende, aktuelle Punktzahl, Züge, tatsächliche Pflichtziele,
+  Sternschwellen und Inventar. Maus-, Tastatur- und Wischsteuerung verwenden
+  die tatsächlichen Spielfeld- und Bedienkoordinaten.
+- Wächterarena als bildfüllende Inszenierung der vorhandenen Originalmotive
+  ohne Kartenrahmen, fünf Weltfarbpaletten, echte Lebens- und Phasenanzeigen,
+  Schwäche, Angriffswarnung und verzögerte Treffer-/Verwandlungseffekte.
+- Filmischer Auftakt (0,9 Sekunden) und Sieg (1 Sekunde) des Wächters;
+  die Pause hält die Sequenzen an, reduzierte Bewegung lässt sie aus.
+  Vorhandene Cut-ins, Angriffe, Spezialkräfte und Phasenwechsel behalten
+  ihre echte zeitliche Reihenfolge. Effektursprünge folgen dem jeweiligen
+  Brett in Normalkampf und Wächterarena.
+- Ursprüngliches Ensemble-Titelbild (`hauptmenue.jpg`) mit KIZUNA-Logo als
+  einsekündiger Vorspann vor der bestehenden Namenseingabe. Nicht
+  blockierende Zeitsteuerung; Eingaben werden nicht an das Formular
+  durchgereicht.
+- Unverändert: Spielmechaniken, 20 Kampagnenlevel, 55 Akademielektionen,
+  Ökonomie, vorhandene Story, Spielstände und Soundtrack.
+- Auf Daniels Wunsch ab jetzt nur Quellcode-ZIP. Keine neue portable
+  Windows-Version, keine EXE und keine eingebettete Laufzeit im Quellpaket.
+  Vorhandene ältere Portable-Versionen bleiben separat erhalten.
+
+Automatisierte Abnahme: 127 Tests (108 bestehende und 19 neue) bestanden
+in 103,08 Sekunden unter Linux/Pygame mit SDL-Dummy-Treibern; eine
+Deprecation-Warnung eines Drittanbieter-pytest-Plugins, keine Fehlschläge.
+Native Windows-Ausführung und physische Audioausgabe bleiben ungetestet.
+
+---
+
 # Version 10.0 – Living Haven, Atlas & Heroes
 
 **Neue Oberflächen integriert; automatisierte Abnahme bestanden.**

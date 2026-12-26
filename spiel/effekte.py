@@ -46,6 +46,8 @@ class Astralereignis:
     zeit: float = 0.0
     teilnehmer: tuple[tuple[int, str], ...] = ()
     team: str = ""
+    ultimate_typ: int = -1
+    ultimate_felder: tuple[tuple[int,int], ...] = ()
 
 
 def spezialteilnehmer(schritt: Animationsschritt) -> tuple[tuple[int, str], ...]:
@@ -106,6 +108,12 @@ class Bildschirmeffekte:
         if reduziert:
             self.zuruecksetzen()
             return
+        if schritt.ultimate_typ >= 0:
+            from spiel.ultimateoberflaeche import ULTIMATE_EFFEKT_DAUER
+            self.ereignis = Astralereignis("ultimate", schritt.ultimate_typ, (), False,
+                schritt.kaskade, schritt.punkte, ULTIMATE_EFFEKT_DAUER, (),
+                ultimate_typ=schritt.ultimate_typ, ultimate_felder=tuple(sorted(schritt.ultimate_felder)))
+            return
         spezial = {**schritt.spezial_neu, **schritt.spezial_aktiv}
         if not spezial and schritt.kaskade < 2 and schritt.kombinationen < 2:
             return
@@ -143,9 +151,11 @@ class Bildschirmeffekte:
                 self.zuruecksetzen()
 
     @staticmethod
-    def _ursprung(z, s):
-        # Koordinaten des tatsächlichen Spielfelds (255,108; Kachel 64), hier im 1:2-Puffer.
-        return (255 + (s+.5)*64)/2, (108 + (z+.5)*64)/2
+    def _ursprung(z, s, brett=(363, 108, 64)):
+        # Beide Arenen verwenden ihre tatsächlichen Feldkoordinaten, skaliert
+        # auf den wiederverwendeten 1:2-Effektpuffer.
+        x, y, kachel = brett
+        return (x + (s+.5)*kachel)/2, (y + (z+.5)*kachel)/2
 
     def _strahl(self, x, y, winkel, t, farbe, licht, staerke):
         richtung = math.cos(winkel), math.sin(winkel)
@@ -183,9 +193,14 @@ class Bildschirmeffekte:
                 pygame.draw.lines(self.schicht, (*farbe, round(110*staerke)), True, punkte[::2], 2)
                 pygame.draw.lines(self.schicht, (*farbe, round(110*staerke)), True, punkte[1::2], 2)
 
-    def zeichne(self, oberflaeche, darstellung, uebersetze):
+    def zeichne(self, oberflaeche, darstellung, uebersetze, brett=(363, 108, 64)):
         e = self.ereignis
         if not e:
+            return
+        if e.ultimate_typ >= 0:
+            from spiel.ultimateoberflaeche import zeichne_ultimate_effekt
+            zeichne_ultimate_effekt(oberflaeche,darstellung,uebersetze,self.schicht,self.vergroessert,
+                                   e.ultimate_typ,e.ultimate_felder,e.punkte,e.zeit,brett)
             return
         t = min(1., e.zeit/e.dauer)
         # Einmalig weich auf/abblenden, keine schnellen Vollbildblitze.
@@ -203,7 +218,7 @@ class Bildschirmeffekte:
             pygame.draw.rect(self.schicht, (*farbe, alpha),
                              pygame.Rect(i,i,H_BREITE-2*i,H_HOEHE-2*i), 1, border_radius=18)
         z,s,_ = next((p for p in e.positionen if p[2]==e.art), e.positionen[0])
-        x,y = self._ursprung(z,s)
+        x,y = self._ursprung(z,s,brett)
         glow=self.gluehen[e.art]
         glow.set_alpha(round(220*staerke))
         self.schicht.blit(glow,(round(x-180),round(y-180)))
@@ -222,7 +237,7 @@ class Bildschirmeffekte:
             c = (x+math.cos(winkel+.013)*(400+120*t), y+math.sin(winkel+.013)*(400+120*t))
             pygame.draw.polygon(self.schicht, (*licht, round((32+i%3*12)*staerke)), [_punkt(*a),_punkt(*b),_punkt(*c)])
         for z,s,art in e.positionen:
-            px,py = self._ursprung(z,s)
+            px,py = self._ursprung(z,s,brett)
             f,l = PALETTEN[art]
             winkel = {"linie_h": (0.,), "linie_v": (math.pi/2,), "diagonal": (math.pi/4,-math.pi/4),
                       "kreuz": (0.,math.pi/2)}.get(art, ())

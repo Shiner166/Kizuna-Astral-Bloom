@@ -5,7 +5,7 @@ from spiel.spielmodi import WELTEN,SAISONEN,SAISON_WELTEN,TEAMS
 from spiel.weltoberflaeche import ZURUECK, WELTFARBEN
 
 MODUS_TASTEN=tuple(pygame.Rect(42+i*402,142,388,445) for i in range(3))
-FEST_TASTEN=tuple(pygame.Rect(42+i*304,140,292,443) for i in range(4))
+from spiel.festivaloberflaeche import FEST_TASTEN, zeichne_festival
 TEAM_TASTE=pygame.Rect(45,628,245,52)
 ATELIER_BRETT=pygame.Rect(65,145,480,480)
 ATELIER_OPTIONS=tuple(pygame.Rect(620,172+i*80,552,65) for i in range(3))
@@ -42,24 +42,8 @@ def zeichne_modi(a):
     d.taste(b,ZURUECK,t("menue.zurueck"),a._hover(ZURUECK),groesse=18)
 
 def zeichne_feste(a):
-    d,b,t=a.darstellung,a.zeichenflaeche,a.uebersetzung
-    d.hintergrund(b,a.zeit,a.reduziert,"kirschblueten")
-    a._zeichne_kopfzeile(t("modus.festival"),t("modus.festival_hilfe"))
-    for i,(rect,saison,thema) in enumerate(zip(FEST_TASTEN,SAISONEN,SAISON_WELTEN)):
-        farbe=((255,158,205),(93,231,245),(255,179,93),(220,237,255))[i]
-        d.glas(b,rect,farbe)
-        ar=pygame.Rect(rect.x+8,rect.y+8,rect.width-16,180);d.ausschnitt(b,"festival_"+saison+".jpg",ar)
-        if not a.reduziert:
-            for j in range(12):
-                x=ar.x+(j*83+int(16*a.zeit))%ar.width;y=ar.y+(j*49+int(10*a.zeit))%ar.height
-                pygame.draw.circle(b,farbe,(x,y),2+j%3)
-        d.text(b,t("saison."+saison),(rect.centerx,rect.y+214),22,farbe,True)
-        d.text_umgebrochen(b,t("saison."+saison+"_hilfe"),(rect.x+15,rect.y+249),rect.width-30,16,WEISS)
-        bonus=saison in a.speicherung.daten["festival_belohnt"]
-        d.text(b,t("mission.belohnt") if bonus else t("mission.bonus",muenzen=75),(rect.centerx,rect.y+345),16,GOLD,True)
-        d.text(b,t("modus.rekord",punkte=a.speicherung.daten["zusatzrekorde"].get("festival."+saison,0)),(rect.centerx,rect.y+371),15,WEISS,True)
-        d.taste(b,pygame.Rect(rect.x+12,rect.bottom-46,rect.width-24,36),t("welt.spielen"),a._hover(rect) or i==a.fest_fokus,groesse=17)
-    d.taste(b,ZURUECK,t("menue.zurueck"),a._hover(ZURUECK),groesse=17)
+    """Kompatibler Einstieg für bestehende Aufrufer der Festivalansicht."""
+    zeichne_festival(a)
 
 def zeichne_atelier(a):
     d,b,t=a.darstellung,a.zeichenflaeche,a.uebersetzung;cfg=a.atelier_daten
@@ -108,7 +92,7 @@ def zeichne_story(a):
     d,b,t=a.darstellung,a.zeichenflaeche,a.uebersetzung;typ=a.sammlung_fokus
     d.hintergrund(b,a.zeit,a.reduziert,"kosmos")
     d.glas(b,pygame.Rect(90,92,1100,536),FARBEN_FIGUREN[typ])
-    d.portraet(b,pygame.Rect(128,147,345,345),typ,a.zeit,reduziert=a.reduziert)
+    d.portraet(b,pygame.Rect(128,147,345,345),typ,a.zeit,reduziert=a.reduziert,standardkleidung=True)
     d.text(b,t(f"figur.{typ}"),(515,150),36,FARBEN_FIGUREN[typ])
     d.text(b,t(f"figur.rolle.{typ}"),(516,200),19,CYAN)
     xp=a.speicherung.daten["figuren_xp"][str(typ)]

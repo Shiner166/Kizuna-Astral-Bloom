@@ -22,6 +22,7 @@ class Level:
     tutorial: bool = False
     modus: str = "kampagne"
     saison: str = ""
+    festival_stufe: int = 0
 
 
 def _pruefe_nichtnegative_ganzzahl(daten: dict[str, Any], schluessel: str) -> int:

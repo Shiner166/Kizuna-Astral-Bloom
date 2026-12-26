@@ -37,3 +37,19 @@ Manuell sind auch eigene lizenzierte Dateien als `combo2.ogg`, `combo3.ogg`, `co
 Die OYU-Dateien wurden nicht heruntergeladen und sind nicht Bestandteil des Archivs. Die mitgelieferten Standardrufe übernehmen die Wiedergabe. Die Anbindung und der optionale Import bleiben Bestandteil des Spiels.
 
 Stimmen einzeln in den Einstellungen abschaltbar. Kurze Abstände und ein eigener Audiokanal verhindern gleichzeitige Rufe. Hintergrundmusik läuft weiter.
+
+## In Version 10.4: individuelle Ultimates
+
+Für Aoi, Yuki, Hana, Luna, Ren, Kai und Akio werden sieben eigene kurze
+englische Kampfrufe in `standard/ultimate_0.ogg` bis
+`standard/ultimate_6.ogg` mitgeliefert. Sie begleiten die charakterbezogenen
+Ultimate-Angriffe und nutzen dieselbe Sprachsteuerung wie die bisherigen
+Reaktionen. Die Stimmen wurden eigens für KIZUNA mit Sound aus sieben
+verschiedenen Katalogstimmen erzeugt; die Herkunft und die Rufnamen sind in
+`standard/QUELLE-ULTIMATES.txt` dokumentiert. Sie sind keine Aufnahmen aus
+kommerziellen Anime-Serien.
+
+Für eigene lizenzierte Ultimate-Stimmen genügt eine Datei mit dem
+entsprechenden Namen im Verzeichnis `medien/stimmen/` (OGG, WAV oder MP3).
+Diese hat Vorrang vor der mitgelieferten Fassung. Falls beide fehlen,
+verwendet das Spiel nach Möglichkeit den vorhandenen Spezialruf.

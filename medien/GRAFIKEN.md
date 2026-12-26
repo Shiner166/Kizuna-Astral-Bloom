@@ -49,3 +49,71 @@ Alle neuen Motive wurden mit ImageGen erstellt, die Atlanten anschließend für 
   Figurenbilder werden in den neuen dynamischen Oberflächen wiederverwendet.
   Die gelieferten Designkonzepte dienen als visuelle Referenz, nicht als
   statische Bilddateien mit vorgezeichneten UI-Werten.
+
+
+## Version 10.2 – Living Bonds
+
+21 neue originale, KI-generierte Anime-Illustrationen (ImageGen anhand der
+vorhandenen sieben eigenen Charakterporträts). Vier für dieses Spiel entworfene
+Bildatlanten wurden in individuelle 512×512-JPEG-Dateien unterteilt.
+
+- `bindung_0.jpg` bis `bindung_6.jpg`: sieben individuell gestaltete neue
+  Alltags-/Bindungskostüme, getrennt von den vorhandenen Festkostümen.
+- `bindung_ausdruck_{typ}_{0,1}.jpg`: zwei weitere spezifische Posen und
+  Gesichtsausdrücke pro Figur für die erzählten Begegnungen. Auch die
+  Körperhaltung, Motive, Kleidung und Blickrichtung wurden variiert.
+- Astral Haven verwendet weiter die vorhandenen Stadt- und Gebäudegrafiken
+  sowie den siebenfigurigen Chibi-Atlas. Licht, Wetter, Bewegung und Gebäude-
+  effekte werden prozedural im Pygame-Renderer gezeichnet, keine vollständigen
+  handanimierten Laufzyklen oder Echtzeit-3D-Lichtsimulation.
+
+Alle neuen Illustrationen sind offline mit dem Quellcode verfügbar.
+
+## Version 10.3 – Astral Triumph
+
+- 35 neue originale Story-Illustrationen, mit ImageGen aus vier Bildatlanten
+  anhand der vorhandenen sieben Standardporträts erstellt. Die 28 Dateien
+  `story_ausdruck_{typ}_{sanft,besorgt,erstaunt,entschlossen}.jpg` und sieben
+  `story_signatur_{typ}.jpg` zeigen eindeutig unterschiedliche Emotionen,
+  Blickrichtungen und Gesten in der Standardkleidung. Die Bildauswahl ist
+  dialoggesteuert; keine weitere Kostümversion pro Story-Porträt.
+- Drei eigenständige ImageGen-Siegesillustrationen (1672 × 941): 
+  `sieg_normal.jpg` (Hana und Ren), `sieg_wald.jpg` (Yuki, Luna und Kai),
+  `sieg_boss.jpg` (Aoi und Akio). Keine eingebetteten Texte, Sterne oder
+  Belohnungswerte; alle Anzeigen werden live im Spiel gezeichnet.
+- Vier gemalte Original-Itemzeichen (627 × 627 PNG) aus einem Bildatlas:
+  `sieg_icon_muenzen.png`, `sieg_icon_holz.png`, `sieg_icon_kristall.png`,
+  `sieg_icon_essenz.png`. Weiche Maskierung und Partikel beim Rendern.
+- Drei kurze neue synthetische, original erzeugte Stern-Klangeffekte; vorhandene
+  Musik und Stimmen unverändert. Die Siegesansicht nutzt 2D-Zeit-/Partikeleffekte,
+  keine riggierte Ganzkörperanimation.
+
+Alle Motive gehören zur eigenen KIZUNA-Welt und sind offline enthalten.
+
+## Version 10.4 – Astral Ascension
+
+- Sieben eigene Ultimate-Illustrationen `ultimate_0.jpg` bis
+  `ultimate_6.jpg` (623 × 623, JPEG) auf Grundlage der kanonischen
+  KIZUNA-Charakterreferenzen mit ImageGen erstellt und aus zwei 2×2-Atlanten
+  ausgeschnitten. In der Reihenfolge Aoi, Yuki, Hana, Luna, Ren, Kai und
+  Akio spiegeln Gesten, individuelle Magiemotive, Farbe und Kampfausdruck
+  die jeweilige Kraft. Das achte Feld wird nicht als Spielgrafik verwendet.
+  Keine fremden Figuren, keine vorgezeichneten Anzeigen. Die Cut-in-Zeit,
+  bildschirmweite VFX und tatsächlichen Trefferanimationen werden separat
+  im Pygame-Code gesteuert; die Motive sind keine Vollbild-Videosequenzen
+  und keine riggierte 3D-Animation.
+- Vier neue eigene saisonale Kostümporträts (627 × 627, JPEG):
+  `festival_outfit_sakura.jpg` (Hana / Kirschblütenpoesie),
+  `festival_outfit_sommer.jpg` (Kai / Sonnenküste),
+  `festival_outfit_herbst.jpg` (Luna / Mondmaskerade),
+  `festival_outfit_winter.jpg` (Akio / Winterglut).
+  Vier eigenständige ImageGen-Motive auf Grundlage der bereits etablierten
+  Figuren; die vorhandenen sieben allgemeinen Festtagskostüme bleiben
+  erhalten. Die neuen Motive sind kosmetische Freischaltungen des
+  jeweiligen Festivals, kein Ersatz der Standardkleidung von Story-Figuren.
+- Die Umgebungen `festival_sakura.jpg`, `festival_sommer.jpg`,
+  `festival_herbst.jpg` und `festival_winter.jpg` aus Version 6 werden
+  wiederverwendet; passende Partikel und Menüübergänge werden im Spiel
+  prozedural erzeugt. Bühnen- und Kapitelwerte bleiben live gerenderte UI.
+
+Alle neuen Grafiken sind im Quellcode-Archiv für die Offline-Nutzung enthalten.

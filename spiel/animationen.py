@@ -31,6 +31,9 @@ class Animationsschritt:
     boss_wandel: bool = False
     # Die zwei bewusst getauschten Spezialpositionen, vor weiteren Kettenreaktionen.
     kombipartner: tuple[Position, ...] = ()
+    # Ultimative Kraft ist Teil des echten ersten Treffers, keine Zusatzsimulation.
+    ultimate_typ: int = -1
+    ultimate_felder: set[Position] = field(default_factory=set)
 
 def stand(feld, ziele=None):
     """Erstellt unveränderliche Darstellungsdaten, ohne das Feld zu verändern."""

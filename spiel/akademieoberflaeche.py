@@ -186,6 +186,9 @@ class AkademieOberflaeche:
     brett_x, brett_y = AK_BRETT.topleft
     tutorial_sichtbar = kapitel_intro = boss_tutorial_sichtbar = False
     hammer_zielauswahl = False
+    # Die Akademie teilt den Kampfabspieler, aber nicht die Bossarena-Kinematik.
+    # Lernzüge dürfen nie auf einen Kampagnenauftritt oder eine Siegessequenz warten.
+    boss_auftritt_zeit = boss_sieg_zeit = 0.0
 
     def __init__(self, app):
         # Lazy import verhindert eine zyklische Modulabhängigkeit beim Start.
@@ -235,6 +238,7 @@ class AkademieOberflaeche:
         self.cutin_art = "linie_h"
         self.cutin_teilnehmer = ()
         self.cutin_team = ""
+        self.cutin_ultimate_typ = -1
         self.popup_schritt = self.boss_info = None
         self.popup_zeit = self.team_zeit = self.boss_info_zeit = 0.
         self.team_name = ""

@@ -1,0 +1,34 @@
+KIZUNA ORIGINAL SOUNDTRACK — Jahreszeitenfeste (Version 10.4)
+
+Lanterns in Bloom — festival_sakura.ogg
+  Kirschblütenfest; musikalische Vorgabe: ruhige Koto-Arpeggien,
+  Flöte, Streicher und dezente Perkussion.
+Sunlit Shores — festival_sommer.ogg
+  Sommerfest; musikalische Vorgabe: Nylonsaitengitarre, Marimba,
+  Flöte, weicher Bass und tropische Rhythmik.
+Moonlit Masquerade — festival_herbst.ogg
+  Herbst-/Halloweenfest; musikalische Vorgabe: verspielte Pizzicato-Streicher,
+  Holzbläser, Harfe und Celesta, geheimnisvoll statt schaurig.
+Snowlight Promise — festival_winter.ogg
+  Winterfest; musikalische Vorgabe: sanftes Filzklavier, Celesta,
+  Glöckchen und weiche Streicher.
+
+Herkunft:
+  Vier eigenständige instrumentale Musikstücke wurden für KIZUNA mit
+  OpenAI Sound aus neuen Beschreibungen erzeugt. Es wurden weder vorhandene
+  Spiellieder noch fremde Aufnahmen oder Musikreferenzen übergeben.
+  Alle vier originalen 60-Sekunden-WAV-Dateien blieben unverändert erhalten.
+  Für den Spieleinsatz wurde das Ende mit dem Anfang über 1,2 Sekunden
+  überblendet, um den Schleifenrand ohne harten Schnitt zu gestalten.
+  Die Pegel wurden an die bereits vorhandenen Titel angepasst und die
+  Enddateien als Stereo-Ogg/Vorbis (44,1 kHz, je 58,8 s) kodiert.
+
+Prüfung:
+  Dekodierung, Dauer, Signalpegel, Dateiunterschiede, Schleifenrand-Pegel
+  und Pygame-Dummy-Audiowiedergabe wurden geprüft. Subjektiver Höreindruck, Instrumente
+  und wahrnehmbare Übergänge auf einem realen Wiedergabegerät sind noch
+  separat zu prüfen; der Audiokanal in dieser Umgebung stellte keine
+  hörbaren Vorschauen bereit.
+
+Keine der Dateien wird als Open-Source-Aufnahme eines fremden Künstlers
+ausgegeben; es handelt sich um eigens erzeugte Projektmedien.

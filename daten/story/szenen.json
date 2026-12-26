@@ -1042,7 +1042,7 @@
           "sprecher": "Ren",
           "typ": 4,
           "boss": null,
-          "stimmung": "ruhig",
+          "stimmung": "zaertlich",
           "text": {
             "de": "Akio ... ich bin froh, dass du hier bist. Ich werde Hilfe brauchen.",
             "en": "Akio... I’m glad you’re here. I’m going to need help."
@@ -1052,7 +1052,7 @@
           "sprecher": "Akio",
           "typ": 6,
           "boss": null,
-          "stimmung": "freudig",
+          "stimmung": "erstaunt",
           "text": {
             "de": "Sag das noch einmal. Langsam. Ich möchte mich später daran erinnern.",
             "en": "Say that again. Slowly. I’d like to remember it later."
@@ -1906,7 +1906,7 @@
           "sprecher": "Akio",
           "typ": 6,
           "boss": null,
-          "stimmung": "freudig",
+          "stimmung": "zaertlich",
           "text": {
             "de": "Richtig. Das ist das Seltsame an Freundschaft: Ich habe mich selbst dafür entschieden. Jetzt gib her.",
             "en": "Correct. That’s the strange thing about friendship: I decided to do it myself. Now hand it over."
@@ -2274,7 +2274,7 @@
           "sprecher": "Ren",
           "typ": 4,
           "boss": null,
-          "stimmung": "besorgt",
+          "stimmung": "erstaunt",
           "text": {
             "de": "Und du hast es geglaubt?",
             "en": "And you believed them?"

@@ -4,6 +4,7 @@ import math
 import pygame
 from functools import lru_cache
 from spiel.ressourcen import pfad_zu_ressource
+from spiel.bindungen import aktives_kostuem, kostuem_bilddatei
 
 from spiel.sprache import Sprache
 
@@ -42,6 +43,8 @@ class Darstellung:
         self.zeit = 0.0
         self.reduziert = False
         self.kostueme=set()
+        self.bindungskostueme=set()
+        self.festivalkostueme={}
         self._schriften: dict[int, pygame.font.Font] = {}
         self._sterne = [
             (
@@ -52,6 +55,26 @@ class Darstellung:
             )
             for index in range(48)
         ]
+
+    def kostueme_aus_spielstand(self, daten: dict) -> None:
+        """Avatar, Heldenkarten, Begegnungen und weitere Porträts synchronisieren."""
+        aktive = tuple(aktives_kostuem(daten, typ) for typ in range(7))
+        self.kostueme = {typ for typ, variante in enumerate(aktive) if variante == "fest"}
+        self.bindungskostueme = {typ for typ, variante in enumerate(aktive) if variante == "bindung"}
+        self.festivalkostueme = {typ: variante for typ, variante in enumerate(aktive) if variante.startswith("festival_")}
+
+    def portraet_datei(self, typ: int, standardkleidung: bool = False) -> str:
+        """Eindeutiges, fehlertolerantes Porträt für die aktuelle Auswahl."""
+        variante = "standard"
+        if not standardkleidung:
+            if typ in self.festivalkostueme:
+                variante = self.festivalkostueme[typ]
+            elif typ in self.bindungskostueme:
+                variante = "bindung"
+            elif typ in self.kostueme:
+                variante = "fest"
+        datei = kostuem_bilddatei(typ, variante)
+        return datei if variante == "standard" or self._originalbild(datei) is not None else f"figur_{typ}.jpg"
 
     def schrift(self, groesse: int) -> pygame.font.Font:
         if groesse not in self._schriften:
@@ -517,13 +540,16 @@ class Darstellung:
         ausgewaehlt: bool = False,
         spezial: str | None = None,
         reduziert: bool = False,
+        standardkleidung: bool = False,
     ) -> None:
         """Zeichnet unterscheidbare, nicht-sexualisierte Fantasy-Gesichter."""
         typ = max(0, min(6, typ))
         farbe = FARBEN_FIGUREN[typ]
         haar = HAAR_FARBEN[typ]
-        datei=f"kostuem_{typ}.jpg" if typ in self.kostueme and self._originalbild(f"kostuem_{typ}.jpg") is not None else f"figur_{typ}.jpg"
-        if not reduziert and rechteck.width>=78 and typ not in self.kostueme and zeit>0:
+        datei = self.portraet_datei(typ, standardkleidung)
+        # Kostümspezifische Bilder dürfen nicht durch den Standard-Blinzelatlas
+        # überschrieben werden; dessen Mimik gehört ausschließlich zum Grundlook.
+        if not reduziert and rechteck.width>=78 and datei == f"figur_{typ}.jpg" and zeit>0:
             if (zeit+typ*.39)%4.8<.14:datei=f"blinzeln_{typ}.jpg"
         if self.bild(oberflaeche, datei, rechteck):
             # Eine dezente bewegte obere Bildebene simuliert ein leichtes Haarwehen.

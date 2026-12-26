@@ -175,7 +175,7 @@ def test_helden_auswahl_avatar_story_talent_kostuem_und_tastatur(app):
     from spiel.havenoberflaeche import MENUE_TASTEN
     from spiel.heldenoberflaeche import (
         SAMMEL_TASTEN,SAMMLUNG_AVATAR,HELDEN_TALENT,HELDEN_STORY,
-        HELDEN_KOSTUEM,HELDEN_ZURUECK,
+        HELDEN_KOSTUEM,HELDEN_ZURUECK,GARDEROBE_KARTEN,GARDEROBE_ZURUECK,
     )
     from spiel.ausbauoberflaeche import TALENT_TASTE
     assert HELDEN_TALENT == TALENT_TASTE
@@ -189,10 +189,14 @@ def test_helden_auswahl_avatar_story_talent_kostuem_und_tastatur(app):
         _sichtbare_frame(app)
     assert app.speicherung.daten["avatar"] == 0
     _klick(app,HELDEN_KOSTUEM)
+    assert app.screen == "garderobe"
+    _klick(app,GARDEROBE_KARTEN[1])
     assert app.speicherung.daten["kostueme"] == []
     app.speicherung.daten["figuren_xp"]["6"] = 160
-    _klick(app,HELDEN_KOSTUEM)
+    _klick(app,GARDEROBE_KARTEN[1])
     assert app.speicherung.daten["kostueme"] == [6]
+    _klick(app,GARDEROBE_ZURUECK)
+    assert app.screen == "sammlung"
     _klick(app,SAMMLUNG_AVATAR)
     assert app.speicherung.daten["avatar"] == 6
     gespeichert = Speicherung(app.speicherung.pfad)

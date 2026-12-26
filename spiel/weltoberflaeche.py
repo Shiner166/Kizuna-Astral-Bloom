@@ -12,9 +12,9 @@ WELTFARBEN=((255,149,201),(111,237,164),(105,213,255),(159,205,255),(190,159,255
 WELTTHEMEN=("kirschblueten","wald","unterwasser","himmel","kosmos")
 ZURUECK=pygame.Rect(1080,635,155,48)
 INTRO_OK=pygame.Rect(820,539,300,58)
-MUSIK_WELTEN=(*WELTTHEMEN,"boss","story_romantik","story_dramatik","akademie")
-MUSIK_ZEILEN=tuple(pygame.Rect(70,116+i*55,1140,49) for i in range(len(MUSIK_WELTEN)))
-WELTMUSIK_DAUERN=("2:40","2:28","3:00","2:20","2:49","1:26","1:47","1:30","1:43")
+MUSIK_WELTEN=(*WELTTHEMEN,"boss","story_romantik","story_dramatik","akademie","festival_sakura","festival_sommer","festival_herbst","festival_winter")
+MUSIK_ZEILEN=tuple(pygame.Rect(48+(i//7)*600,118+(i%7)*72,584,64) for i in range(len(MUSIK_WELTEN)))
+WELTMUSIK_DAUERN=("2:40","2:28","3:00","2:20","2:49","1:26","1:47","1:30","1:43","0:59","0:59","0:59","0:59")
 
 
 def _fit(d,text,bild,position,groesse,farbe,breite,zentriert=False):
@@ -120,40 +120,45 @@ def zeichne_intro(a):
     schicht=pygame.Surface((BREITE,HOEHE),pygame.SRCALPHA);schicht.fill((5,13,35,198));b.blit(schicht,(0,0))
     rect=pygame.Rect(125,115,1030,503);d.glas(b,rect,WELTFARBEN[i])
     d.ausschnitt(b,WELTTHEMEN[i]+".jpg",pygame.Rect(143,133,994,203))
-    d.portraet(b,pygame.Rect(170,353,220,220),(2,5,0,1,3)[i],a.zeit,reduziert=a.reduziert)
+    d.portraet(b,pygame.Rect(170,353,220,220),(2,5,0,1,3)[i],a.zeit,reduziert=a.reduziert,standardkleidung=True)
     d.text(b,t(f"kapitel.{i+1}"),(420,354),30,WELTFARBEN[i])
     d.text(b,WELTMUSIK[WELTTHEMEN[i]][1],(422,397),17,GOLD)
     d.text_umgebrochen(b,t(f"geschichte.{i+1}"),(422,432),690,20,WEISS)
     d.taste(b,INTRO_OK,t("welt.weiter"),True,groesse=20)
 
 def zeichne_soundtrack(a):
-    """Weltmusik, Wächterkampf und drei neue Story-/Akademiestücke anhören."""
+    """Alle Welten, Storys und vier eigenständige Feststücke anhören."""
     d,b,t=a.darstellung,a.zeichenflaeche,a.uebersetzung
-    d.hintergrund(b,a.zeit,a.reduziert, WELTTHEMEN[a.musik_vorschau] if a.musik_vorschau<5 else "kosmos")
+    thema=MUSIK_WELTEN[a.musik_vorschau]
+    d.hintergrund(b,a.zeit,a.reduziert, WELTTHEMEN[a.musik_vorschau] if a.musik_vorschau<5 else "kosmos",
+                 thema[9:] if thema.startswith("festival_") else "")
     a._zeichne_kopfzeile(t("musik.player"),t("musik.player_hilfe"))
     for i,rect in enumerate(MUSIK_ZEILEN):
         thema=MUSIK_WELTEN[i];farbe=WELTFARBEN[i] if i<5 else GOLD
         aktiv=i==a.musik_vorschau
         d.glas(b,rect,farbe if aktiv else (80,134,170))
-        bild=thema+".jpg" if i<5 else ("boss_4.jpg","stadt.jpg","kosmos.jpg","gebaeude_5.png")[i-5]
-        d.ausschnitt(b,bild,pygame.Rect(rect.x+9,rect.y+5,126,39))
-        d.text(b,WELTMUSIK[thema][1],(rect.x+152,rect.y+3),19,farbe)
-        key=f"kapitel.{i+1}" if i<5 else ("hueter.kampf","musik.romantik","musik.dramatik","menue.akademie")[i-5]
-        d.text(b,t(key),(rect.x+153,rect.y+26),14,WEISS)
-        d.text(b,WELTMUSIK_DAUERN[i],(rect.right-230,rect.y+14),17,WEISS)
-        # Die Wiedergabeanzeige folgt dem tatsächlich geladenen Stück.
+        if i>=9:
+            bild=thema+".jpg";key="saison."+thema[9:]
+        elif i<5:
+            bild=thema+".jpg";key=f"kapitel.{i+1}"
+        else:
+            bild=("boss_4.jpg","stadt.jpg","kosmos.jpg","gebaeude_5.png")[i-5]
+            key=("hueter.kampf","musik.romantik","musik.dramatik","menue.akademie")[i-5]
+        d.ausschnitt(b,bild,pygame.Rect(rect.x+9,rect.y+7,107,50))
+        _fit(d,WELTMUSIK[thema][1],b,(rect.x+128,rect.y+8),20,farbe,319)
+        _fit(d,t(key),b,(rect.x+128,rect.y+36),15,WEISS,319)
+        d.text(b,WELTMUSIK_DAUERN[i],(rect.right-100,rect.y+11),15,WEISS)
         spielt=aktiv and a.audio.musik_aktuell==thema and a.audio.musik_verfuegbar and not a.audio.stumm and a.audio.musik_lautstaerke>0 and not a.audio._musik_wechselt
         if spielt:
             for j in range(5):
                 h=12 if a.reduziert else 8+round(15*(1+math.sin(a.zeit*4+j*1.6))/2)
-                pygame.draw.rect(b,farbe,pygame.Rect(rect.right-160+j*8,rect.centery-h//2,5,h),border_radius=2)
-            d.text(b,t("musik.spielt"),(rect.right-105,rect.y+16),15,farbe)
+                pygame.draw.rect(b,farbe,pygame.Rect(rect.right-95+j*10,rect.y+47-h//2,5,h),border_radius=2)
         else:
-            x,y=rect.right-78,rect.centery
-            pygame.draw.polygon(b,farbe,[(x-7,y-10),(x-7,y+10),(x+10,y)])
+            x,y=rect.right-28,rect.centery
+            pygame.draw.polygon(b,farbe,[(x-6,y-9),(x-6,y+9),(x+9,y)])
         if aktiv or a._hover(rect):
             pygame.draw.rect(b,farbe,rect,2,border_radius=14)
-    d.text(b,t("musik.stumm") if a.audio.stumm or a.audio.musik_lautstaerke==0 else t("musik.loop_hilfe"),(70,652),16,WEISS)
+    d.text(b,t("musik.stumm") if a.audio.stumm or a.audio.musik_lautstaerke==0 else t("musik.loop_hilfe"),(48,652),16,WEISS)
     d.taste(b,ZURUECK,t("menue.zurueck"),a._hover(ZURUECK),groesse=17)
 
 

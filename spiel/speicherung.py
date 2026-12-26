@@ -10,9 +10,15 @@ import shutil
 import tempfile
 from typing import Any, Callable
 from spiel.fortschritt import TAGESZIELE, tagesstand, leere_tagesmissionen
-from spiel.spielmodi import pruefe_atelier, standard_atelier, SAISONEN
+from spiel.spielmodi import (pruefe_atelier, standard_atelier, SAISONEN, FESTIVAL_REKORDE,
+    FESTIVAL_PRAEMIEN, FESTIVAL_STUFEN, festival_marker, festival_fortschritt,
+    festival_freigeschaltet, festival_rekord_schluessel)
 from spiel.ausbau import (standard_stadt,standard_talente,validiere_stadt,validiere_talente,
     stadt_bauen,talent_lernen,ressourcen_belohnung,ressourcen_gutschreiben,kampagnenboni)
+
+from spiel.bindungen import (standard_bindungen, validiere_bindungen,
+    begegnung_aenderbar, begegnung_abschliessen, kostuem_frei, kostuem_aktiv,
+    aktives_kostuem, kostuem_verfuegbar)
 
 LOGGER = logging.getLogger(__name__)
 VERSION_SPIELSTAND = 1
@@ -28,9 +34,11 @@ def standard_spielstand() -> dict[str, Any]:
         "rangliste": [],
         "avatar": 0,
         "kostueme": [],
+        "bindungen": standard_bindungen(),
         "zusatzrekorde": {},
         "endlos_bestenliste": [],
         "festival_belohnt": [],
+        "festival_kostueme": {},
         "atelier": standard_atelier(),
         "figuren_xp": {str(i):0 for i in range(7)},
         "stadt": standard_stadt(),
@@ -177,9 +185,16 @@ class Speicherung:
         kostueme=daten.get("kostueme",[])
         if isinstance(kostueme,list):
             standard["kostueme"]=sorted({typ for typ in kostueme if type(typ) is int and 0<=typ<7 and standard["figuren_xp"][str(typ)]>=90})
+        # Optionaler neuer Bereich: bestehende Version-1-Speicherstände
+        # bleiben lesbar und behalten alle Kampagnen- und Wirtschaftsstände.
+        standard["bindungen"] = validiere_bindungen(daten.get("bindungen"))
+        # Falls ein beschädigtes Profil beide Outfits aktiviert, gilt das
+        # gültige Bindungsoutfit. Die Freischaltung des Festkostüms bleibt XP-basiert.
+        standard["kostueme"] = [typ for typ in standard["kostueme"]
+                               if not kostuem_aktiv(standard, typ)]
         rekorde=daten.get("zusatzrekorde",{})
         if isinstance(rekorde,dict):
-            keys=("endlos","atelier",*("festival."+x for x in SAISONEN))
+            keys=("endlos","atelier",*FESTIVAL_REKORDE)
             standard["zusatzrekorde"]={k:v for k,v in rekorde.items() if k in keys and type(v) is int and 0<=v<=10**12}
         endlos=daten.get("endlos_bestenliste",[])
         if isinstance(endlos,list):
@@ -189,7 +204,19 @@ class Speicherung:
                     standard["endlos_bestenliste"].append({"name":e["name"],"punkte":e["punkte"]})
                     namen.add(e["name"].casefold())
         belohnt=daten.get("festival_belohnt",[])
-        if isinstance(belohnt,list):standard["festival_belohnt"]=[s for s in SAISONEN if s in belohnt]
+        # Nur zusammenhängende gültige Etappen übernehmen. Alte Marker der
+        # vier Einzelherausforderungen gelten unverändert als erste Etappe.
+        if isinstance(belohnt,list):
+            standard["festival_belohnt"]=[festival_marker(s,n) for s in SAISONEN
+                for n in range(1,festival_fortschritt(daten,s)+1)]
+        saisonal=daten.get("festival_kostueme",{})
+        if isinstance(saisonal,dict):
+            for typ in range(7):
+                variante=saisonal.get(str(typ))
+                if isinstance(variante,str) and variante.startswith("festival_") and kostuem_verfuegbar(standard,typ,variante):
+                    standard["festival_kostueme"][str(typ)]=variante
+                    standard["kostueme"]=[t for t in standard["kostueme"] if t!=typ]
+                    standard["bindungen"][str(typ)]["kostuem"]=False
         standard["atelier"]=pruefe_atelier(daten.get("atelier"))
         # Fehlerhafte Einzelwerte dürfen nicht zu einem Absturz im Weltkarten-HUD führen.
         standard["sterne"]={k:v for k,v in standard["sterne"].items() if k in {str(n) for n in range(1,21)} and type(v) is int and 0<=v<=3}
@@ -397,25 +424,65 @@ class Speicherung:
     def boss_tutorial_abschliessen(self):
         self.transaktion(lambda d:d.update(boss_tutorial_gesehen=True))
 
-    def kostuem_wechseln(self, typ: int) -> bool:
-        if type(typ) is not int or not 0<=typ<7 or self.daten["figuren_xp"][str(typ)]<90:
+    def kostuem_waehlen(self, typ: int, variante: str) -> bool:
+        """Legt genau ein freigeschaltetes Kostüm atomar an.
+
+        Freischaltungen und aktives Kostüm benutzen das bestehende Speicherformat.
+        Eine erneute Wahl desselben Outfits erzeugt keinen weiteren Schreibvorgang.
+        """
+        if not kostuem_verfuegbar(self.daten, typ, variante):
             return False
+        if aktives_kostuem(self.daten, typ) == variante:
+            return True
         def aenderung(daten):
-            liste=set(daten["kostueme"])
-            if typ in liste:liste.remove(typ)
-            else:liste.add(typ)
-            daten["kostueme"]=sorted(liste)
+            liste = set(daten["kostueme"])
+            liste.discard(typ)
+            if variante == "fest":
+                liste.add(typ)
+            daten["kostueme"] = sorted(liste)
+            daten["bindungen"][str(typ)]["kostuem"] = variante == "bindung"
+            saisonal = daten.setdefault("festival_kostueme", {})
+            saisonal.pop(str(typ), None)
+            if variante.startswith("festival_"):
+                saisonal[str(typ)] = variante
         self.transaktion(aenderung)
         return True
+
+    def kostuem_wechseln(self, typ: int) -> bool:
+        if not kostuem_verfuegbar(self.daten, typ, "fest"):
+            return False
+        return self.kostuem_waehlen(typ, "standard" if aktives_kostuem(self.daten, typ) == "fest" else "fest")
+
+    def bindung_abschliessen(self, typ: int, index: int, antwort: int) -> bool:
+        """Speichert genau eine verfügbare Szene bzw. eine bewusste Pfadwahl.
+
+        Wiederholungen gewähren keinen Fortschritt und verbrauchen niemals
+        Währungen, Stadtressourcen, Kampagnen-XP oder Spielzüge.
+        """
+        if not begegnung_aenderbar(self.daten, typ, index, antwort):
+            return False
+        self.transaktion(lambda d: begegnung_abschliessen(d, typ, index, antwort))
+        return True
+
+    def bindung_kostuem_wechseln(self, typ: int) -> bool:
+        """Schaltet das Bindungskostüm atomar nur nach Freischaltung um."""
+        if not kostuem_frei(self.daten, typ):
+            return False
+        return self.kostuem_waehlen(typ, "standard" if kostuem_aktiv(self.daten, typ) else "bindung")
 
     def atelier_speichern(self, konfiguration):
         sauber=pruefe_atelier(konfiguration)
         self.transaktion(lambda d:d.update(atelier=sauber))
 
     def zusatz_abschluss(self, schluessel, punkte, gewonnen, saison="") -> int:
-        """Eigene Rekorde; Festivalprämie einmal pro Festival; kein Kampagnenfortschritt."""
-        if schluessel not in ("endlos","atelier",*("festival."+s for s in SAISONEN)):
+        """Eigene Rekorde; einmalige Etappenprämien, keinerlei Kampagnenfortschritt."""
+        if schluessel not in ("endlos","atelier",*FESTIVAL_REKORDE):
             raise ValueError("Ungültiger Rekord")
+        stufe = next((n for n in range(1,FESTIVAL_STUFEN+1)
+                     if saison in SAISONEN and schluessel==festival_rekord_schluessel(saison,n)),None)
+        # Aus gesperrten Etappen dürfen weder Rekorde noch Prämien stammen.
+        if schluessel in FESTIVAL_REKORDE and (stufe is None or not festival_freigeschaltet(self.daten,saison,stufe)):
+            return 0
         bonus=0
         def aenderung(daten):
             nonlocal bonus
@@ -428,8 +495,8 @@ class Speicherung:
                 elif wert>e["punkte"]:e.update(name=name,punkte=wert)
                 daten["endlos_bestenliste"].sort(key=lambda x:x["punkte"],reverse=True)
                 daten["endlos_bestenliste"]=daten["endlos_bestenliste"][:1000]
-            if gewonnen and saison in SAISONEN and schluessel=="festival."+saison and saison not in daten["festival_belohnt"]:
-                daten["festival_belohnt"].append(saison)
-                bonus=75;daten["muenzen"]+=bonus
+            if gewonnen and stufe is not None and stufe == festival_fortschritt(daten,saison)+1:
+                daten["festival_belohnt"].append(festival_marker(saison,stufe))
+                bonus=FESTIVAL_PRAEMIEN[stufe-1];daten["muenzen"]+=bonus
         self.transaktion(aenderung)
         return bonus

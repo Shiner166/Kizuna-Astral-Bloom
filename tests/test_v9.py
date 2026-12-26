@@ -389,6 +389,7 @@ def test_neue_save_listen_filtern_defekte_identifikatoren(tmp_path):
 
 
 def test_story_alle_dialogzeilen_rendern_ohne_abschneiden(app, monkeypatch):
+    from spiel.narrativ import story_portraet_dateien
     # Text-Rechtecke stammen aus der tatsächlichen Pygame-Zeichnung. Das
     # prüft die längste Übersetzung am selben HUD, nicht eine abstrakte Schätzung.
     zeichne_text = app.darstellung.text_umgebrochen
@@ -411,9 +412,8 @@ def test_story_alle_dialogzeilen_rendern_ohne_abschneiden(app, monkeypatch):
             zeile = app.narrativ.szene["zeilen"][app.narrativ.zeile]
             typ, boss = zeile.get("typ"), zeile.get("boss")
             if typ is not None:
-                aktion = zeile.get("stimmung") in ("entschlossen", "zornig")
-                assert name == f"{'aktion' if aktion else 'figur'}_{typ}.jpg"
-                portrat_stimmungen.add((typ, aktion))
+                assert name == story_portraet_dateien(zeile)[0]
+                portrat_stimmungen.add((typ, name))
             else:
                 assert name == f"boss_{boss}.jpg"
             portrat_zeilen.append((app.narrativ.szene["id"], app.narrativ.zeile, app.sprache.sprache))
@@ -430,7 +430,9 @@ def test_story_alle_dialogzeilen_rendern_ohne_abschneiden(app, monkeypatch):
                 app._rendern()
     assert len(set(gezeichnet)) == 2*sum(len(szene["zeilen"]) for szene in szenen)
     assert set(portrat_zeilen) == set(gezeichnet)
-    assert portrat_stimmungen == {(typ,aktion) for typ in range(7) for aktion in (False,True)}
+    assert portrat_stimmungen == {(typ, name) for typ in range(7) for name in (
+        f"figur_{typ}.jpg", f"story_signatur_{typ}.jpg", *(f"story_ausdruck_{typ}_{stimmung}.jpg" for stimmung in (
+            "sanft", "besorgt", "erstaunt", "entschlossen")))}
     assert app.speicherung.daten["story_gesehen"] == vorher
 
 

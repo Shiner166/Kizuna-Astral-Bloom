@@ -23,6 +23,61 @@ LISTE_RECHTS = pygame.Rect(663, 632, 136, 51)
 SPRACHE = pygame.Rect(1118, 24, 115, 44)
 KARTEN = tuple(pygame.Rect(70+(i%2)*582, 166+(i//2)*140, 558, 116) for i in range(6))
 
+# Dialogregie statt zufälliger Bildrotation. Alle Motive zeigen ausschließlich
+# die Standardkleidung der Figur, unabhängig von festlichen/individuellen Kostümen.
+# Der ursprüngliche lächelnde Standardavatar bleibt das Motiv für Freude/Humor.
+STIMMUNGSBILDER = {
+    "ruhig": None,
+    "freudig": None,
+    "humor": None,
+    "nachdenklich": "sanft",
+    "zaertlich": "sanft",
+    "besorgt": "besorgt",
+    "traurig": "besorgt",
+    "erstaunt": "erstaunt",
+    "entschlossen": "entschlossen",
+    "zornig": "entschlossen",
+}
+# Je eine zusätzliche, charaktertypische Pose mit bewusst anderer Blickrichtung
+# und Gestik: Aois Beschützerinstinkt, Yukis Analyse, Hanas Herzlichkeit, Lunas
+# Reue, Rens Zurückhaltung, Kais Konzentration und Akios lockerer Humor.
+SIGNATUR_STIMMUNGEN = {
+    0: "besorgt", 1: "nachdenklich", 2: "zaertlich", 3: "traurig",
+    4: "zaertlich", 5: "nachdenklich", 6: "humor",
+}
+
+
+def story_portraet_dateien(zeile):
+    """Liefert die feste Bildfolge für einen Dialog, mit Standardbild als Rückfall."""
+    typ, boss = zeile.get("typ"), zeile.get("boss")
+    if typ is None:
+        return (f"boss_{boss}.jpg",)
+    standard = f"figur_{typ}.jpg"
+    stimmung = zeile.get("stimmung", "ruhig")
+    ausdruck = STIMMUNGSBILDER.get(stimmung)
+    if stimmung == "nachdenklich" and typ in (1, 3, 4):
+        # Yukis analytische Ruhe, Lunas konzentrierter Blick und Rens
+        # nachdenklicher Ernst gehören nicht zu einer romantischen Mimik.
+        ausdruck = "entschlossen"
+    if zeile.get("stimmung") == "ruhig" and typ in (2, 4):
+        # Hana und Ren haben besonders lebhaft lachende Standardbilder;
+        # ihre leiseren Sätze nutzen deshalb ein entspannteres Motiv.
+        ausdruck = "sanft"
+    signatur = (f"story_signatur_{typ}.jpg",) if SIGNATUR_STIMMUNGEN.get(typ) == stimmung else ()
+    if ausdruck:
+        # Auch bei fehlenden neuen Mediendateien bleibt die Originalgeschichte
+        # mit dem älteren neutralen bzw. Aktionsporträt vollständig spielbar.
+        rueckfall = (f"aktion_{typ}.jpg", standard) if ausdruck == "entschlossen" else (standard,)
+        return (*signatur, f"story_ausdruck_{typ}_{ausdruck}.jpg", *rueckfall)
+    return (*signatur, standard)
+
+
+def story_portraet_zeichnen(darstellung, flaeche, rechteck, zeile):
+    for datei in story_portraet_dateien(zeile):
+        if darstellung.ausschnitt(flaeche, datei, rechteck):
+            return datei
+    return None
+
 
 def _zweisprachig(wert):
     return isinstance(wert, dict) and all(isinstance(wert.get(s), str) and
@@ -59,6 +114,9 @@ def lade_szenen(pfad: Path | None = None) -> dict:
             if not ((type(typ) is int and 0<=typ<7 and boss is None) or
                     (typ is None and type(boss) is int and 0<=boss<5)):
                 raise ValueError("Ungültiges Sprecherporträt")
+            stimmung = zeile.get("stimmung", "ruhig")
+            if not isinstance(stimmung, str) or stimmung not in STIMMUNGSBILDER:
+                raise ValueError("Ungültige Dialogstimmung")
     if not isinstance(daten.get("menue",{}),dict) or any(not _zweisprachig(v) for v in daten.get("menue",{}).values()):
         raise ValueError("Ungültige Menütexte")
     return daten
@@ -246,25 +304,22 @@ class NarrativOberflaeche:
         u=1. if a.reduziert else min(1.,self.szenenzeit/.28)
         x=72-round((1-u)*30)
         bild=pygame.Rect(x,105,350,350)
-        if boss is None:
-            # Entschlossene/actionreiche Sätze nutzen das vorhandene Aktionsmotiv;
-            # leise, nachdenkliche und romantische Momente behalten das Ruheporträt.
-            stimmung = z.get("stimmung", "ruhig")
-            datei = f"aktion_{typ}.jpg" if stimmung in ("entschlossen", "zornig") else f"figur_{typ}.jpg"
-        else:datei=f"boss_{boss}.jpg"
         d.glas(b,bild.inflate(16,16),c)
-        d.ausschnitt(b,datei,bild)
+        story_portraet_zeichnen(d,b,bild,z)
         pygame.draw.rect(b,c,bild,3,border_radius=10)
         # Dialogpartner mit eigenem Porträt und Licht; unbeteiligte Figuren entfallen.
         # Zeige den gerade angesprochenen Gesprächspartner, nicht vorschnell
         # eine Figur, die erst deutlich später zur Szene hinzukommt.
-        andere=next((v for v in list(reversed(zeilen[:self.zeile]))+zeilen[self.zeile+1:] if v["sprecher"]!=z["sprecher"]),None)
+        andere=next((v for v in reversed(zeilen[:self.zeile]) if v["sprecher"]!=z["sprecher"]),None)
+        if andere is None:
+            folgende=next((v for v in zeilen[self.zeile+1:] if v["sprecher"]!=z["sprecher"]),None)
+            # Spätere Zeilen dürfen keine noch nicht erlebte Emotion verraten.
+            andere=dict(folgende, stimmung="ruhig") if folgende else None
         if andere:
             at=andere.get("typ");ab=andere.get("boss")
-            art=f"figur_{at}.jpg" if at is not None else f"boss_{ab}.jpg"
             r=pygame.Rect(894,130,300,300)
             ac=FARBEN_FIGUREN[at] if at is not None else (238,134,208)
-            d.glas(b,r.inflate(12,12),ac);d.ausschnitt(b,art,r)
+            d.glas(b,r.inflate(12,12),ac);story_portraet_zeichnen(d,b,r,andere)
             dim=pygame.Surface(r.size,pygame.SRCALPHA);dim.fill((6,16,40,44));b.blit(dim,r)
             d.text(b,andere["sprecher"],(r.centerx,r.bottom+24),18,WEISS,True)
         # Kleine Kapitelmarke und Fortschritt – kein undurchsichtiger Mittelblock.

@@ -12,6 +12,8 @@ import pygame
 from spiel.ausbau import GEBAEUDE, RESSOURCEN, bau_status
 from spiel.darstellung import BREITE, HOEHE, CYAN, GOLD, WEISS, FARBEN_FIGUREN
 from spiel.fortschritt import rang, spieler_xp, statis, rahmen_stufe
+from spiel.havenatmosphaere import havenatmosphaere, himmel_zeichnen, wetter_zeichnen, lichtschein
+from spiel.bindungen import begegnung_level, begegnung_verfuegbar, bindung_stufe, GEFAEHRTEN
 
 # Die 12 Indizes bleiben gegenüber dem bisherigen Hauptmenü unverändert.
 MENUE_TASTEN = (
@@ -47,8 +49,10 @@ HAVEN_HELDEN_TASTEN = tuple((pygame.Rect(x-43, y-80, 86, 104), typ)
                            for typ,(x,y) in enumerate(((435,480),(445,223),(507,362),
                                                        (635,362),(781,362),(824,225),(840,482))))
 HAVEN_EXTRA = ()
+HAVEN_BEGEGNUNG_TASTE = pygame.Rect(16, 432, 165, 150)
 _SZENE = pygame.Rect(0, 70, BREITE, HOEHE-70)
 _DIALOG = pygame.Rect(16, 598, 516, 106)
+_WETTER_TAFEL = pygame.Rect(550, 574, 330, 36)
 
 _NACHT = (12, 33, 65)
 _LEISE = (183, 216, 233)
@@ -58,6 +62,23 @@ _RAND = (118, 189, 215)
 
 def _lokal(a, deutsch, englisch):
     return deutsch if a.sprache.sprache == "de" else englisch
+
+
+def begegnung_typ(a):
+    """Die Einladung bleibt ein 24-s-Fenster lang klickbar, auch beim Hover.
+
+    Kein RNG im Renderer, keine Fortschrittsänderung und bei reduzierter
+    Bewegung eine feste Einladung der aktiven Spielfigur.
+    """
+    daten=a.speicherung.daten; avatar=daten["avatar"]
+    # Erst echte freigeschaltete neue Szenen vorschlagen. Sind alle gesehen
+    # beziehungsweise momentan gesperrt, dürfen bereits bekannte Gefährten
+    # weiterhin ihr Bindungsportal öffnen (z.B. zum Erinnerungen ansehen).
+    verfuegbar=[i for i in range(7) if begegnung_verfuegbar(daten,i)]
+    bekannt=[i for i in range(7) if begegnung_level(i,0)<=daten["freigeschaltet"]]
+    liste=verfuegbar or bekannt or [0]
+    start=liste.index(avatar) if avatar in liste else 0
+    return liste[start] if a.reduziert else liste[(start+int(max(0.,a.zeit)//24))%len(liste)]
 
 
 def _fit(d, b, text, ort, groesse, farbe, breite, zentriert=False):
@@ -164,7 +185,7 @@ def _kopf(a):
     d.text(b,a.sprache.sprache.upper(),(r.x+83,r.centery),18,WEISS,True)
 
 
-def _stadtlicht(a):
+def _stadtlicht(a, atmos):
     """Schwebende Pollen und ein atmender Brunnen, ohne Blitzlicht oder Zufall."""
     if a.reduziert:
         return
@@ -181,11 +202,13 @@ def _stadtlicht(a):
         y=round(352-88*phase)
         alpha=round(150*math.sin(phase*math.pi))
         pygame.draw.circle(schicht,(178,252,255,alpha),(x,y),1+j%2)
-    for j in range(34):
+    # Sanfte ruhige Blüten auch bei klarem Wetter; der eigentliche Wind
+    # (und Regen) kommt aus dem unabhängigen Atmosphärensystem.
+    for j in range(18):
         x=round((j*193+t*(12+j%6))%BREITE)
         y=round(89+(j*127+t*(9+j%5))%(HOEHE-90))
         r=2+j%3
-        pygame.draw.ellipse(schicht,(255,202,230,110+j%3*35),(x,y,r*2,r))
+        pygame.draw.ellipse(schicht,(255,202,230,round((80+j%3*30)*(1-atmos.regen*.88))),(x,y,r*2,r))
     b.blit(schicht,(0,0))
 
 
@@ -205,7 +228,103 @@ def _gebaeudebild(d, index, stufe):
     return bild
 
 
-def _gebaeude(a):
+@lru_cache(maxsize=256)
+def _getoentes_bild(bild, ton, gespiegelt=False):
+    """Kleine lokal getönte Spriteflächen mit ursprünglicher Transparenz."""
+    if ton==(255,255,255) and not gespiegelt:
+        return bild
+    neu=pygame.transform.flip(bild,True,False) if gespiegelt else bild.copy()
+    if ton!=(255,255,255):
+        neu.fill(ton,special_flags=pygame.BLEND_RGB_MULT)
+    return neu
+
+
+def _spriteton(atmos):
+    # Quantisierung nur bei kleinen Sprites hält den Cache bounded. Die große
+    # Hintergrundfläche erhält den gleitenden RGB-Ton direkt.
+    return tuple(min(255,round(x/8)*8) for x in atmos.ton)
+
+
+# Positionen an den *tatsächlich gezeichneten* Fenstern und Leuchtelementen
+# der sechs bestehenden Gebäudesprites; proportional zu ihrer Originalgröße.
+_FENSTER = (
+    (((.51,.28),(.61,.39),(.32,.54),(.60,.65),(.76,.61)),(255,187,94)),
+    (((.53,.32),(.36,.43),(.69,.45),(.51,.68)),(108,210,255)),
+    (((.23,.49),(.35,.52),(.53,.61),(.69,.17)),(231,126,255)),
+    (((.56,.26),(.30,.47),(.77,.44),(.58,.68)),(142,195,255)),
+    (((.12,.60),(.28,.62),(.72,.62),(.85,.58)),(255,207,109)),
+    (((.52,.21),(.53,.60),(.34,.53),(.70,.54),(.24,.35),(.80,.35)),(166,217,255)),
+)
+
+
+@lru_cache(maxsize=24)
+def _fenster_emission(bild, index):
+    """Leuchtende Ausschnitte der bestehenden Originalfenster, weich maskiert.
+
+    Dadurch sieht man wirklich helle Fensterstrukturen statt auf das Gebäude
+    gezeichneter Punkte. Der originale Sprite-Alpha-Kanal bleibt erhalten.
+    """
+    w,h=bild.get_size()
+    maske=pygame.Surface((w,h),pygame.SRCALPHA); maske.fill((255,255,255,0))
+    for px,py in _FENSTER[index][0]:
+        x,y=round(w*px),round(h*py)
+        for i in range(10,0,-1):
+            t=i/10
+            rx=max(1,round(w*.105*t)); ry=max(1,round(h*.15*t))
+            alpha=round(246*(1-t*t))
+            pygame.draw.ellipse(maske,(255,255,255,alpha),(x-rx,y-ry,2*rx+1,2*ry+1))
+    emission=bild.copy().convert_alpha()
+    emission.blit(maske,(0,0),special_flags=pygame.BLEND_RGBA_MULT)
+    return emission
+
+
+def _fensterlicht(b, index, stufe, rect, atmos, bild):
+    """Nur gebaute Strukturen dürfen ihre Innenräume beleuchten."""
+    staerke=min(1., atmos.nacht*1.12+atmos.daemmerung*.25)
+    if not stufe or staerke <= .01:
+        return
+    emission=_fenster_emission(bild,index)
+    emission.set_alpha(round(255*staerke))
+    b.blit(emission,rect)
+    fenster,farbe=_FENSTER[index]
+    for j,(px,py) in enumerate(fenster):
+        x=round(rect.x+rect.w*px); y=round(rect.y+rect.h*py)
+        # Langsame, unmerkliche Helligkeitsvariation statt blinkender Fenster.
+        puls=.94+.06*math.sin(atmos.zeit*.9+j*1.7+index) if atmos.bewegung else 1.
+        lichtschein(b,farbe,(x,y),(max(9,rect.w//6),max(10,rect.h//6)),puls*staerke)
+
+
+def _gebaeude_magie(b, index, stufe, rect, atmos):
+    """Jedes Gebäude hat seinen eigenen ruhigen, kleinen Effekt am Motiv."""
+    if not stufe or not atmos.bewegung:
+        return
+    t=atmos.zeit
+    positionen=((.61,.28),(.51,.70),(.69,.15),(.56,.26),(.50,.26),(.52,.21))
+    px,py=positionen[index]; x=round(rect.x+rect.w*px); y=round(rect.y+rect.h*py)
+    farbe=_FENSTER[index][1]
+    # Der Schmiedekamin schickt Funken nach oben; Heiligtum und Akademie
+    # pulsieren, auf dem Markt treiben goldene Laternenlichter, die übrigen
+    # magischen Bauwerke haben ein langsames Funkeln an ihrer Fassade.
+    if index==2:
+        for j in range(5):
+            phase=(t*.42+j*.23)%1
+            xp=round(x+math.sin(j+t*1.2)*7*phase);yp=round(y-phase*23)
+            c=tuple(round(100+(v-100)*(1-phase)) for v in farbe)
+            pygame.draw.circle(b,c,(xp,yp),1+(j==0))
+    elif index in (1,5):
+        puls=.28+.13*math.sin(t*(1.9 if index==1 else 1.1))
+        lichtschein(b,farbe,(x,y),(16,14),puls)
+    elif index==4:
+        for j in range(2):
+            xx=x+round((j-.5)*rect.w*.52+math.sin(t*.7+j)*2)
+            yy=round(rect.y+rect.h*.61+math.cos(t*.8+j)*2)
+            lichtschein(b,farbe,(xx,yy),(9,12),.36+.14*math.sin(t*.9+j))
+    else:
+        puls=.20+.12*math.sin(t*.95+index)
+        lichtschein(b,farbe,(x,y),(12,14),puls)
+
+
+def _gebaeude(a, atmos):
     d,b,t=a.darstellung,a.zeichenflaeche,a.uebersetzung
     stadt=a.speicherung.daten["stadt"]
     for i,(k,(x,y),klick) in enumerate(zip(GEBAEUDE,HAVEN_ANKER,HAVEN_GEBAEUDE_TASTEN)):
@@ -218,7 +337,10 @@ def _gebaeude(a):
         b.blit(sockel,(x-86,y-28))
         bild=_gebaeudebild(d,i,stufe)
         if bild is not None:
-            b.blit(bild,(x-bild.get_width()//2,y-bild.get_height()))
+            br=bild.get_rect(midbottom=(x,y))
+            b.blit(_getoentes_bild(bild,_spriteton(atmos)),br)
+            _fensterlicht(b,i,stufe,br,atmos,bild)
+            _gebaeude_magie(b,i,stufe,br,atmos)
         else:
             # Robust bei fehlenden Medien: ein deutliches Baulotsymbol bleibt.
             _diamant(b,x,y-54,24,farbe,False)
@@ -260,29 +382,57 @@ def _chibi(d, typ):
         return None
     rahmen=rahmen.inflate(10,10).clip(zelle.get_rect())
     bild=zelle.subsurface(rahmen).copy();w,h=bild.get_size()
-    max_w,max_h=(59,66) if typ in (1,5) else (73,80)
+    # Genügend Platz für eine kurze Patrouille innerhalb der festen Klickzone.
+    max_w,max_h=(56,65) if typ in (1,5) else (66,73)
     mass=min(max_w/w,max_h/h)
     return pygame.transform.smoothscale(bild,(max(1,round(w*mass)),max(1,round(h*mass))))
 
 
-def _gefaehrten(a):
+def _chibi_pose(typ, klick, bildgroesse, zeit, bewegt):
+    """Unterschiedliche Wege, Geschwindigkeiten und Haltungen pro Gefährte.
+
+    Die ganze Spritesilhouette bleibt in ihrem eigenen Hit-Rechteck. Die
+    Bewegung wird nicht über aufeinanderfolgende Bildschirmframes integriert.
+    """
+    w,h=bildgroesse
+    max_dx=max(0,(klick.w-w)//2-1)
+    # Aoi fließend, Yuki zurückhaltend, Hana hüpfend, Luna schwebend,
+    # Ren Wache, Kai gemächlich, Akio energiegeladen. Kein gleicher Sinuslauf.
+    rhythmus=(.72,.35,1.10,.42,.76,.48,1.25)[typ]
+    amplitude=(1.,.51,.83,.68,1.,.83,1.)[typ]
+    phase=zeit*rhythmus+typ*1.17
+    if not bewegt:
+        return klick.centerx, klick.y+79, False
+    dx=round(math.sin(phase)*max_dx*amplitude)
+    if typ==0: dy=round(2*math.cos(phase*1.8))
+    elif typ==1: dy=round(.8*math.sin(zeit*1.6))
+    elif typ==2: dy=-round(4*abs(math.sin(zeit*3.1)))
+    elif typ==3: dy=-round(2+2*math.cos(zeit*1.4))
+    elif typ==4: dy=round(2*math.sin(zeit*3.6))
+    elif typ==5: dy=round(math.sin(zeit*2.15))
+    else: dy=-round(4*abs(math.sin(zeit*4.3)))
+    fuss=min(klick.bottom-22,max(klick.y+h+1,klick.y+79+dy))
+    # Ein kurzer Richtungswechsel auf dem eigenen Platz beim Umkehren.
+    drehen=typ in (0,2,4,5,6) and math.cos(phase)<0
+    return klick.centerx+dx,fuss,drehen
+
+
+def _gefaehrten(a, atmos):
     d,b,t=a.darstellung,a.zeichenflaeche,a.uebersetzung
     avatar=a.speicherung.daten["avatar"]
     for r,typ in HAVEN_HELDEN_TASTEN:
         aktiv=a._hover(r);farbe=FARBEN_FIGUREN[typ]
-        # Kleine, flüssige individuelle Versätze innerhalb derselben Klickzone.
-        zeit=0 if a.reduziert else a.zeit
-        dx=0 if a.reduziert else round(math.sin(zeit*.72+typ*1.7)*5)
-        dy=0 if a.reduziert else round(math.sin(zeit*3.1+typ*.85)*2)
-        x=r.centerx+dx;fuss=r.y+80+dy
+        bild=_chibi(d,typ)
+        x,fuss,drehen=_chibi_pose(typ,r,bild.get_size() if bild else (58,66),atmos.zeit,atmos.bewegung)
         schatten=pygame.Surface((66,18),pygame.SRCALPHA)
         pygame.draw.ellipse(schatten,(5,25,48,105),(3,3,60,12))
         if aktiv or typ==avatar:
             pygame.draw.ellipse(schatten,(*farbe,225),(0,0,66,18),2)
         b.blit(schatten,(x-33,fuss-8))
-        bild=_chibi(d,typ)
         if bild is not None:
-            b.blit(bild,(x-bild.get_width()//2,fuss-bild.get_height()))
+            # Interaktive Gefährten bleiben erkennbar, auch im Nachtlicht.
+            ton=tuple(min(255,round((c+(255-c)*.22*atmos.nacht)/8)*8) for c in atmos.ton)
+            b.blit(_getoentes_bild(bild,ton,drehen),(x-bild.get_width()//2,fuss-bild.get_height()))
         else:
             # Ein tatsächlich vorhandenes Originalportrait ist der sichere Rückfall.
             br=pygame.Rect(x-29,fuss-66,58,58)
@@ -338,6 +488,68 @@ def _dialog(a):
     d.text_umgebrochen(b,zeile,(r.x+110,r.y+37),r.w-122,15,WEISS)
 
 
+def _begegnung(a):
+    """Persönliche Einladung zum Bindungsportal, ohne automatische Belohnung."""
+    d,b,t=a.darstellung,a.zeichenflaeche,a.uebersetzung
+    r=HAVEN_BEGEGNUNG_TASTE; typ=begegnung_typ(a); farbe=FARBEN_FIGUREN[typ]
+    neu=begegnung_verfuegbar(a.speicherung.daten,typ)
+    aktiv=a._hover(r); _panel(b,r,farbe,aktiv)
+    titel=_lokal(a,"BEGEGNUNG","ENCOUNTER") if neu else _lokal(a,"GEFÄHRTE","COMPANION")
+    _fit(d,b,titel,(r.centerx,r.y+13),12,farbe,r.w-12,True)
+    pr=pygame.Rect(r.x+10,r.y+29,46,46)
+    d.portraet(b,pr,typ,a.zeit,reduziert=a.reduziert)
+    pygame.draw.rect(b,farbe,pr.inflate(2,2),1,border_radius=4)
+    _fit(d,b,t("figur."+str(typ)),(r.x+65,r.y+43),19,WEISS,r.w-71)
+    einladung=(_lokal(a,*GEFAEHRTEN[typ].begegnungen[bindung_stufe(a.speicherung.daten,typ)].titel)
+               if neu else _lokal(a,"Erinnerungen ansehen","View memories"))
+    # Ein langer Szenentitel kann zwei Zeilen beanspruchen, ohne die Taste
+    # oder den Namen zu überdecken. Er bezeichnet immer die tatsächliche Szene.
+    if d.schrift(12).size(einladung)[0] <= r.w-13:
+        _fit(d,b,einladung,(r.centerx,r.y+91),13,_LEISE,r.w-13,True)
+    else:
+        woerter=einladung.split()
+        paare=[(" ".join(woerter[:i])," ".join(woerter[i:])) for i in range(1,len(woerter))]
+        paar=min(paare,key=lambda p:max(d.schrift(12).size(z)[0] for z in p)) if paare else (einladung,"")
+        for i,zeile in enumerate(paar):
+            _fit(d,b,zeile,(r.centerx,r.y+85+14*i),12,_LEISE,r.w-13,True)
+    taste=pygame.Rect(r.x+9,r.bottom-42,r.w-18,33)
+    _panel(b,taste,farbe,aktiv,True)
+    aktion=_lokal(a,"Treffen · B", "Meet · B") if neu else _lokal(a,"Besuchen · B", "Visit · B")
+    _fit(d,b,aktion,(taste.centerx-7,taste.centery),17,WEISS,taste.w-27,True)
+    pygame.draw.lines(b,farbe,False,[(taste.right-19,taste.centery-5),(taste.right-13,taste.centery),(taste.right-19,taste.centery+5)],2)
+
+
+_TAGSPHASEN={"tag":("Tag","Day"),"abend":("Abend","Dusk"),"nacht":("Nacht","Night"),"morgen":("Morgengrauen","Dawn")}
+_WETTER={"klar":("Klar","Clear"),"wind":("Blütenwind","Petal breeze"),"regen":("Regenschauer","Rain shower")}
+
+
+def _wetter_tafel(a, atmos):
+    d,b=a.darstellung,a.zeichenflaeche;r=_WETTER_TAFEL
+    farbe=(222,185,255) if atmos.nacht>.5 else GOLD
+    _panel(b,r,farbe)
+    x,y=r.x+21,r.centery
+    if atmos.nacht>.5:
+        pygame.draw.circle(b,(193,221,255),(x,y),10)
+        pygame.draw.circle(b,(12,43,73),(x+5,y-4),9)
+    else:
+        pygame.draw.circle(b,GOLD,(x,y),6)
+        for i in range(8):
+            phi=i*math.tau/8
+            pygame.draw.line(b,GOLD,(x+round(8*math.cos(phi)),y+round(8*math.sin(phi))),
+                              (x+round(11*math.cos(phi)),y+round(11*math.sin(phi))),1)
+    text=_lokal(a,*_TAGSPHASEN[atmos.phase])+"  ·  "+_lokal(a,*_WETTER[atmos.wetter])
+    _fit(d,b,text,(r.centerx+2,y),15,WEISS,r.w-68,True)
+    x=r.right-22
+    if atmos.wetter=="regen":
+        for dx,dy in ((-7,-3),(0,0),(7,-5)):
+            pygame.draw.line(b,(152,219,255),(x+dx+3,y+dy-5),(x+dx-2,y+dy+6),2)
+    elif atmos.wetter=="wind":
+        for dx,dy in ((-7,-3),(0,4),(3,-5)):
+            pygame.draw.ellipse(b,(248,174,205),(x+dx-3,y+dy-2,7,4))
+    else:
+        _diamant(b,x,y,6,farbe)
+
+
 def _untere_tasten(a):
     from spiel.weltoberflaeche import _menue_icon
     d,b,t=a.darstellung,a.zeichenflaeche,a.uebersetzung
@@ -373,16 +585,21 @@ def zeichne_hauptmenue(a):
     """Zeichnet die spielbare Stadt ohne Änderungen an Spielzustand oder Save."""
     d,b=a.darstellung,a.zeichenflaeche
     d.zeit=a.zeit;d.reduziert=a.reduziert
+    atmos=havenatmosphaere(a.zeit,a.reduziert)
     b.fill(_NACHT)
     if not d.bild(b,"stadt.jpg",_SZENE):
         d.hintergrund(b,a.zeit,a.reduziert,"himmel")
+    himmel_zeichnen(b,atmos)
     # Gedämpfte obere und untere Kante lassen die Szene zwischen den HUDs frei.
     b.blit(_randverlauf(BREITE,114,True),(0,0))
     b.blit(_randverlauf(BREITE,145,False),(0,HOEHE-145))
-    _stadtlicht(a)
-    _gebaeude(a)
-    _gefaehrten(a)
+    _stadtlicht(a,atmos)
+    wetter_zeichnen(b,atmos)
+    _gebaeude(a,atmos)
+    _gefaehrten(a,atmos)
     _navigation(a)
     _kopf(a)
     _dialog(a)
+    _begegnung(a)
+    _wetter_tafel(a,atmos)
     _untere_tasten(a)

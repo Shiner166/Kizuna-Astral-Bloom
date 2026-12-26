@@ -3,12 +3,13 @@
 import logging
 import random
 
-from spiel.figur import Figur
+from spiel.figur import ANZAHL_FIGURENTYPEN, Figur
 from spiel.animationen import Animationsschritt, stand, hindernisse_kopieren, fallbewegungen
 from spiel.kombinationen import Position, Treffergruppe, finde_treffer, finde_treffergruppen, spezialfaehigkeit_fuer
 from spiel.level import Level
 from spiel.spielfeld import Spielfeld
 from spiel.spielmodi import TEAMS,teamfelder,HUETER_TYPEN,HUETER_KRAEFTE
+from spiel.ultimates import ULTIMATE_MAX_LADUNG, ULTIMATE_LIMIT, ULTIMATE_MODI, ultimate_felder, ultimate_typ_gueltig
 
 MAX_KASKADEN = 100
 PUNKTE_PRO_FIGUR = 10
@@ -37,6 +38,9 @@ class Spielzustand:
         self.ziel_erreicht = False
         self.figuren_treffer = {typ:0 for typ in range(7)}
         self.kraefte_aktiviert = 0
+        # Ladungen gelten ausschließlich für die laufende Partie.
+        self.ultimate_ladung = [0] * ANZAHL_FIGURENTYPEN
+        self.ultimate_verbraucht: set[int] = set()
         # Der letzte Level jeder Welt ist ein Wächterkampf. Spezialkräfte machen Extraschaden.
         self.hueter_max = max(30,level.punkteziel//24) if level.modus=="kampagne" and level.nummer%4==0 else 0
         self.hueter_lp = self.hueter_max
@@ -54,6 +58,35 @@ class Spielzustand:
         self.anzahl_zuege=0
         self.teams_aktiviert=0
         self.team_aktuell=""
+
+    @property
+    def ultimate_rest(self) -> int:
+        """Noch verfügbares Gesamtbudget: höchstens zwei Künste pro Partie."""
+        if self.level.modus not in ULTIMATE_MODI:
+            return 0
+        return max(0, ULTIMATE_LIMIT - len(self.ultimate_verbraucht))
+
+    def ultimate_bereit(self, typ: int) -> bool:
+        """Eine Figur kann ihre aufgeladene Kunst genau einmal einsetzen."""
+        return (ultimate_typ_gueltig(typ) and self.ultimate_rest > 0
+                and not self.beendet and self.zuege > 0 and self.bindung_lp > 0
+                and typ not in self.ultimate_verbraucht
+                and self.ultimate_ladung[typ] >= ULTIMATE_MAX_LADUNG)
+
+    def ultimate_aktivieren(self, typ: int) -> bool:
+        """Löst die Astralkunst zugkostenfrei mit regulärer Trefferwertung aus."""
+        if not self.ultimate_bereit(typ):
+            return False
+        felder = ultimate_felder(self.feld, typ)
+        if not felder:
+            return False
+        self.animationsschritte.clear()
+        self.ultimate_ladung[typ] = 0
+        self.ultimate_verbraucht.add(typ)
+        self._startzelle = self._zielzelle = None
+        self.team_aktuell = ""
+        self._aufloesen(felder, ultimate_typ=typ)
+        return True
 
     @property
     def hueter_phase(self) -> int:
@@ -248,6 +281,7 @@ class Spielzustand:
         self, startfelder: set[Position] | None = None,
         neue_spezialgruppen: list[tuple[Treffergruppe, str]] | None = None,
         bereits_aktiviert: dict[Position, str] | None = None,
+        *, ultimate_laden: bool = False, ultimate_typ: int = -1,
     ) -> None:
         """Löst jede Welle auf, erhält neue Spezialfiguren und dokumentiert ihre Effekte."""
         self.automatisch_gemischt = False
@@ -257,6 +291,7 @@ class Spielzustand:
         self.kaskaden = 0
         while treffer and self.kaskaden < MAX_KASKADEN:
             self.kaskaden += 1
+            ultimativ = self.kaskaden == 1 and ultimate_typ_gueltig(ultimate_typ)
             neu_erzeugt: dict[Position,str] = {}
             # Nur normale Figuren umwandeln; bestehende Spezialfähigkeiten niemals überschreiben.
             for gruppe,spezial in gruppen:
@@ -292,11 +327,15 @@ class Spielzustand:
                 punkte+=10*self.boni.get("meister",0)*len(aktiv)
                 if self.hueter_lp:self.bindung_lp=min(self.bindung_max,self.bindung_lp+self.boni.get("heilung",0))
             schritt = Animationsschritt("treffer", .34 if aktiv or neu_erzeugt else .24, stand(self.feld), set(zu_entfernen), hindernisse_kopieren(self.feld), self.kaskaden, neu_erzeugt, aktiv, punkte, max(1,len(finde_treffergruppen(self.feld.figuren,self.feld.hindernisse))))
+            if ultimativ:
+                schritt.ultimate_typ = ultimate_typ
+                schritt.ultimate_felder = set(treffer)
+                schritt.dauer = .48
             # Nur das im Zug bewusst getauschte Paar, nicht ausgelöste Folgekräfte.
             if self.kaskaden == 1 and len(bereits_aktiviert) == 2:
                 schritt.kombipartner = tuple(bereits_aktiviert)
             self.animationsschritte.append(schritt)
-            self.kraefte_aktiviert += len(aktiv)
+            self.kraefte_aktiviert += len(aktiv) + int(ultimativ)
             if self.team_aktuell:
                 schritt.team=self.team_aktuell
                 schritt.punkte+=100
@@ -309,9 +348,11 @@ class Spielzustand:
                 phase_vor=self.hueter_phase
                 schaden=max(1,len(entfernte)*min(self.kaskaden,3)//2)+6*len(aktiv)+2*len(neu_erzeugt)+schwach*2+kraftbonus
                 schaden+=self.boni.get("schaden",0)
+                # Auch ein Ultimate durchbricht den Wächterschild als Spezialkraft.
+                if ultimativ:schaden+=6
                 if avatar_treffer and aktiv:schaden+=self.boni.get("meister",0)*len(aktiv)
                 if self.hueter_schild:
-                    if schwach or aktiv:self.hueter_schild=False
+                    if schwach or aktiv or ultimativ:self.hueter_schild=False
                     else:schaden=max(1,schaden//2)
                 schritt.hueter_schaden=min(schaden,self.hueter_lp)
                 self.hueter_lp=max(0,self.hueter_lp-schaden)
@@ -325,6 +366,10 @@ class Spielzustand:
                     punkte+=bonus
             for (z,s),figur in entfernte:
                 self.figuren_treffer[figur.typ] += 1
+                # Nur tatsächlich entfernte Figuren eines gültigen Tauschs laden
+                # die Künste, auch in Folgekaskaden; Booster und Künste niemals.
+                if ultimate_laden and ultimate_typ == -1 and self.ultimate_rest and figur.typ not in self.ultimate_verbraucht:
+                    self.ultimate_ladung[figur.typ] = min(ULTIMATE_MAX_LADUNG, self.ultimate_ladung[figur.typ] + 1)
                 self.feld.figuren[z][s] = None
                 if figur.typ in self.gesammelt:
                     self.gesammelt[figur.typ] += 1
@@ -439,7 +484,7 @@ class Spielzustand:
             startfelder = set().union(
                 *(gruppe.felder for gruppe in treffergruppen)
             )
-        self._aufloesen(startfelder, neue_spezialgruppen, aktiviert)
+        self._aufloesen(startfelder, neue_spezialgruppen, aktiviert, ultimate_laden=True)
         abwehr=(self.figuren_treffer.get(self.hueter_typ,0)>schwach_vor or self.kraefte_aktiviert>kraefte_vor or any(s.spezial_neu for s in self.animationsschritte))
         self._boss_gegenschlag(abwehr,drohschaden)
         return True

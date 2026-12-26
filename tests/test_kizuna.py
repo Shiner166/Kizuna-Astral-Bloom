@@ -86,6 +86,10 @@ def test_ui_und_animationen(tmp_path, monkeypatch):
     app=Anwendung()
     try:
         assert app.screen == "profil" and app.sprache.sprache == "en"
+        # Seit v10.1 nimmt der Namensdialog erst nach dem Titelbild Eingaben an.
+        assert app.startbild_aktiv
+        app._startbild_aktualisieren(2.0)
+        assert not app.startbild_aktiv
         app._tastendruck(pygame.K_RETURN)
         assert app.screen == "profil" and app.name_fehler
         pygame.event.post(pygame.event.Event(pygame.TEXTINPUT, text="Daniel"))
@@ -551,12 +555,13 @@ def test_v6_kristalle_verschwinden_und_werden_aufgefuellt():
 
 
 def test_v6_neue_bilder_stimmen_und_navigation(tmp_path,monkeypatch):
+    from spiel.festivaloberflaeche import FEST_SPIELEN
     from spiel.atelieroberflaeche import MODUS_TASTEN,FEST_TASTEN,TEAM_TASTE,ATELIER_BRETT,ATELIER_SAVE,ATELIER_TEST,STORY_TASTE,STORY_OK,KOSTUEM_TASTE,ENDLOS_LISTE
     from spiel.weltoberflaeche import ZURUECK
     monkeypatch.setenv("LOCALAPPDATA",str(tmp_path))
     a=Anwendung()
     try:
-        assert len(a.audio.standardstimmen)==5
+        assert {"combo2","combo3","combo4","spezial","sieg"}.issubset(a.audio.standardstimmen)
         a.audio.stimme("combo3",vorschau=True)
         assert pygame.mixer.Channel(2).get_busy()
         for i in range(7):assert a.darstellung._originalbild(f"kostuem_{i}.jpg")
@@ -578,6 +583,7 @@ def test_v6_neue_bilder_stimmen_und_navigation(tmp_path,monkeypatch):
         assert a.screen=="atelier"
         a.screen="modi";a._mausklick(MODUS_TASTEN[1].center)
         assert a.screen=="festival";a._rendern();a._mausklick(FEST_TASTEN[3].center)
+        assert a.screen=="festival_detail";a._rendern();a._mausklick(FEST_SPIELEN.center)
         assert a.spiel.level.saison=="winter";a._rendern()
         a.screen="modi";a._mausklick(MODUS_TASTEN[0].center);assert a.spiel.level.modus=="endlos"
         a._level_abschliessen();assert a.screen=="ergebnis";a._rendern()
