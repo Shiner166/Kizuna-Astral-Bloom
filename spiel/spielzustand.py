@@ -292,6 +292,9 @@ class Spielzustand:
                 punkte+=10*self.boni.get("meister",0)*len(aktiv)
                 if self.hueter_lp:self.bindung_lp=min(self.bindung_max,self.bindung_lp+self.boni.get("heilung",0))
             schritt = Animationsschritt("treffer", .34 if aktiv or neu_erzeugt else .24, stand(self.feld), set(zu_entfernen), hindernisse_kopieren(self.feld), self.kaskaden, neu_erzeugt, aktiv, punkte, max(1,len(finde_treffergruppen(self.feld.figuren,self.feld.hindernisse))))
+            # Nur das im Zug bewusst getauschte Paar, nicht ausgelöste Folgekräfte.
+            if self.kaskaden == 1 and len(bereits_aktiviert) == 2:
+                schritt.kombipartner = tuple(bereits_aktiviert)
             self.animationsschritte.append(schritt)
             self.kraefte_aktiviert += len(aktiv)
             if self.team_aktuell:

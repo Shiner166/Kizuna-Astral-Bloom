@@ -1,3 +1,133 @@
+# Version 10.0 – Living Haven, Atlas & Heroes
+
+**Neue Oberflächen integriert; automatisierte Abnahme bestanden.**
+
+Die drei freigegebenen Designkonzepte wurden als echte Bedienoberflächen
+integriert:
+
+- Lebendiges Astral Haven als Start-Hub: sechs anklickbare Bauplätze führen
+  zur jeweiligen Gebäudeansicht mit realen Bau-/Ausbauaktionen.
+  Unbebaute Grundstücke sind transparent projiziert, fertige Gebäude zeigen
+  ihre Stufe. Profil, Rang/XP, Münzen, Holz, Kristall, Essenz und Sterne stammen
+  aus dem Spielstand.
+- Sieben eigene KI-generierte Chibi-Sprites aus einem transparenten Atlas,
+  prozedurale 2D-Bewegung und anklickbarer Direktzugang zur jeweiligen Figur.
+  Partikel und dekorative Bewegung berücksichtigen Reduced Motion.
+- Zusammenhängender Weltatlas mit allen 20 tatsächlichen Levelknoten:
+  Auswahl und separate Startaktion, Freischaltzustände, Pflichtziele,
+  verfügbare Züge einschließlich bestehender Boni, Bestwerte, Sternschwellen
+  und Boss-Vorschauen. Gesperrte Pfade bleiben gesperrt.
+- Heldendashboard mit sieben auswählbaren Figuren, größeren individuellen
+  Illustrationen, Rang/XP, Talentpunkten und Zugang zu den vorhandenen
+  Talent-, Story-, Kostüm- und Avatarfunktionen.
+- Alle bisherigen Hauptmenüziele bleiben erreichbar; Atlas und
+  Heldendashboard bieten zusätzliche Direktzugänge. DE/EN, Maus- und
+  Tastatursteuerung bleiben erhalten.
+- Keine neuen Spielregeln, Kampagnenlevel oder Änderungen der Balance und
+  Ökonomie; 55 Akademielektionen, Story, Stimmen und gespeicherter Fortschritt
+  bleiben Bestandteil des Spiels.
+- Neue grafische Umsetzung auf Basis der freigegebenen Designkonzepte und
+  vorhandener Originalillustrationen, keine bloß eingeblendeten statischen
+  Entwürfe. Chibis sind keine neu geriggten oder bildweise gezeichneten
+  Animationen.
+
+Automatisierte Abnahme: 108 Tests bestanden (90 bestehende, 18 neue), 92,06 s
+unter Python 3.12.16/Pygame 2.6.1 mit SDL-Dummy-Treibern. Eine
+Deprecation-Warnung eines Drittanbieter-pytest-Plugins, keine Testfehler.
+Ein anschließender gezielter Test der sprachlich angepassten Talentpunkte-
+Anzeige war ebenfalls erfolgreich. Die README enthält echte Screenshots
+mit einem temporären Beispielspielstand. Native Windows-Ausführung und
+physische Audioausgabe bleiben ungetestet.
+
+---
+
+# Version 9.1 – Echoes of the Astral Bond / Academy & Combat Polish
+
+**Gezieltes Funktions-, Story- und Grafikupdate; automatisierte Abnahme bestanden.**
+
+- Alle sieben Einzelkräfte werden jetzt in einer Lektion erzeugt und
+  anschließend auf demselben, fortgeführten Übungsbrett aktiviert. Dadurch
+  55 Lektionen statt 62; sieben Zweischritt-Lektionen, zwei
+  Kettenreaktionsaufgaben, 28 Kraftpaare, vier Teamkräfte, drei
+  Grundlagen-, drei Power-up- und acht Wächter-Aufgaben.
+- Migration v9.0: Gemeinsame Meisterschaft wird nur übernommen, wenn
+  zuvor Erzeugungs- und Aktivierungslektion absolviert waren.
+- Kombinierte Spezialkräfte und Teamangriffe zeigen im Doppel-Cut-in
+  und Folgeeffekt die tatsächlichen beteiligten Figuren.
+- 216 zweisprachige Dialogzeilen in denselben 22 Szenen (stabile IDs).
+  Bereits gelesene Szenen bleiben abgeschlossen; die erweiterten Dialoge sind
+  freiwillig im Story-Archiv erneut lesbar.
+- Neue energiegeladene Originalkomposition des Wächtertracks
+  Eclipse of the Guardians: Orchester-Rock/Metal, 168 BPM, 85,714 s.
+- Veraltete Hinweismarkierungen nach Hammer und Sternenwirbel zurückgesetzt.
+- Direkter, verständlicher Hinweis auf Astral Academy und Helden & Talente
+  im ersten Tutorial.
+- Sieben neue eigenständige Festkostüm-Porträts mit unterschiedlichen Posen,
+  eingebunden als Atlas mit Rückfall auf alte Porträts.
+- 20 Kampagnenlevel, Spielstandökonomie und Gesamtgestaltung bleiben erhalten.
+  Eine grundlegende Neugestaltung der Benutzeroberfläche ist nicht Teil dieses
+  Releases.
+
+620 Modellaktionen bei zehn Wiederholungen der vollständigen Lernsequenzen.
+90 automatisierte Tests bestanden (Lead: 37,61 s, eine Deprecation-Warnung
+eines Drittanbieter-pytest-Plugins; unabhängige QA: 38,36 s). Native
+Windows-Ausführung und physische Audioausgabe sind noch nicht getestet.
+
+---
+
+# Version 9.0 – Echoes of the Astral Bond
+
+**Integration umgesetzt – automatisierte Abnahme bestanden.**
+
+- 15 Kampagnenszenen vor ausgewählten Leveln und nach Wächter-Siegen, sieben
+  optionale Stadtgespräche, insgesamt 78 zweisprachige Dialogzeilen.
+- Story-Archiv für freigeschaltete Szenen, Begleiter-Treffen in Astral Haven,
+  Vor-/Zurückblättern und Überspringen mit Maus oder Tastatur.
+- Bestehende eigene Figuren- und Wächtergrafiken, Hintergründe und visuelle
+  Übergänge werden weiterverwendet; keine neu gezeichneten Gesichtsausdrücke.
+- Drei neue eigene Musikschleifen: Starlit Promises, Beneath the Veil und
+  A Place to Belong. Automatische Auswahl im Story-/Akademiekontext;
+  Vorschau im Soundtrack-Player.
+- Astral Academy mit 62 deterministischen Übungsständen in sieben Modulen
+  im echten Spielmodell:
+  sieben Einzelkräfte (Erzeugung und Aktivierung), 28 ungeordnete Kraftpaare
+  (sechs Regelklassen), vier Teamkräfte sowie Kaskaden-, Hindernis-, Power-up-
+  und Boss-Übungen. Freiwillige Vorführung, eigene Lösung, Hinweis und Neustart.
+- Eigener Trainingszustand ohne Verbrauch des echten Inventars oder
+  Veränderungen an Kampagne, Stadt, XP und Ranglisten. Lernfortschritt erst
+  nach eigener bestätigter Lösung; Demonstrationen sind keine Erfolge.
+- Freier Akademiezugang im Hauptmenü und Einführung zum ersten Level bzw.
+  Wächterkampf, mit Rückkehr zur unterbrochenen Kampagne.
+- Spielstandmigration für separate Story- und Akademie-Fortschrittslisten;
+  bisherige zwanzig Level und Offline-Betrieb bleiben erhalten.
+- Zentrale Projektdokumentation unter `docs/` im Quellcode- und
+  Windows-Portable-Paket.
+
+Der Engine-Testlauf umfasst 620 deterministische Wiederholungen (zehn pro
+Lektion) sowie 1.291 alternative bzw. fehlerhafte Aktionsfälle.
+Alle 73 automatisierten Tests unter Linux/SDL-Dummy bestanden (35,09 s;
+55 bisherige und 18 neue Fälle). Eine Deprecation-Warnung eines
+Drittanbieter-pytest-Plugins trat auf. Alle 62 Übungen wurden außerdem in der
+GUI mit Demo und eigenem Versuch geprüft; sämtliche 78 Dialogzeilen in beiden
+Sprachen gerendert. Native Windows-Ausführung und physische Audioausgabe
+wurden in dieser Entwicklungsumgebung nicht getestet.
+
+---
+
+# Version 8.1 – Animation Polish
+
+- Die Charakter-Zwischenszene dauert etwa 750 ms und wird vor dem eigentlichen
+  Spezialeffekt angezeigt. Treffer, Kaskaden und Effekt-Timer laufen danach.
+  Weitere Spezialkräfte und Boss-Verwandlungen warten auf auslaufende Effekte.
+- Kaskaden- und Kombo-Stimmen werden geordnet auf einem eigenen Kanal abgespielt,
+  statt durch einen festen Cooldown oder einen belegten Kanal verloren zu gehen.
+- Entwicklungsrollen und gemeinsame Qualitätsregeln in AGENTS.md dokumentiert.
+- Kampagne, Stadt und Talentbäume behalten ihre bisherigen Regeln.
+- Alle 55 automatisierten Tests bestanden; davon 20 neue Regressionstests.
+- Windows-Portable bereitgestellt; nativer Windows-Test steht noch aus.
+
+---
+
 # KIZUNA: Astral Bloom
 **Connect. Awaken. Shine.**
 

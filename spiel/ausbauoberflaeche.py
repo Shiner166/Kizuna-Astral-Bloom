@@ -8,14 +8,22 @@ from spiel.weltoberflaeche import ZURUECK,_fit
 STADT_ANKER=((247,270),(477,270),(726,270),(239,489),(477,489),(736,489))
 STADT_FELDER=tuple(pygame.Rect(x-87,y-150,174,174) for x,y in STADT_ANKER)
 STADT_BAU=pygame.Rect(960,551,280,53)
-TALENT_TASTE=pygame.Rect(40,635,245,48)
+STADT_BEGEGNUNGEN=pygame.Rect(20,630,310,54)
+from spiel.heldenoberflaeche import HELDEN_TALENT as TALENT_TASTE
 TALENT_KARTEN=(pygame.Rect(620,114,420,155),pygame.Rect(400,341,405,198),pygame.Rect(825,341,405,198))
 TALENT_LINKS=pygame.Rect(44,555,55,48)
 TALENT_RECHTS=pygame.Rect(315,555,55,48)
 BT_SKIP=pygame.Rect(190,580,205,49)
 BT_NEXT=pygame.Rect(892,580,205,49)
+BT_AKADEMIE=pygame.Rect(420,580,440,49)
 BT_WAHL=(pygame.Rect(565,364,526,61),pygame.Rect(565,438,526,61))
 FARBEN=((211,164,103),(111,221,255),(223,147,255))
+
+# Cut-in: 100 ms Einblendung, 120 ms Ausblendung, 530 ms volle Sichtbarkeit.
+# dieselbe Dauer nutzt die Animationssteuerung, um das Spielfeld erst danach freizugeben.
+CUTIN_DAUER=0.75
+CUTIN_EINBLENDUNG=0.10
+CUTIN_AUSBLENDUNG=0.12
 
 def ressourcenleiste(a,werte,x,y,abstand=160,plus=False):
     d,b,t=a.darstellung,a.zeichenflaeche,a.uebersetzung
@@ -82,8 +90,9 @@ def zeichne_stadt(a):
             d.text(b,str(kosten[ress]),(1204,446+j*27),15,farbe)
     d.taste(b,STADT_BAU,t(status),a._hover(STADT_BAU),status not in ('stadt.bauen','stadt.ausbauen'),groesse=17)
     d.taste(b,ZURUECK,t('menue.zurueck'),a._hover(ZURUECK),groesse=17)
-    d.glas(b,pygame.Rect(20,630,1040,54),CYAN)
-    _fit(d,t('stadt.hilfe'),b,(36,648),16,WEISS,1010)
+    d.taste(b,STADT_BEGEGNUNGEN,t("stadt.begegnungen"),a._hover(STADT_BEGEGNUNGEN),groesse=17)
+    d.glas(b,pygame.Rect(342,630,718,54),CYAN)
+    _fit(d,t('stadt.hilfe'),b,(355,648),16,WEISS,690)
     _status(a,640,692,1050)
 
 def zeichne_talente(a):
@@ -133,6 +142,7 @@ def zeichne_boss_tutorial(a):
         if a.boss_quiz:
             _fit(d,t('bt.richtig' if a.boss_quiz==1 else 'bt.falsch'),b,(828,526),16,CYAN if a.boss_quiz==1 else GOLD,520,True)
     d.taste(b,BT_SKIP,t('bt.skip'),a._hover(BT_SKIP),groesse=17)
+    d.taste(b,BT_AKADEMIE,t("bt.akademie"),a._hover(BT_AKADEMIE),groesse=17)
     d.taste(b,BT_NEXT,t('bt.fertig' if p==2 else 'bt.weiter'),a._hover(BT_NEXT),p==1 and a.boss_quiz!=1,groesse=17)
 
 def zeichne_cutins(a):
@@ -151,15 +161,83 @@ def zeichne_cutins(a):
         d.text(b,t(f'hueter.{i+1}'),(640,632),30,GOLD,True)
         return
     if a.cutin_zeit<=0:return
-    p=1-a.cutin_zeit/1.05;c=FARBEN_FIGUREN[a.cutin_typ]
-    schicht=pygame.Surface((1280,720),pygame.SRCALPHA);schicht.fill((7,13,35,135));b.blit(schicht,(0,0))
-    x=round(-340*max(0,1-p*6));r=pygame.Rect(x,135,440,440)
-    d.ausschnitt(b,f'aktion_{a.cutin_typ}.jpg',r)
-    pygame.draw.rect(b,c,r,4)
+
+    # Alle Elemente einschließlich Hintergrund und Text gemeinsam ausblenden.
+    # So bleibt keine Abdunklung auf dem Spielfeld zurück, wenn der Skill startet.
+    rest=max(0.,min(CUTIN_DAUER,a.cutin_zeit))
+    vergangen=CUTIN_DAUER-rest
+    ein=min(1.,vergangen/CUTIN_EINBLENDUNG)
+    aus=min(1.,rest/CUTIN_AUSBLENDUNG)
+    # Sanftere Kurve als eine lineare Bewegung, ohne harte Helligkeitssprünge.
+    ein=ein*ein*(3-2*ein)
+    aus=aus*aus*(3-2*aus)
+    deckkraft=round(255*min(ein,aus))
+    if deckkraft<=0:return
+
+    c=FARBEN_FIGUREN[a.cutin_typ]
+    schicht=pygame.Surface((1280,720),pygame.SRCALPHA)
+    schicht.fill((7,13,35,135))
+
+    teilnehmer = getattr(a,"cutin_teilnehmer",())
+    if len(teilnehmer)==2:
+        # Die beiden echten Spezialfiguren kommen synchron aus entgegengesetzten
+        # Richtungen. Derselbe Fade-Timer wie beim Einzelbild hält die gesamte
+        # Szene vor der realen Brettanimation; die Dauer bleibt unverändert.
+        varianten = (FARBEN_FIGUREN[teilnehmer[0][0]], FARBEN_FIGUREN[teilnehmer[1][0]])
+        versatz = round(104*(1-ein)+83*(1-aus))
+        for i,farbe in enumerate(varianten):
+            links=i==0
+            for j in range(8):
+                y=146+j*57
+                start=(0 if links else 1280,y)
+                ziel=(640,y+(-19+j*5 if links else 19-j*5))
+                pygame.draw.line(schicht,(*farbe,110),start,ziel,1+j%3)
+        # Die Titelleiste liegt frei über den Porträts; das Paar hat je einen
+        # eigenen Kraftnamen und bleibt auch bei gleichem Typ unterscheidbar.
+        titelkarte=pygame.Rect(280,40,720,80)
+        d.glas(schicht,titelkarte,GOLD)
+        team=getattr(a,"cutin_team","")
+        titel = t("team."+team) if team else t("cutin.kombination")
+        _fit(d,titel.upper(),schicht,(640,80),33,GOLD,680,True)
+        for i,((typ,kraft),farbe) in enumerate(zip(teilnehmer,varianten)):
+            bild=pygame.Rect((110-versatz) if i==0 else (756+versatz),144,414,414)
+            # Ein Typ kann zweimal auf dem Brett vorkommen. Seine zweite echte
+            # Illustration zeigt eine andere Pose, keine verfälschende Spiegelung.
+            datei=f"figur_{typ}.jpg" if i==1 and typ==teilnehmer[0][0] else f"aktion_{typ}.jpg"
+            if not d.ausschnitt(schicht,datei,bild):
+                d.portraet(schicht,bild,typ,reduziert=True)
+            pygame.draw.rect(schicht,farbe,bild,4)
+            pygame.draw.rect(schicht,(*farbe,100),bild.inflate(10,10),1)
+            karte=pygame.Rect(bild.x,bild.bottom-75,bild.w,75)
+            d.glas(schicht,karte,farbe)
+            d.spezialsymbol(schicht,(karte.x+38,karte.centery),23,kraft)
+            _fit(d,t("figur."+str(typ)),schicht,(karte.centerx+17,karte.y+20),25,farbe,karte.w-114,True)
+            _fit(d,t("spezial."+kraft),schicht,(karte.centerx+17,karte.y+51),18,WEISS,karte.w-114,True)
+        pygame.draw.circle(schicht,(8,22,47,230),(640,347),61)
+        pygame.draw.arc(schicht,varianten[0],pygame.Rect(578,285,124,124),math.pi/2,3*math.pi/2,5)
+        pygame.draw.arc(schicht,varianten[1],pygame.Rect(578,285,124,124),-math.pi/2,math.pi/2,5)
+        pygame.draw.circle(schicht,GOLD,(640,347),46,2)
+        d.text(schicht,"+",(640,347),53,GOLD,True)
+        schicht.set_alpha(deckkraft)
+        b.blit(schicht,(0,0))
+        return
+
+    # Porträt und Text werden aus entgegengesetzten Richtungen kurz hereingeführt.
+    x=round(22-130*(1-ein)-96*(1-aus))
+    r=pygame.Rect(x,135,440,440)
+    d.ausschnitt(schicht,f'aktion_{a.cutin_typ}.jpg',r)
+    pygame.draw.rect(schicht,c,r,3)
+    pygame.draw.rect(schicht,(*c,100),r.inflate(10,10),1)
+    p=vergangen/CUTIN_DAUER
     for j in range(10):
         y=105+j*55
-        pygame.draw.line(b,c,(450+int(p*100),y),(1180,y-30),1+j%2)
-    d.glas(b,pygame.Rect(478,254,765,207),c)
-    _fit(d,t('cutin.titel'),b,(858,292),23,GOLD,700,True)
-    _fit(d,t('figur.'+str(a.cutin_typ)),b,(858,351),43,c,700,True)
-    _fit(d,t('spezial.'+a.cutin_art),b,(858,412),29,WEISS,700,True)
+        pygame.draw.line(schicht,(*c,145),(470+int(p*65),y),(1180,y-30),1+j%2)
+
+    text_x=round(486+100*(1-ein)+76*(1-aus))
+    karte=pygame.Rect(text_x,254,765,207)
+    d.glas(schicht,karte,c)
+    _fit(d,t('cutin.titel'),schicht,(karte.centerx,292),23,GOLD,700,True)
+    _fit(d,t('figur.'+str(a.cutin_typ)),schicht,(karte.centerx,351),43,c,700,True)
+    _fit(d,t('spezial.'+a.cutin_art),schicht,(karte.centerx,412),29,WEISS,700,True)
+    schicht.set_alpha(deckkraft)
+    b.blit(schicht,(0,0))

@@ -1,0 +1,33 @@
+KIZUNA ORIGINAL SOUNDTRACK — Story und Akademie (Version 9)
+
+Starlit Promises (106,667 s) — Es-Dur, 72 BPM, 4/4
+  Romantik und ruhige Begegnungen, Klavier, Cello, Harfe, Streicher und Celesta.
+  Datei: starlit_promises.ogg
+
+Beneath the Veil (90,000 s) — fis-Moll, 64 BPM, 4/4
+  Geheimnisvolle Erzählmomente, Glasharmonika, Harfe, Cello und Streicher.
+  Datei: beneath_the_veil.ogg
+
+A Place to Belong (102,857 s) — G-Dur, 84 BPM, 3/4
+  Hoffnungsvolle Akademieszenen, Celesta, Flöte, Klavier und Saiteninstrumente.
+  Datei: a_place_to_belong.ogg
+
+Herkunft:
+  Für dieses Projekt in werkzeuge/komponiere_storymusik.py neu komponierte
+  Melodien, Akkorde und Arrangements. Sämtliche Instrumente werden mit
+  projektinternen mathematischen Klangmodellen aus komponiere_weltenmusik.py
+  synthetisiert. Keine fremden Tonaufnahmen, Samples, MIDI-Dateien,
+  SoundFonts oder vorbestandenen Musikstücke wurden verwendet.
+
+Reproduktion (nur während der Entwicklung):
+  Python 3.12, NumPy, FFmpeg mit libvorbis.
+    python werkzeuge/komponiere_storymusik.py
+  Alle Dateien sind Stereo-Ogg/Vorbis bei 32 kHz. Beschränkte Spitzenpegel,
+  zyklisch über den Looprand geführte Noten und Hallfahnen; fertige Dateien
+  werden direkt im vorhandenen Pygame-Musikplayer wiedergegeben.
+
+Prüfung:
+  FFmpeg-Dekodierung aller Tracks, Pygame/SDL-Dummy-Audio-Überblendung zu
+  jedem neuen Titel und zurück zu vorhandenen Welttracks geprüft.
+  Die tatsächliche Ausgabe auf einem physischen Windows-Audiogerät
+  wurde in dieser Entwicklungsumgebung nicht getestet.

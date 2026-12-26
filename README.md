@@ -8,13 +8,15 @@
   An original anime-inspired desktop puzzle adventure.
 </p>
 
-![Version](https://img.shields.io/badge/version-8.0-8b5cf6)
+![Version](https://img.shields.io/badge/version-10.0-8b5cf6)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB)
 ![Pygame](https://img.shields.io/badge/Pygame-2.6.1-20b8b5)
 ![Platform](https://img.shields.io/badge/platform-Windows%20desktop-2474b5)
 ![Languages](https://img.shields.io/badge/languages-English%20%7C%20Deutsch-f0b45b)
 
-**Version 8 — Rise of Astral Haven**
+**Version 10.0 — Living Haven, Atlas & Heroes**
+
+> Release validation: 108 automated tests passed under Linux/Pygame. Native Windows execution remains untested.
 
 KIZUNA is a standalone, offline match-3 RPG-inspired puzzle game featuring seven original adult anime fantasy companions, five interconnected worlds, character progression, cinematic magical abilities and a city that grows with your victories. It is an independent Python learning and game-development project, not affiliated with any commercial puzzle game or anime franchise.
 
@@ -23,6 +25,9 @@ KIZUNA is a standalone, offline match-3 RPG-inspired puzzle game featuring seven
 ## Contents
 
 - [Quick start](#quick-start)
+- [Version 10.0 — Living Haven, Atlas & Heroes](#version-100--living-haven-atlas--heroes)
+- [Version 9.1 — Academy and combat polish](#version-91--academy-and-combat-polish)
+- [Story and the Astral Academy](#story-and-the-astral-academy)
 - [How to play](#how-to-play)
 - [Campaign and guardians](#campaign-and-guardians)
 - [Astral Haven](#astral-haven)
@@ -37,13 +42,13 @@ KIZUNA is a standalone, offline match-3 RPG-inspired puzzle game featuring seven
 
 ### Windows portable edition
 
-1. Download the complete **Kizuna-Astral-Bloom-v8-Windows-Portable.zip** archive.
+1. Download the complete **Kizuna-Astral-Bloom-v10.0-Windows-Portable.zip** archive.
 2. Extract **all** files to a new folder.
 3. Double-click `Kizuna-Start.exe`.
 
 Python 3.12 and Pygame are bundled in the portable distribution. No VS Code, separate Python installation or internet connection is necessary to play. Keep the executable, `runtime/`, `spiel/`, `daten/` and `medien/` together. The executable is a small, unsigned launcher, not a single-file installer. `Kizuna-Start.cmd` is a console alternative if troubleshooting is necessary.
 
-The portable launcher/runtime are carried forward from version 7 with the updated version 8 game files. Native execution on Windows was not available during this release's Linux-based validation.
+The portable edition uses the existing Windows x64 launcher and Python 3.12 / Pygame 2.6.1 runtime from version 9.1 with the current game files. Archive CRC, file contents and binary formats are validated statically by the release packaging script. Native Windows execution is not available in the Linux development environment.
 
 ### Run from source
 
@@ -69,6 +74,151 @@ Other desktop operating systems are not release-tested. The Windows executable i
 
 English is the default for new players. Enter a player name when starting, then choose English or German using the flag button or settings. Existing language preferences are preserved.
 
+## Version 10.0 — Living Haven, Atlas & Heroes
+
+Version 10.0 combines the three approved UI concepts into a playable
+interface: a living home sanctuary, an illustrated world atlas and a hero
+dashboard. These were visual references rather than static screen images;
+the new screens use the existing game state and rules.
+
+- **Living Haven:** the main hub incorporates all six actual construction
+  plots. Select one to open its building details, construction and upgrades.
+  Unbuilt structures are shown as translucent projections; a built structure
+  reflects its current level. The profile, rank/XP, coins, timber, crystal,
+  essence and stars reflect the saved game. Click any of the seven chibi
+  companions to open their individual hero dashboard.
+- **World Atlas:** explore five connected regions and all 20 real campaign
+  levels. Click a level to inspect its status, best score, available moves
+  (including existing campaign bonuses), mandatory objectives, three star
+  thresholds and boss preview where appropriate. Select Play or press Enter
+  to begin an unlocked level; viewing a locked node does not unlock it.
+- **Heroes & Talents:** select one of seven portraits to view a larger individual
+  illustration, character role, dialogue, XP/rank and available talent points.
+  Existing avatar selection, talent tree, character story and costume
+  unlocks are accessible from the dashboard.
+- **Artwork and motion:** a new original AI-generated chibi sprite atlas joins
+  the existing city, map, building and companion illustrations. Chibi
+  movement, sparkles and map effects are procedural 2D effects. Reduced
+  motion disables decorative movement; this is not a skeletal-animation
+  system. The supplied concepts were not replicated pixel for pixel.
+
+There are no new campaign levels or game rules. The redesign uses the
+existing buildings, hero XP, talents, resources, achievements, academy
+lessons, story progress, voices and power-ups. English/German localization
+and the Windows desktop launcher continue to be supported.
+
+See [the surface and navigation guide](docs/ui/oberflaechen.md) for details.
+
+### In-game screenshots
+
+Captured directly from the running game with a temporary demonstration profile
+and progress values. New players start with an unbuilt city and zero coins.
+
+**Living Haven**
+
+![Living Haven – actual interactive city hub](docs/screenshots/living-haven.png)
+
+**World Atlas**
+
+![World Atlas – campaign nodes and level preview](docs/screenshots/world-atlas.png)
+
+**Heroes & Talents**
+
+![Heroes & Talents – character dashboard](docs/screenshots/heroes-and-talents.png)
+
+## Version 9.1 — Academy and combat polish
+
+The previous release focused on story, training, animation and artwork,
+retaining the earlier overall interface until the version 10 redesign.
+
+- Each of the seven individual power lessons now teaches creation and
+  activation in sequence on the same board. The combined curriculum contains
+  55 lessons rather than 62 separate lesson cards.
+- Dual-power combinations and team attacks introduce the actual two
+  participating companions together in the cut-in, including a follow-up
+  effect using their corresponding portraits.
+- The 22 existing story scenes retain their stable IDs and now contain 216
+  bilingual dialogue lines. Already completed scenes remain marked as viewed; replay the expanded conversations in the story archive rather than being forced to re-read them.
+- The original boss music **Eclipse of the Guardians** has a new energetic
+  orchestral rock/metal arrangement (168 BPM, 85.714-second loop).
+- The level-one introduction explicitly explains the academy and Heroes &
+  Talents, and obsolete board hints and selection markings are cleared when
+  power-ups change the board.
+- Seven new festive companion poses and costume variants are provided by a
+  consistent original-character portrait atlas. The existing character
+  identities and progression are retained.
+
+## Story and the Astral Academy
+
+Introduced in version 9.0 and refined in version 9.1. The campaign still
+contains 20 levels across five worlds.
+
+### Story and companions
+
+- **15 campaign scenes and seven optional companion conversations** tell the
+  story of the fractured Moon Gate, the five anchors and the seven companions.
+  All 216 dialogue lines have English and German versions.
+- New campaign scenes appear before designated levels or after guardian
+  victories, never in the middle of a move, cascade or cut-in. Continue with
+  the on-screen arrows or Enter, go back one line with Left, and skip with Esc.
+- Select **Story archive** in the main menu to replay unlocked story scenes.
+  In Astral Haven, choose **Meet companions (C)** to read optional conversations
+  as campaign progress unlocks them. The story archive is also available to
+  earlier profiles with completed campaign levels.
+- The visual-novel presentation uses the existing illustrated companions,
+  backgrounds and guardians with animated transitions; the expanded story reuses existing scene art. Seven new festive portraits
+  are a separate costume-art addition, not a full facial-animation set.
+
+### Astral Academy
+
+Choose **Astral Academy** from the main menu or the shortcut in the first
+level's and first guardian's introductions. Return to the campaign after
+practice without altering the suspended puzzle.
+
+The academy contains **55 practical lessons across seven modules**, each
+running on a separate, deterministically prepared board in the real puzzle
+engine. These are reproducible exercises, not a second set of match-3 rules.
+
+| Module | Lessons | Focus |
+| --- | ---: | --- |
+| Fundamentals | 3 | Match three, crystal seals and cascades |
+| Create + activate | 7 | Create each individual astral power, then activate it on that same board |
+| Chain reactions | 2 | Chain reactions and indirect aura |
+| Power combinations | 28 | All unordered special-power pairings, six underlying rule classes |
+| Team powers | 4 | Four companion pairings |
+| Power-ups | 3 | Hammer, time crystal and stellar vortex |
+| Guardian battles | 8 | Attack warnings, weakness and magic defense, failed defense, curses, shield, phase change and victory |
+
+Watch a demonstration, then complete the task yourself on the reset board. In a combined power lesson, the second stage continues from the first stage's actual result, keeping the newly created power for activation. Progress is saved only after both parts succeed and their visual sequences finish. Demonstrations do not award mastery.
+Practice does not consume your campaign coins or shop inventory or award
+campaign XP, stars, resources, missions or leaderboard points.
+
+| Academy key | Action |
+| --- | --- |
+| Tab / 1–7 (lesson selection) | Change training module |
+| Arrow keys and Enter | Select lesson / select and swap adjacent portraits |
+| D | Demonstrate the lesson |
+| R | Restart the practice board |
+| H | Toggle move hint |
+| N | Next lesson after mastery |
+| 1–3 (practice board) | Practice power-up |
+| Esc | Back to lessons or exit academy |
+
+The academy preserves the 8.1 animated effect sequence and non-overlapping
+voice reactions, and respects reduced-motion settings. Individual lessons can
+be repeated whenever desired. See [training documentation](docs/tutorial/anforderungen.md)
+and [verification status](docs/qa/integration.md) for technical scope.
+
+## Version 8.1 — Animation polish
+
+Character cut-ins now appear before their magic animation, rather than covering
+it. The brief portrait introduction lasts approximately 750 ms, followed by
+the actual attack effects, sound and board movement. Consecutive special
+powers and guardian transformations wait for the preceding magical effect to
+finish. Voice reactions for cascades are played in a single non-overlapping
+queue rather than discarded during a fixed cooldown. Reduced motion remains
+available. No campaign, city or talent rules have been changed in this patch.
+
 ## How to play
 
 Swap neighboring character portraits to create a line of three or more identical characters. Longer matches, intersecting formations, cascades and special-power combinations create more opportunities to score. Invalid swaps do not consume a move.
@@ -82,7 +232,7 @@ Swap neighboring character portraits to create a line of three or more identical
 | F11 | Toggle fullscreen |
 | 1, 2, 3 | Select owned power-ups |
 | F | Finish a level when all goals are met |
-| T (character album) | Open the talent tree |
+| T (Heroes & Talents) | Open the talent tree |
 
 Each campaign level shows its score and collection targets, remaining moves, crystal seals and three star thresholds. Complete all required objectives to claim stars. Matching next to a crystal seal weakens it; seals are intentional obstacles, not missing portraits.
 
@@ -104,7 +254,7 @@ Version 8 adds individual illustrated character cut-ins for magical powers, anim
 
 ## Campaign and guardians
 
-The main campaign contains **20 levels**, starting with a gentle tutorial and increasing in difficulty across five regions. The animated world map reveals routes and completed stars. The fourth level of each region is a guardian battle.
+The main campaign contains **20 levels**, starting with a gentle tutorial and increasing in difficulty across five regions. The illustrated World Atlas shows routes, level states and earned stars. Choose a node to inspect its objectives, star thresholds and record, then start with the Play button or Enter if unlocked. The fourth level of each region is a guardian battle.
 
 | Levels | Region | Guardian battle |
 | --- | --- | --- |
@@ -129,7 +279,7 @@ The arena presents a large illustrated enemy, health bars, shield state, weaknes
 - Defeating the guardian grants a one-time score bonus of 25% of that level's target. Complete the other required targets before finishing.
 - Losing all Bond HP or running out of moves before meeting the goals ends the battle.
 
-The new first-guardian training contains three short lessons and a practice question. It can be skipped; completion or skipping is saved so the lesson does not interrupt later runs.
+The three-page first guardian introduction includes a practice question and a shortcut to guardian lessons in Astral Academy. It can be skipped; completion or skipping is saved so the introduction does not interrupt later runs.
 
 <p align="center">
   <img src="medien/grafiken/boss_0.jpg" width="270" alt="Sakura guardian base form">
@@ -140,7 +290,7 @@ The new first-guardian training contains three short lessons and a practice ques
 
 ![Astral Haven foundation island](medien/grafiken/stadt.jpg)
 
-Open **Astral Haven** directly from the main menu. Start with an unbuilt floating sanctuary and shape it through campaign victories. Earn timber, crystal and essence by completing levels. Better star ratings and boss victories increase rewards, while replays pay 45% of the normal amount (rounded down, before minimums and bonuses). There is no waiting timer or real-money purchase system.
+The **Living Haven** main menu shows the city and its six plots directly. Click a plot to open the corresponding building in **Astral Haven**, or choose the city-management button to see the full construction interface. Start with an unbuilt floating sanctuary and shape it through campaign victories. Earn timber, crystal and essence by completing levels. Better star ratings and boss victories increase rewards, while replays pay 45% of the normal amount (rounded down, before minimums and bonuses). There is no waiting timer or real-money purchase system.
 
 Every building has three upgrade levels. Select a building lot to see its cost, current level and permanent effect. The Town Hall must reach the intended level before other buildings can be upgraded to that level.
 
@@ -157,7 +307,7 @@ Costs scale at 1×, 2× and 4× the initial construction cost. Materials are ded
 
 ## Character talents
 
-Seven companions: **Aoi, Yuki, Hana, Luna, Ren, Kai and Akio**. Open the character album and choose **Astral talents**. Earn one talent point per 80 character XP from campaign matches. Each character has three nodes, each with two ranks:
+Seven companions: **Aoi, Yuki, Hana, Luna, Ren, Kai and Akio**. Open **Heroes & Talents**, select a portrait (or use the arrow keys) and choose **Astral talents** to open the talent tree. Clicking a chibi companion from Living Haven opens that companion directly. Earn one talent point per 80 character XP from campaign matches. Each character has three nodes, each with two ranks:
 
 - **Bond:** +2 points per matched selected-avatar tile, per rank.
 - **Signature gift:** an individual benefit; unlock Bond first.
@@ -173,25 +323,27 @@ Seven companions: **Aoi, Yuki, Hana, Luna, Ren, Kai and Akio**. Open the charact
 | Kai | +5% material rewards |
 | Akio | +2 guardian damage per match wave |
 
-Only the active avatar contributes talent benefits. All seven companions can gain experience and learn talents. The active avatar is selected in the character album. City and avatar bonuses are restricted to the campaign so the other modes keep their own rules.
+Only the active avatar contributes talent benefits. All seven companions can gain experience and learn talents. The active avatar is selected in Heroes & Talents. City and avatar bonuses are restricted to the campaign so the other modes keep their own rules.
 
 ## Game modes and progression
 
 - **Campaign:** 20 levels, five regions, 60 possible stars and five guardian encounters.
+- **Story archive:** replay unlocked campaign scenes and find new companion conversations in Astral Haven.
+- **Astral Academy:** 55 isolated, repeatable real-engine lessons with persistent mastery.
 - **Endless:** pursue a high score with your preferred region.
 - **Festivals:** seasonal artwork and themed puzzle challenges.
 - **Puzzle atelier:** design and test a custom puzzle configuration.
 - **Team powers:** special companion pairings and combination effects.
-- **Character album:** portraits, dialogue, lore, experience, avatar frames and unlockable costumes.
+- **Heroes & Talents:** individual hero illustrations, dialogue, lore, experience, talents, avatar frames and unlockable costumes.
 - **Missions and achievements:** local daily goals and persistent achievements.
 - **Local leaderboard:** player names, campaign results and endless records.
 - **Magic shop:** spend earned coins on illustrated power-ups.
 
-The main menu and world map retain their version 7 illustrated design, animated accents, responsive buttons and character dialogue. No account, server or online multiplayer is required.
+Living Haven provides all previous main-menu destinations; the World Atlas and hero dashboard also provide shortcuts to existing systems such as the academy. No account, server or online multiplayer is required.
 
 ## Audio and accessibility
 
-Six original looping instrumental tracks are bundled:
+Nine original looping instrumental tracks are bundled:
 
 | Track | Environment |
 | --- | --- |
@@ -200,9 +352,12 @@ Six original looping instrumental tracks are bundled:
 | Beneath the Tides | Sunken realm |
 | Wings of Daybreak | Sky kingdom |
 | Echoes of Eternity | Cosmic realm |
-| Eclipse of the Guardians | Boss encounters |
+| Eclipse of the Guardians (v9.1 arrangement) | Boss encounters, 168 BPM orchestral rock/metal |
+| Starlit Promises | Romance and quiet companion encounters |
+| Beneath the Veil | Mystery and dramatic story scenes |
+| A Place to Belong | Astral Academy |
 
-The soundtrack player previews the tracks. Dedicated effects accompany moves, cascades, powers, guardian attacks and victories. Short synthetic Japanese reactions include Sugoi, Kawaii, Perfect, Kirameke and Yatta. The portable release includes default voice files; use the existing import utility for properly licensed custom voices.
+The soundtrack player previews all nine tracks. The re-composed boss theme is documented in [its music provenance and reproduction guide](medien/musik/QUELLE-BOSS.txt). Three newly composed pieces accompany story scenes and academy training; see [music provenance and reproduction](medien/musik/QUELLE-STORY.txt). Dedicated effects accompany moves, cascades, powers, guardian attacks and victories. Short synthetic Japanese reactions include Sugoi, Kawaii, Perfect, Kirameke and Yatta. The portable release includes default voice files; use the existing import utility for properly licensed custom voices.
 
 The game supports English and German, keyboard navigation, mouse input, resizable windows, fullscreen, configurable music/effect volume and reduced motion. Reduced motion suppresses cinematic overlays and most decorative movement while retaining textual combat feedback.
 
@@ -214,7 +369,7 @@ Save data and logs are stored in the user's local application-data directory. On
 %LOCALAPPDATA%\KizunaAstralBloom
 ```
 
-Existing saves are compatible with version 8; new city and talent data are validated on loading. Successful changes are written atomically, with backup recovery for invalid saves. Keep a backup before updating or replacing files. Player names identify local leaderboard entries; they are not online accounts.
+Version 9.0 adds two independent progress lists for viewed story scenes and mastered academy lessons. Existing version 8.1 saves are migrated with empty lists while preserving campaign, city and character progress. Existing completed levels unlock their story archive entries without requiring a replay. Upgrading from version 9.0 preserves mastery of a combined create-and-activate lesson only if both former individual lessons were mastered. Uncombined lesson progress remains preserved; campaign resources and level progression are unaffected. Version 10.0 uses the existing save data for all redesigned views and does not introduce a new game-economy or campaign schema. Successful changes are written atomically, with backup recovery for invalid saves. Keep a backup before updating or replacing files. Player names identify local leaderboard entries; they are not online accounts.
 
 If the portable edition does not start, verify that the archive was fully extracted and the runtime is present, then try the included command launcher for its error output. Check `logs/spiel.log` in the local application-data folder. Missing artwork or audio should degrade gracefully where supported, rather than silently losing saved progress. The launcher is unsigned; follow your system's security policy.
 
@@ -228,11 +383,14 @@ Kizuna-Astral-Bloom/
 ├── Kizuna-Start.exe
 ├── README.md
 ├── CHANGELOG-DE.md
+├── AGENTS.md             Development roles and integration rules
 ├── requirements.txt
 ├── requirements-dev.txt
+├── docs/                 Design references and integration handoff
 ├── daten/
 │   ├── level/             Campaign configuration
-│   └── sprachen/          EN and DE translations
+│   ├── sprachen/          EN and DE translations
+│   └── story/             Bilingual campaign and encounter scenes
 ├── medien/
 │   ├── grafiken/          Original illustrations and sprites
 │   ├── musik/             Instrumental soundtracks
@@ -244,12 +402,23 @@ Kizuna-Astral-Bloom/
 │   ├── ausbau.py          City and talent rules
 │   ├── ausbauoberflaeche.py  City, talents and cinematic UI
 │   ├── bossarena.py       Guardian presentation
-│   ├── weltoberflaeche.py  Menu, world map and collection
+│   ├── narrativ.py        Story scenes and archive
+│   ├── akademie.py        Deterministic training on real rules
+│   ├── akademieoberflaeche.py  Training presentation
+│   ├── havenoberflaeche.py  Living Haven main menu
+│   ├── atlasoberflaeche.py  Interactive World Atlas
+│   ├── heldenoberflaeche.py Heroes & Talents dashboard
+│   ├── weltoberflaeche.py  Shared navigation and other views
 │   ├── speicherung.py     Save validation and transactions
 │   └── ...                Effects, audio, localization and other modules
 ├── tests/
 └── werkzeuge/             Music, voice and launcher utilities
 ```
+
+The development team is organized into gameplay/engine, UI/VFX, audio,
+quality assurance and release/documentation responsibilities, coordinated by
+the lead developer. See [AGENTS.md](AGENTS.md) for role boundaries and the
+integration workflow.
 
 Install development dependencies and execute the test suite:
 
@@ -258,7 +427,50 @@ python -m pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-Version 8 passed 35 automated tests, including earlier regressions and new building purchases, resource migration, talent prerequisites, guardian curses, tutorial interaction, localization and asset loading. A deterministic move-selection simulation also won each of the five guardian levels without upgrade bonuses. These tests are not a guarantee of crash-free execution or balance for every possible random board. Native Windows verification remains an outstanding task.
+**Version 10.0 validation:** all 108 automated tests passed (90 existing plus
+18 new tests) in 92.06 seconds under Python 3.12.16 / Pygame 2.6.1 on Linux
+using SDL dummy video/audio drivers. One third-party pytest plugin
+deprecation warning was reported. A follow-up targeted test verified the
+talent-point label in both languages after a small wording adjustment.
+The new tests exercise all 12 menu actions, six construction plots, seven
+hero sprites, the 20 level previews and actual objectives, locks and stars,
+avatar/costume persistence, keyboard and mouse routes, text bounds, reduced
+motion and repeated Pygame initialization/termination. Native Windows
+execution and physical audio output remain untested.
+
+**Historical version 9.1 validation:** the lead integration run passed all 90 tests
+in 37.61 seconds, with a third-party pytest plugin deprecation warning.
+Independent QA passed the same 90 tests in 38.36 seconds. The tests cover the
+expanded story, combined academy lessons, old mastery migration, actual
+participant portraits in dual-power effects, invalid and incomplete
+training actions, power-up hint reset, tutorial/talent access and costume
+atlas fallback. The model check covers 55 lessons with 62 required actions,
+repeated ten times (620 actions in total). The expanded story is checked
+in both languages. These are Linux/Pygame tests; native Windows launch and
+physical audio output remain untested.
+
+**Historical version 9.0 validation:** all 73 automated tests passed (55 previous
+regressions plus 18 new test cases) in 35.09 seconds, with one deprecation
+warning from a third-party pytest plugin. The test suite ran in the
+Linux/Pygame development environment using SDL dummy drivers.
+
+- All 62 lessons were exercised ten times in the model, for 620 deterministic
+  replays. The separate gameplay-engine validation checked 1,291 alternate or
+  malformed action cases.
+- All 62 lessons were also exercised through the graphical academy controls
+  with demonstrations, independent player actions, reset, persistence and
+  unchanged campaign economy; full-campaign returns from both introductory
+  tutorials were checked.
+- All 78 story dialogue lines were rendered in each language (156
+  language/dialogue combinations), with text bounds checked; story triggers,
+  archive unlocks, optional conversations, save migration and malformed
+  narrative data were checked.
+- Music was decoded and transitions verified with SDL dummy audio; physical
+  Windows audio output was not tested.
+
+These checks are not a guarantee of crash-free execution or of balance on
+every possible random board. Native Windows execution remains outstanding.
+See [the integration report](docs/qa/integration.md) for the release scope.
 
 ## Credits and licensing
 

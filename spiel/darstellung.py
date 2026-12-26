@@ -65,6 +65,18 @@ class Darstellung:
     @lru_cache(maxsize=128)
     def _originalbild(self, name):
         """Lädt Medien einmalig; fehlende Bilder behalten den gezeichneten Ersatz."""
+        # Ein Original-Bildatlas liefert sieben deutlich unterschiedliche Festposen.
+        # Eindeutige, feste Zuordnung zu den vorhandenen Figurtypen: keine wechselnden
+        # Gesichter während eines Match-3-Zuges; die alten JPGs bleiben als Rückfall.
+        if name in tuple(f"kostuem_{typ}.jpg" for typ in range(7)):
+            typ = int(name[8])
+            atlas = self._originalbild("kostuem_varianten.png")
+            if atlas is not None and atlas.get_width() >= 400 and atlas.get_height() >= 200:
+                breite, hoehe = atlas.get_size()
+                spalte, zeile = typ % 4, typ // 4
+                links, rechts = round(spalte*breite/4), round((spalte+1)*breite/4)
+                oben, unten = round(zeile*hoehe/2), round((zeile+1)*hoehe/2)
+                return atlas.subsurface(pygame.Rect(links, oben, rechts-links, unten-oben)).copy()
         try:
             return pygame.image.load(str(pfad_zu_ressource("medien", "grafiken", name))).convert_alpha()
         except (OSError, pygame.error):

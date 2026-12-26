@@ -16,6 +16,13 @@ from spiel.spielzustand import Spielzustand
 from spiel.spielfeld import Spielfeld
 from spiel.sprache import Sprache
 
+def _erzaehlszene_schliessen(app):
+    """Seit V9 steht vor neuen Kampagnenleveln eine klickbare Story-Szene."""
+    if app.screen == "narrativ":
+        app._tastendruck(pygame.K_ESCAPE)
+    assert app.screen == "spiel"
+
+
 def kampagne():
     return lade_kampagne(pfad_zu_ressource("daten","level","level.json"))
 
@@ -99,6 +106,7 @@ def test_ui_und_animationen(tmp_path, monkeypatch):
                 app._rendern()
         app.screen="menue"
         app._mausklick(MENUE_TASTEN[0].center)
+        _erzaehlszene_schliessen(app)
         assert app.screen == "spiel" and app.tutorial_sichtbar
         app._rendern()
         app._mausklick(TUTORIAL_OK.center)
@@ -238,7 +246,7 @@ def test_bildschirmeffekte_alle_kraefte_und_pause(tmp_path, monkeypatch):
     app=Anwendung()
     try:
         app.name_eingabe="Daniel";app._profil_bestaetigen()
-        app._starte_level(1);app.tutorial_sichtbar=False
+        app._starte_level(1);_erzaehlszene_schliessen(app);app.tutorial_sichtbar=False
         for art in PALETTEN:
             for erzeugt in (True,False):
                 app.bildschirmeffekte.zuruecksetzen()
@@ -415,16 +423,24 @@ def test_v5_weltoberflaechen_und_story(tmp_path,monkeypatch):
         app._mausklick(ZURUECK.center)
         assert app.screen=="level"
         app.speicherung.daten["freigeschaltet"]=20
+        # V9 ersetzt die alte Kapitel-Einblendung durch echte Dialogszenen.
+        # Die frühere Intro-Regression bleibt als Prüfung derselben sicheren
+        # Zustandsgrenze im neuen Bildschirm bestehen.
+        from spiel.narrativ import UEBERSPRINGEN
         app._starte_level(5)
-        assert app.kapitel_intro
+        assert app.screen == "narrativ"
+        assert app.narrativ.szene["level"] == 5
+        assert not app.animation_laeuft
         app._rendern()
-        app._mausklick(INTRO_OK.center)
-        assert not app.kapitel_intro
+        app._mausklick(UEBERSPRINGEN.center)
+        assert app.screen == "spiel" and not app.kapitel_intro
         app._starte_level(16)
         assert app.spiel.hueter_max>0
+        assert app.screen == "narrativ"
+        assert app.narrativ.szene["level"] == 16
         app._rendern()
-        assert app.kapitel_intro
-        app._mausklick(INTRO_OK.center)
+        app._mausklick(UEBERSPRINGEN.center)
+        assert app.screen == "spiel"
         app._tastendruck(pygame.K_ESCAPE)
         assert app.screen=="pause"
         for _ in range(10):app.delta=.25;app._update()
@@ -438,7 +454,7 @@ def test_v5_wischzug(tmp_path,monkeypatch):
     monkeypatch.setenv("LOCALAPPDATA",str(tmp_path))
     app=Anwendung()
     try:
-        app._starte_level(1);app.tutorial_sichtbar=False
+        app._starte_level(1);_erzaehlszene_schliessen(app);app.tutorial_sichtbar=False
         erste,zweite=app.spiel.feld.legale_zuege()[0]
         def mitte(pos):
             return (BRETT_X+pos[1]*TILE+TILE//2,BRETT_Y+pos[0]*TILE+TILE//2)
@@ -635,6 +651,7 @@ def test_v7_echter_gueltiger_zug_loest_angriff_aus():
 def test_v7_neues_menue_karte_arena_alle_bosse(tmp_path,monkeypatch):
     from spiel.anwendung import TILE
     from spiel.weltoberflaeche import LEVEL_TASTEN,INTRO_OK
+    from spiel.atlasoberflaeche import ATLAS_SPIEL
     monkeypatch.setenv("LOCALAPPDATA",str(tmp_path))
     a=Anwendung()
     try:
@@ -646,8 +663,11 @@ def test_v7_neues_menue_karte_arena_alle_bosse(tmp_path,monkeypatch):
             a.speicherung.daten["freigeschaltet"]=20
             for i in (3,7,11,15,19):
                 a.screen="level";a._mausklick(LEVEL_TASTEN[i].center)
+                assert a.screen=="level" and a.level_fokus==i
+                a._mausklick(ATLAS_SPIEL.center)
                 assert a.bossarena and a.spiel.level.nummer==i+1
                 a._rendern()
+                _erzaehlszene_schliessen(a)
                 if a.kapitel_intro:a._mausklick(INTRO_OK.center)
                 if a.boss_tutorial_sichtbar:a._tastendruck(pygame.K_ESCAPE)
                 a._rendern()

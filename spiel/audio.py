@@ -1,5 +1,6 @@
 """Entspannter Musikloop und eigenständige Effekte; stummer Ersatz bei Audiofehlern."""
 from array import array
+from collections import deque
 import logging
 import math
 import random
@@ -14,6 +15,10 @@ WELTMUSIK = {
     "himmel": ("wings_of_daybreak.ogg", "Wings of Daybreak"),
     "kosmos": ("echoes_of_eternity.ogg", "Echoes of Eternity"),
     "boss": ("eclipse_of_the_guardians.ogg", "Eclipse of the Guardians"),
+    # Erzählszenen und Akademie verwenden den gleichen überblendenden Musikplayer.
+    "story_romantik": ("starlit_promises.ogg", "Starlit Promises"),
+    "story_dramatik": ("beneath_the_veil.ogg", "Beneath the Veil"),
+    "akademie": ("a_place_to_belong.ogg", "A Place to Belong"),
 }
 STARTWELT = "kirschblueten"
 
@@ -32,7 +37,12 @@ class Audio:
         self.stimmen_aktiv = True
         self.toene: dict[str, pygame.mixer.Sound] = {}
         self.stimmen: dict[str, pygame.mixer.Sound] = {}
-        self.letzte_stimme = 0
+        # Jede Trefferwelle meldet ihre Stimme einmal. Schnelle Kaskaden
+        # werden in Eingangsreihenfolge abgespielt statt durch Cooldowns verworfen.
+        self._stimmen_warteschlange: deque[pygame.mixer.Sound] = deque()
+        self._stimmen_vorschau: pygame.mixer.Sound | None = None
+        self._stimmen_pausiert = False
+        self._stimmen_kontext = "spiel"
         self.standardstimmen = set()
         try:
             if not pygame.mixer.get_init():
@@ -137,10 +147,13 @@ class Audio:
         self.stimmen_aktiv=stimmen
         self._aktualisiere_musik()
         if self.aktiv:
-            for i in range(3):
-                pygame.mixer.Channel(i).set_volume(0. if stumm or (i==2 and not stimmen) else self.effekt_lautstaerke)
-            if not stimmen or stumm:
-                pygame.mixer.Channel(2).stop()
+            for i in range(2):
+                pygame.mixer.Channel(i).set_volume(0. if stumm else self.effekt_lautstaerke)
+            pygame.mixer.Channel(2).set_volume(min(1., self.effekt_lautstaerke * 1.12)
+                                                if self._stimmen_hoerbar() else 0.)
+        # Absichtlich ausgeschaltete Rufe nicht beim Wiedereinschalten nachholen.
+        if not self._stimmen_hoerbar():
+            self.stimmen_zuruecksetzen()
 
     @property
     def musiktitel(self) -> str:
@@ -173,7 +186,7 @@ class Audio:
         self._musik_wechselt = not (welt == self.musik_aktuell and self.musik_verfuegbar)
 
     def update(self, delta: float) -> None:
-        """Nichtblockierende Überblendung über die laufende Hauptschleife."""
+        """Musiküberblendung und Sprach-Warteschlange ohne blockierendes Warten."""
         if not self.aktiv:
             return
         delta = max(0.0,min(.25,delta))
@@ -185,6 +198,7 @@ class Audio:
         else:
             self.musik_faktor=min(1.,self.musik_faktor+delta/.85)
         self._aktualisiere_musik()
+        self._aktualisiere_stimmen()
 
     def _aktualisiere_musik(self)->None:
         if not self.aktiv or not self.musik_verfuegbar:
@@ -207,9 +221,67 @@ class Audio:
         kanal.set_volume(self.effekt_lautstaerke)
         kanal.play(ton)
 
+    def _stimmen_hoerbar(self) -> bool:
+        return (self.aktiv and not self.stumm and self.stimmen_aktiv
+                and self.effekt_lautstaerke > 0)
+
+    def stimmen_zuruecksetzen(self) -> None:
+        """Alte Level- oder Vorschau-Rufe bei einem Kontextwechsel entfernen."""
+        self._stimmen_warteschlange.clear()
+        self._stimmen_vorschau = None
+        self._stimmen_pausiert = False
+        if self.aktiv:
+            try:
+                pygame.mixer.Channel(2).stop()
+            except pygame.error as fehler:
+                LOGGER.warning("Sprachkanal nicht verfügbar: %s", fehler)
+
+    def stimmen_kontext(self, kontext: str, pausiert: bool = False) -> None:
+        """Spiel und Ergebnis teilen ihre Rufe; Menüwechsel räumen den Kanal auf.
+
+        Eine Pause desselben Spiels hält den laufenden Ruf und die Warteschlange
+        an. Das Verlassen des Spielkontexts verwirft hingegen alle alten Rufe.
+        """
+        if kontext != self._stimmen_kontext:
+            self.stimmen_zuruecksetzen()
+            self._stimmen_kontext = kontext
+        pausiert = bool(pausiert)
+        if pausiert != self._stimmen_pausiert:
+            self._stimmen_pausiert = pausiert
+            if self.aktiv:
+                try:
+                    kanal = pygame.mixer.Channel(2)
+                    if pausiert:
+                        kanal.pause()
+                    else:
+                        kanal.unpause()
+                except pygame.error as fehler:
+                    LOGGER.warning("Sprachkanal nicht verfügbar: %s", fehler)
+
+    def _aktualisiere_stimmen(self) -> None:
+        """Den nächsten anstehenden Ruf nur auf dem freien Sprachkanal starten."""
+        if not self._stimmen_hoerbar() or self._stimmen_pausiert:
+            return
+        if not self._stimmen_warteschlange and self._stimmen_vorschau is None:
+            return
+        try:
+            kanal = pygame.mixer.Channel(2)
+            if kanal.get_busy():
+                return
+            if self._stimmen_warteschlange:
+                ton = self._stimmen_warteschlange.popleft()
+            else:
+                ton = self._stimmen_vorschau
+                self._stimmen_vorschau = None
+            kanal.set_volume(min(1., self.effekt_lautstaerke * 1.12))
+            kanal.play(ton)
+        except pygame.error as fehler:
+            LOGGER.warning("Sprachausgabe fehlgeschlagen: %s", fehler)
+            self.stimmen_zuruecksetzen()
+
     def stimme(self,name:str,vorschau:bool=False)->None:
-        """Kurze, stufenabhängige Jubelrufe; kein Überlagern und kein Dauerreden."""
-        if not self.aktiv or self.stumm or not self.stimmen_aktiv:
+        """Jeden tatsächlichen Komboruf behalten und nacheinander wiedergeben."""
+        if not self._stimmen_hoerbar():
             return
         ton=self.stimmen.get(name)
         if ton is None and name.startswith("combo"):
@@ -218,12 +290,14 @@ class Audio:
             ton=next(iter(self.stimmen.values()))
         if ton is None:
             return
-        jetzt=pygame.time.get_ticks()
-        if not vorschau and self.letzte_stimme and jetzt-self.letzte_stimme<1600:
+        if vorschau:
+            # Mehrfaches Antippen der Vorschau ist kein Spielereignis: nur
+            # die jeweils letzte noch nicht gestartete Auswahl vormerken.
+            if self._stimmen_kontext == "aus":
+                self.stimmen_kontext("vorschau")
+            self._stimmen_vorschau = ton
+        elif self._stimmen_kontext == "spiel":
+            self._stimmen_warteschlange.append(ton)
+        else:
             return
-        kanal=pygame.mixer.Channel(2)
-        if kanal.get_busy() and not vorschau:
-            return
-        kanal.set_volume(min(1.,self.effekt_lautstaerke*1.12))
-        kanal.play(ton)
-        self.letzte_stimme=jetzt
+        self._aktualisiere_stimmen()

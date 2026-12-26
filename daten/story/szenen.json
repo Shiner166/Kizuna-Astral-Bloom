@@ -1,0 +1,2458 @@
+{
+  "szenen": [
+    {
+      "id": "story.l01.vor",
+      "level": 1,
+      "zeitpunkt": "vor",
+      "hintergrund": "kirschblueten.jpg",
+      "titel": {
+        "de": "I · Als die Sterne verstummten",
+        "en": "I · When the Stars Fell Silent"
+      },
+      "zeilen": [
+        {
+          "sprecher": "Hana",
+          "typ": 2,
+          "boss": null,
+          "stimmung": "freudig",
+          "text": {
+            "de": "Willkommen zurück in Astral Haven! Ich wollte euch die erste Astralblüte zeigen. Aber ... warum treiben ihre Blütenblätter zum Himmel?",
+            "en": "Welcome back to Astral Haven! I wanted to show you the first astral blossom. But... why are its petals drifting into the sky?"
+          }
+        },
+        {
+          "sprecher": "Aoi",
+          "typ": 0,
+          "boss": null,
+          "stimmung": "besorgt",
+          "text": {
+            "de": "Die Brücke zur Nachbarinsel zerreißt. Unter uns liegt das Sternenmeer. Wenn der Übergang fällt, gibt es für die Menschen dort keinen Heimweg.",
+            "en": "The bridge to the next island is coming apart. The sea of stars lies below us. If the passage falls, the people there will have no way home."
+          }
+        },
+        {
+          "sprecher": "Yuki",
+          "typ": 1,
+          "boss": null,
+          "stimmung": "ruhig",
+          "text": {
+            "de": "Fünf schwebende Welten, fünf magische Anker. Jeder hält die Wege seines Reiches im Gleichgewicht. Jetzt verlieren sie nacheinander ihr Licht.",
+            "en": "Five floating worlds, five magical anchors. Each keeps its realm’s paths in balance. Now they are losing their light, one by one."
+          }
+        },
+        {
+          "sprecher": "Luna",
+          "typ": 3,
+          "boss": null,
+          "stimmung": "traurig",
+          "text": {
+            "de": "Gestern hörte ich am Mondtor drei Töne aus der Dunkelheit. Zwei kurze, einen langen. Ich dachte, jemand brauchte Hilfe.",
+            "en": "Last night I heard three notes beyond the Moon Gate. Two short, one long. I thought someone needed help."
+          }
+        },
+        {
+          "sprecher": "Luna",
+          "typ": 3,
+          "boss": null,
+          "stimmung": "traurig",
+          "text": {
+            "de": "Ich öffnete die Versiegelung. Ein Stern zerbrach, fünf Splitter wurden fortgerissen. Seitdem flackert das Licht der Anker.",
+            "en": "I broke the seal. A star shattered, and five shards were torn away. The anchors have been flickering ever since."
+          }
+        },
+        {
+          "sprecher": "Hana",
+          "typ": 2,
+          "boss": null,
+          "stimmung": "erstaunt",
+          "text": {
+            "de": "Du hast es allein geöffnet? Luna ... warum hast du uns nicht gerufen? Wir kennen uns doch seit Jahren!",
+            "en": "You opened it alone? Luna... why didn’t you call us? We’ve known each other for years!"
+          }
+        },
+        {
+          "sprecher": "Yuki",
+          "typ": 1,
+          "boss": null,
+          "stimmung": "nachdenklich",
+          "text": {
+            "de": "Du hast noch einen Splitterrest? Hier, im Licht: sechs kleine Strahlen im Siegel. Der sechste wurde aus dem Kristall gekratzt.",
+            "en": "You still have a fragment? Here, in the light: six tiny rays in its seal. The sixth has been scratched out of the crystal."
+          }
+        },
+        {
+          "sprecher": "Aoi",
+          "typ": 0,
+          "boss": null,
+          "stimmung": "entschlossen",
+          "text": {
+            "de": "Über das Tor sprechen wir später. Die Brücke braucht uns jetzt. Sakura bewacht den Anker zwischen den Kirschblüten. Dort beginnen wir.",
+            "en": "We’ll talk about the gate later. The bridge needs us now. Sakura guards the anchor among the cherry blossoms. That’s where we begin."
+          }
+        },
+        {
+          "sprecher": "Hana",
+          "typ": 2,
+          "boss": null,
+          "stimmung": "entschlossen",
+          "text": {
+            "de": "Ich kenne die Wurzeln dieser Inseln. Kai hat mich gelehrt, ihre Magie zu lesen. Ich finde euch einen sicheren Weg.",
+            "en": "I know the roots of these islands. Kai taught me to read their magic. I’ll find us a safe path."
+          }
+        },
+        {
+          "sprecher": "Luna",
+          "typ": 3,
+          "boss": null,
+          "stimmung": "besorgt",
+          "text": {
+            "de": "Ren und Akio sind unterwegs. Kai kennt die Pfade im Wald; ich habe auch ihn um Hilfe gebeten. Werden sie mir je wieder vertrauen?",
+            "en": "Ren and Akio are on the road. Kai knows the forest paths; I asked him for help as well. Will they ever trust me again?"
+          }
+        },
+        {
+          "sprecher": "Yuki",
+          "typ": 1,
+          "boss": null,
+          "stimmung": "zaertlich",
+          "text": {
+            "de": "Aoi, ich kam aus dem Sternenarchiv, um dich endlich wiederzusehen. Jetzt gehen wir schon wieder in einen Sturm.",
+            "en": "Aoi, I came from the Star Archive to finally see you again. And now we’re heading into another storm."
+          }
+        },
+        {
+          "sprecher": "Aoi",
+          "typ": 0,
+          "boss": null,
+          "stimmung": "zaertlich",
+          "text": {
+            "de": "Damals am gläsernen Meer haben wir gemeinsam eine Wunde geheilt. Heute versuchen wir es mit fünf Welten. Zusammen, Yuki.",
+            "en": "Back at the glass sea, we healed a wound together. Today we’ll try to heal five worlds. Together, Yuki."
+          }
+        }
+      ]
+    },
+    {
+      "id": "story.l04.vor",
+      "level": 4,
+      "zeitpunkt": "vor",
+      "hintergrund": "boss_0.jpg",
+      "titel": {
+        "de": "I · Hinter den Dornen",
+        "en": "I · Beyond the Thorns"
+      },
+      "zeilen": [
+        {
+          "sprecher": "Ren",
+          "typ": 4,
+          "boss": null,
+          "stimmung": "entschlossen",
+          "text": {
+            "de": "Luna, deine Nachricht ist angekommen. Akio und ich haben die letzten Reisenden vom schwankenden Steg geholt. Ein ganzes Dorf wartet drüben.",
+            "en": "Luna, we got your message. Akio and I helped the last travellers off the swaying pier. An entire village is waiting on the other side."
+          }
+        },
+        {
+          "sprecher": "Akio",
+          "typ": 6,
+          "boss": null,
+          "stimmung": "humor",
+          "text": {
+            "de": "Und ich habe mir beim Löschen der Brände kaum die Haare versengt. Wenn wir hier fertig sind, schuldet ihr mir einen Abend am Hafen.",
+            "en": "And I barely singed my hair putting out those fires. When this is over, you all owe me an evening at the harbour."
+          }
+        },
+        {
+          "sprecher": "Luna",
+          "typ": 3,
+          "boss": null,
+          "stimmung": "traurig",
+          "text": {
+            "de": "Ren ... der Riss ist wegen mir entstanden. Ich habe einen Hilferuf gehört und die Versiegelung geöffnet.",
+            "en": "Ren... the rift began because of me. I heard a call for help and opened the seal."
+          }
+        },
+        {
+          "sprecher": "Ren",
+          "typ": 4,
+          "boss": null,
+          "stimmung": "ruhig",
+          "text": {
+            "de": "Ich bin hier, um mit dir einen Weg zu finden, nicht um ein Urteil zu sprechen. Erst sichern wir die Insel.",
+            "en": "I’m here to find a way forward with you, not to pass judgment. First we secure the island."
+          }
+        },
+        {
+          "sprecher": "Sakura",
+          "typ": null,
+          "boss": 0,
+          "stimmung": "zornig",
+          "text": {
+            "de": "Keinen Schritt weiter! Einst zogen Reisende an meinen Blütenwurzeln, um ihr eigenes Reich zu stärken. Fast fiel eine ganze Insel.",
+            "en": "Not another step! Travellers once drained my blossoming roots to strengthen their own realm. An entire island nearly fell."
+          }
+        },
+        {
+          "sprecher": "Hana",
+          "typ": 2,
+          "boss": null,
+          "stimmung": "besorgt",
+          "text": {
+            "de": "Deshalb habt ihr die Brücken mit Dornen umschlossen? Sakura, dort draußen verlieren Menschen ihr Zuhause. Eure Wurzeln tragen auch sie.",
+            "en": "That is why you wrapped the bridges in thorns? Sakura, people out there are losing their homes. Your roots carry them, too."
+          }
+        },
+        {
+          "sprecher": "Sakura",
+          "typ": null,
+          "boss": 0,
+          "stimmung": "zornig",
+          "text": {
+            "de": "Worte haben die alte Wunde nicht geschlossen. Warum sollte ich euch das Licht meines Ankers anvertrauen?",
+            "en": "Words did not close that old wound. Why should I entrust my anchor’s light to you?"
+          }
+        },
+        {
+          "sprecher": "Yuki",
+          "typ": 1,
+          "boss": null,
+          "stimmung": "nachdenklich",
+          "text": {
+            "de": "Das zweite Leuchten in eurem Siegel ... es passt zu Lunas Sternensplitter. Es war also Teil des Mondtors.",
+            "en": "That second glimmer in your seal... it matches Luna’s star shard. It was once part of the Moon Gate."
+          }
+        },
+        {
+          "sprecher": "Aoi",
+          "typ": 0,
+          "boss": null,
+          "stimmung": "entschlossen",
+          "text": {
+            "de": "Wir wollen eure Kraft nicht stehlen. Wir wollen zeigen, dass sie eine Brücke tragen kann, ohne den Garten zu zerstören.",
+            "en": "We do not want to steal your power. We want to show that it can carry a bridge without destroying the garden."
+          }
+        },
+        {
+          "sprecher": "Sakura",
+          "typ": null,
+          "boss": 0,
+          "stimmung": "entschlossen",
+          "text": {
+            "de": "Dann tretet vor. Ich prüfe nicht, wie viele Dornen ihr brechen könnt, sondern was am Ende noch steht.",
+            "en": "Then step forward. I shall not test how many thorns you can break, but what is left standing when you are done."
+          }
+        }
+      ]
+    },
+    {
+      "id": "story.l04.nach",
+      "level": 4,
+      "zeitpunkt": "nach",
+      "hintergrund": "kirschblueten.jpg",
+      "titel": {
+        "de": "I · Die erste Brücke",
+        "en": "I · The First Bridge"
+      },
+      "zeilen": [
+        {
+          "sprecher": "Sakura",
+          "typ": null,
+          "boss": 0,
+          "stimmung": "erstaunt",
+          "text": {
+            "de": "Die Ranken ziehen sich zurück ... und die Wurzeln bleiben unversehrt. Seit langer Zeit hat niemand beides erreicht.",
+            "en": "The vines are drawing back... and the roots remain unharmed. No one has managed both in a very long time."
+          }
+        },
+        {
+          "sprecher": "Hana",
+          "typ": 2,
+          "boss": null,
+          "stimmung": "freudig",
+          "text": {
+            "de": "Seht hinüber! Die Laternen auf der Nachbarinsel bewegen sich. Die Leute können nach Hause!",
+            "en": "Look across the water! The lanterns on the other island are moving. People can go home!"
+          }
+        },
+        {
+          "sprecher": "Sakura",
+          "typ": null,
+          "boss": 0,
+          "stimmung": "ruhig",
+          "text": {
+            "de": "Ich habe die Insel schützen wollen und ihre Bewohner eingesperrt. Das erste Ankerlicht gehört nicht mir allein. Nehmt den Splitter mit.",
+            "en": "I meant to protect the island and imprisoned its people instead. The first anchor’s light is not mine alone. Take the shard with you."
+          }
+        },
+        {
+          "sprecher": "Luna",
+          "typ": 3,
+          "boss": null,
+          "stimmung": "nachdenklich",
+          "text": {
+            "de": "Es fügt sich an den Rest aus dem Tor. Jetzt sehe ich einen Pfad aus silbernen Punkten. Ein Blatt, dann eine Welle ...",
+            "en": "It fits the fragment from the gate. Now I can see a path of silver points. A leaf, then a wave..."
+          }
+        },
+        {
+          "sprecher": "Yuki",
+          "typ": 1,
+          "boss": null,
+          "stimmung": "nachdenklich",
+          "text": {
+            "de": "Aber das Siegel hat wieder sechs Strahlen. Einer davon ist absichtlich beschädigt. Warum zählt der Chronist nur fünf?",
+            "en": "But the seal has six rays again. One has been deliberately damaged. Why does the chronicler count only five?"
+          }
+        },
+        {
+          "sprecher": "Sakura",
+          "typ": null,
+          "boss": 0,
+          "stimmung": "traurig",
+          "text": {
+            "de": "Thorn kennt die ältesten Schwüre. Als die Welt geteilt wurde, durfte er einen Teil der Erinnerung bewahren. Sucht ihn.",
+            "en": "Thorn knows the oldest oaths. When the world was divided, he was allowed to preserve part of the memory. Seek him out."
+          }
+        },
+        {
+          "sprecher": "Ren",
+          "typ": 4,
+          "boss": null,
+          "stimmung": "freudig",
+          "text": {
+            "de": "Der Heimweg steht. Das ist ein Versprechen, das wir gehalten haben.",
+            "en": "The way home is open. That is one promise we’ve kept."
+          }
+        },
+        {
+          "sprecher": "Akio",
+          "typ": 6,
+          "boss": null,
+          "stimmung": "humor",
+          "text": {
+            "de": "Dann nehme ich meinen Abend am Hafen später. Ein Ritter, eine Magierin mit Mondtor und ein Wald voller Geheimnisse – klingt nach Ärger.",
+            "en": "Then I’ll collect my evening at the harbour later. A knight, a mage with a moon gate, and a forest full of secrets—sounds like trouble."
+          }
+        },
+        {
+          "sprecher": "Aoi",
+          "typ": 0,
+          "boss": null,
+          "stimmung": "entschlossen",
+          "text": {
+            "de": "Der erste Anker leuchtet wieder. Wir suchen die übrigen vier, bevor auch ihre Heimwege erlöschen.",
+            "en": "The first anchor shines again. We’ll find the other four before their ways home go dark, too."
+          }
+        }
+      ]
+    },
+    {
+      "id": "story.l05.vor",
+      "level": 5,
+      "zeitpunkt": "vor",
+      "hintergrund": "wald.jpg",
+      "titel": {
+        "de": "II · Die Namen der Bäume",
+        "en": "II · The Names of the Trees"
+      },
+      "zeilen": [
+        {
+          "sprecher": "Kai",
+          "typ": 5,
+          "boss": null,
+          "stimmung": "freudig",
+          "text": {
+            "de": "Willkommen im Magischen Wald. Hana, dein Brief kam mit dem letzten funkelnden Blatt. Ich habe euch einen Weg zwischen den alten Bäumen vorbereitet.",
+            "en": "Welcome to the Enchanted Forest. Hana, your letter came on the last glowing leaf. I’ve marked a path for you among the ancient trees."
+          }
+        },
+        {
+          "sprecher": "Hana",
+          "typ": 2,
+          "boss": null,
+          "stimmung": "freudig",
+          "text": {
+            "de": "Kai! Du hast den Samen von unserer ersten Astralblüte noch bei dir. Ich dachte, du würdest ihn in Sicherheit bringen.",
+            "en": "Kai! You still have the seed of our first astral blossom. I thought you’d leave it somewhere safe."
+          }
+        },
+        {
+          "sprecher": "Kai",
+          "typ": 5,
+          "boss": null,
+          "stimmung": "zaertlich",
+          "text": {
+            "de": "Was nützt einem Samen Sicherheit, wenn er nie die Erde berührt? Du hast mir gezeigt, dass Pflege mehr als Bewachung bedeutet.",
+            "en": "What good is safety to a seed that never touches the soil? You taught me that caring for something means more than guarding it."
+          }
+        },
+        {
+          "sprecher": "Kai",
+          "typ": 5,
+          "boss": null,
+          "stimmung": "traurig",
+          "text": {
+            "de": "Dieser Wald bewahrt Erinnerungen. Jedes Blatt trug einst einen Namen. Seit dem Riss fallen Blätter ohne Schrift, als hätte es die Menschen nie gegeben.",
+            "en": "This forest preserves memories. Every leaf once carried a name. Since the rift, leaves have fallen blank, as if those people had never existed."
+          }
+        },
+        {
+          "sprecher": "Yuki",
+          "typ": 1,
+          "boss": null,
+          "stimmung": "besorgt",
+          "text": {
+            "de": "Thorn schützt sein Archiv, indem er die Wege versiegelt. Aber ein Anker ohne Austausch verliert seine Kraft.",
+            "en": "Thorn protects his archive by sealing the paths. Yet an anchor cut off from the others loses its power."
+          }
+        },
+        {
+          "sprecher": "Luna",
+          "typ": 3,
+          "boss": null,
+          "stimmung": "erstaunt",
+          "text": {
+            "de": "An diesem Grenzstein ist dasselbe Sternensiegel! Es ist nicht durch den Riss beschädigt worden. Die Kerbe ist viel älter.",
+            "en": "That boundary stone bears the same star seal! It wasn’t damaged by the rift. The notch is much older."
+          }
+        },
+        {
+          "sprecher": "Ren",
+          "typ": 4,
+          "boss": null,
+          "stimmung": "nachdenklich",
+          "text": {
+            "de": "Der sechste Strahl fehlt. Jemand wollte, dass wir ihn vergessen.",
+            "en": "The sixth ray is missing. Someone wanted us to forget it."
+          }
+        },
+        {
+          "sprecher": "Kai",
+          "typ": 5,
+          "boss": null,
+          "stimmung": "entschlossen",
+          "text": {
+            "de": "Ich begleite euch zu Thorn. Ich kenne seine ältesten Pfade, aber ihr müsst mir versprechen, dass wir nicht einfach sein Archiv auseinanderreißen.",
+            "en": "I’ll guide you to Thorn. I know his oldest paths, but promise me we won’t simply tear his archive apart."
+          }
+        },
+        {
+          "sprecher": "Hana",
+          "typ": 2,
+          "boss": null,
+          "stimmung": "entschlossen",
+          "text": {
+            "de": "Versprochen. Wir holen das Licht zurück und schreiben den nächsten Namen gemeinsam.",
+            "en": "I promise. We’ll bring the light back and write the next name together."
+          }
+        }
+      ]
+    },
+    {
+      "id": "story.l08.vor",
+      "level": 8,
+      "zeitpunkt": "vor",
+      "hintergrund": "boss_1.jpg",
+      "titel": {
+        "de": "II · Der Eid im Holz",
+        "en": "II · The Oath in the Wood"
+      },
+      "zeilen": [
+        {
+          "sprecher": "Thorn",
+          "typ": null,
+          "boss": 1,
+          "stimmung": "zornig",
+          "text": {
+            "de": "Kai, mein eigener Waldwächter. Ich vertraute dir die alten Namen an. Nun führst du Fremde in die Wurzeln meines Archivs.",
+            "en": "Kai, my own forest guardian. I entrusted you with the old names. Now you bring strangers into the roots of my archive."
+          }
+        },
+        {
+          "sprecher": "Kai",
+          "typ": 5,
+          "boss": null,
+          "stimmung": "traurig",
+          "text": {
+            "de": "Ihr habt mich gelehrt, kein Blatt zu vergessen. Heute verliere ich eines nach dem anderen. Wenn ich nichts tue, verrate ich euren Eid erst recht.",
+            "en": "You taught me never to forget a leaf. Today I lose one after another. If I do nothing, I betray your oath all the more."
+          }
+        },
+        {
+          "sprecher": "Thorn",
+          "typ": null,
+          "boss": 1,
+          "stimmung": "entschlossen",
+          "text": {
+            "de": "Ich schwor, dass kein Geheimnis die Grenzen dieses Reiches verlässt. Dieser Schwur ist älter als alle eure Freundschaften.",
+            "en": "I swore that no secret would leave this realm’s borders. That oath is older than all your friendships."
+          }
+        },
+        {
+          "sprecher": "Yuki",
+          "typ": 1,
+          "boss": null,
+          "stimmung": "nachdenklich",
+          "text": {
+            "de": "Mein Archiv enthält eine Lücke an genau dieser Stelle der Chronik. Wer durfte eine Erinnerung entfernen, selbst aus eurem Holz?",
+            "en": "My archive has a gap at this very point in the chronicle. Who was allowed to erase a memory, even from your wood?"
+          }
+        },
+        {
+          "sprecher": "Thorn",
+          "typ": null,
+          "boss": 1,
+          "stimmung": "zornig",
+          "text": {
+            "de": "Ihr versteht nicht, was damals jenseits der Sterne geschah! Die Trennung war der Preis dafür, dass dieser Wald weiterlebte.",
+            "en": "You do not understand what happened beyond the stars back then! Separation was the price of this forest’s survival."
+          }
+        },
+        {
+          "sprecher": "Aoi",
+          "typ": 0,
+          "boss": null,
+          "stimmung": "besorgt",
+          "text": {
+            "de": "Ist dort etwas, das ihr noch immer fürchtet?",
+            "en": "Is there something out there that you still fear?"
+          }
+        },
+        {
+          "sprecher": "Thorn",
+          "typ": null,
+          "boss": 1,
+          "stimmung": "traurig",
+          "text": {
+            "de": "Ich fürchte, erneut vor derselben Wahl zu stehen. Alles aufgeben ... oder einen Teil für immer verlieren.",
+            "en": "I fear having to make the same choice again. Lose everything... or lose one part forever."
+          }
+        },
+        {
+          "sprecher": "Hana",
+          "typ": 2,
+          "boss": null,
+          "stimmung": "entschlossen",
+          "text": {
+            "de": "Die Wahl muss nicht dieselbe bleiben. Kai und ich haben aus einem Sturm einen Garten gemacht. Wir erfinden einen anderen Weg.",
+            "en": "It need not be the same choice. Kai and I made a garden out of a storm. We can find another way."
+          }
+        },
+        {
+          "sprecher": "Kai",
+          "typ": 5,
+          "boss": null,
+          "stimmung": "entschlossen",
+          "text": {
+            "de": "Lasst mich für die lebenden Namen kämpfen. Wenn wir gewinnen, teilt die Wahrheit mit uns. Wir werden sie gemeinsam schützen.",
+            "en": "Let me fight for the names that are still alive. If we prevail, share the truth with us. We will protect it together."
+          }
+        },
+        {
+          "sprecher": "Thorn",
+          "typ": null,
+          "boss": 1,
+          "stimmung": "entschlossen",
+          "text": {
+            "de": "Dann beweist, dass eure Bindung tiefere Wurzeln besitzt als meine Furcht.",
+            "en": "Then prove that your bond has deeper roots than my fear."
+          }
+        }
+      ]
+    },
+    {
+      "id": "story.l08.nach",
+      "level": 8,
+      "zeitpunkt": "nach",
+      "hintergrund": "wald.jpg",
+      "titel": {
+        "de": "II · Der verlorene Strahl",
+        "en": "II · The Lost Ray"
+      },
+      "zeilen": [
+        {
+          "sprecher": "Thorn",
+          "typ": null,
+          "boss": 1,
+          "stimmung": "traurig",
+          "text": {
+            "de": "Seht ... auf dem jüngsten Blatt erscheint wieder ein Name. Mein Schwur hatte aufgehört, den Wald zu schützen. Er schützte nur noch meine Furcht.",
+            "en": "Look... a name is appearing on the youngest leaf. My oath had ceased to protect the forest. It protected only my fear."
+          }
+        },
+        {
+          "sprecher": "Kai",
+          "typ": 5,
+          "boss": null,
+          "stimmung": "zaertlich",
+          "text": {
+            "de": "Ihr dürft eure Meinung ändern und trotzdem ein Wächter bleiben. Wir hüten die Erinnerungen mit euch.",
+            "en": "You may change your mind and still be a guardian. We’ll keep the memories with you."
+          }
+        },
+        {
+          "sprecher": "Thorn",
+          "typ": null,
+          "boss": 1,
+          "stimmung": "ruhig",
+          "text": {
+            "de": "Vor der Trennung teilten die fünf Welten einen einzigen Strom. Eine Straße führte auch über ihren äußersten Rand hinaus.",
+            "en": "Before the Sundering, the five worlds shared a single current. One road led beyond their outermost rim as well."
+          }
+        },
+        {
+          "sprecher": "Yuki",
+          "typ": 1,
+          "boss": null,
+          "stimmung": "erstaunt",
+          "text": {
+            "de": "Das war der sechste Strahl im Siegel? Keine Erfindung aus einer beschädigten Karte?",
+            "en": "Was that the sixth ray on the seal? Not some mistake on a damaged map?"
+          }
+        },
+        {
+          "sprecher": "Thorn",
+          "typ": null,
+          "boss": 1,
+          "stimmung": "nachdenklich",
+          "text": {
+            "de": "Ich bewahre die Abschrift des Befehls: „Schließt den äußeren Weg. Bindet fünf Anker. Lasst den letzten Wächter den Riss tragen.“",
+            "en": "I have kept a copy of the order: “Close the outer road. Bind five anchors. Let the final guardian bear the rift.”"
+          }
+        },
+        {
+          "sprecher": "Luna",
+          "typ": 3,
+          "boss": null,
+          "stimmung": "besorgt",
+          "text": {
+            "de": "Dann wurden die Wächter selbst an ein Ritual gebunden. Wer gab diesen Befehl?",
+            "en": "Then the guardians themselves were bound to a ritual. Who gave that order?"
+          }
+        },
+        {
+          "sprecher": "Thorn",
+          "typ": null,
+          "boss": 1,
+          "stimmung": "traurig",
+          "text": {
+            "de": "Die Unterschrift fehlt. Ich war an mein Schweigen gebunden, bis mir die Wahrheit schwerer wurde als der Schwur. Nehmt die Abschrift.",
+            "en": "The signature is missing. I was bound to silence until the truth outweighed the oath. Take the copy."
+          }
+        },
+        {
+          "sprecher": "Aoi",
+          "typ": 0,
+          "boss": null,
+          "stimmung": "erstaunt",
+          "text": {
+            "de": "Der Waldsplitter antwortet auf den ersten. Das Wasser unter den Wurzeln singt ... zwei kurze Noten, eine lange.",
+            "en": "The forest shard is answering the first. The water beneath the roots is singing... two short notes, one long."
+          }
+        },
+        {
+          "sprecher": "Luna",
+          "typ": 3,
+          "boss": null,
+          "stimmung": "besorgt",
+          "text": {
+            "de": "Genau dieses Signal hörte ich am Mondtor. Aber diesmal kommt es aus den versunkenen Ruinen.",
+            "en": "That’s exactly the signal I heard at the Moon Gate. But this time it comes from the sunken ruins."
+          }
+        },
+        {
+          "sprecher": "Hana",
+          "typ": 2,
+          "boss": null,
+          "stimmung": "entschlossen",
+          "text": {
+            "de": "Wir folgen dem Ruf, aber niemand öffnet ein unbekanntes Tor mehr allein. Wir fragen einander zuerst.",
+            "en": "We’ll follow the call, but no one opens an unknown gate alone again. We ask each other first."
+          }
+        }
+      ]
+    },
+    {
+      "id": "story.l09.vor",
+      "level": 9,
+      "zeitpunkt": "vor",
+      "hintergrund": "unterwasser.jpg",
+      "titel": {
+        "de": "III · Das Lied unter Glas",
+        "en": "III · The Song Beneath Glass"
+      },
+      "zeilen": [
+        {
+          "sprecher": "Aoi",
+          "typ": 0,
+          "boss": null,
+          "stimmung": "traurig",
+          "text": {
+            "de": "Das gläserne Meer meiner Heimat beginnt hier. Früher sang es bei Sonnenaufgang. Jetzt höre ich das Lied sogar unter den stillen Ruinen.",
+            "en": "The glass sea of my homeland begins here. It used to sing at sunrise. Now I can hear its song even beneath the silent ruins."
+          }
+        },
+        {
+          "sprecher": "Yuki",
+          "typ": 1,
+          "boss": null,
+          "stimmung": "ruhig",
+          "text": {
+            "de": "Vor Jahren sind wir genau an diesem Ufer gewesen. Du hast dich an einem scharfkantigen Kristall verletzt; ich wusste nicht, ob mein Eis helfen würde.",
+            "en": "Years ago, we stood on this very shore. You cut yourself on a jagged crystal; I didn’t know whether my ice could help."
+          }
+        },
+        {
+          "sprecher": "Aoi",
+          "typ": 0,
+          "boss": null,
+          "stimmung": "freudig",
+          "text": {
+            "de": "Und ich hatte Angst vor deiner sehr kalten, sehr strengen Stimme. Dann hast du das Wasser beruhigt. Das war das erste heilende Eis.",
+            "en": "And I was afraid of your very cold, very stern voice. Then you calmed the water. That was the first healing ice."
+          }
+        },
+        {
+          "sprecher": "Yuki",
+          "typ": 1,
+          "boss": null,
+          "stimmung": "zaertlich",
+          "text": {
+            "de": "Ich war nicht streng. Ich hatte Angst um dich. Du hast es natürlich nicht bemerkt.",
+            "en": "I wasn’t being stern. I was frightened for you. Naturally, you didn’t notice."
+          }
+        },
+        {
+          "sprecher": "Aoi",
+          "typ": 0,
+          "boss": null,
+          "stimmung": "zaertlich",
+          "text": {
+            "de": "Damals nicht. Heute vielleicht schon.",
+            "en": "Not then. Perhaps I do today."
+          }
+        },
+        {
+          "sprecher": "Luna",
+          "typ": 3,
+          "boss": null,
+          "stimmung": "besorgt",
+          "text": {
+            "de": "Ich will euren Moment wirklich nicht stören, aber die Strömung ist beinahe zum Stillstand gekommen. Das Signal wird immer schwächer.",
+            "en": "I truly hate to interrupt your moment, but the current has nearly stopped. The signal is getting fainter."
+          }
+        },
+        {
+          "sprecher": "Yuki",
+          "typ": 1,
+          "boss": null,
+          "stimmung": "nachdenklich",
+          "text": {
+            "de": "Abyss bewahrt die alten Stimmen in einer gläsernen Halle. Der Anker speist ihre Erinnerungen. Wenn er erlischt, verstummen sie.",
+            "en": "Abyss keeps the old voices in a hall of glass. The anchor sustains their memories. If it goes dark, they fall silent."
+          }
+        },
+        {
+          "sprecher": "Aoi",
+          "typ": 0,
+          "boss": null,
+          "stimmung": "entschlossen",
+          "text": {
+            "de": "Wir bringen den Strom ins Gleichgewicht. Dann fragen wir, was aus der Zeit der Trennung noch in diesen Hallen widerhallt.",
+            "en": "We’ll restore the current’s balance. Then we’ll ask what still echoes in these halls from the time of the Sundering."
+          }
+        },
+        {
+          "sprecher": "Yuki",
+          "typ": 1,
+          "boss": null,
+          "stimmung": "zaertlich",
+          "text": {
+            "de": "Bleib dieses Mal in meiner Nähe, ja? Ich hätte nichts dagegen, dich auch nach diesem Abenteuer noch wiederzusehen.",
+            "en": "Stay close to me this time, all right? I wouldn’t mind seeing you again after this adventure is over."
+          }
+        }
+      ]
+    },
+    {
+      "id": "story.l12.vor",
+      "level": 12,
+      "zeitpunkt": "vor",
+      "hintergrund": "boss_2.jpg",
+      "titel": {
+        "de": "III · Die Halle der Stimmen",
+        "en": "III · The Hall of Voices"
+      },
+      "zeilen": [
+        {
+          "sprecher": "Abyss",
+          "typ": null,
+          "boss": 2,
+          "stimmung": "traurig",
+          "text": {
+            "de": "Still. Hört ihr das Atmen hinter dem Glas? Ich bewahre die letzten Stimmen jener, die bei der Trennung verschwanden.",
+            "en": "Be still. Do you hear the breathing behind the glass? I preserve the last voices of those who vanished in the Sundering."
+          }
+        },
+        {
+          "sprecher": "Aoi",
+          "typ": 0,
+          "boss": null,
+          "stimmung": "besorgt",
+          "text": {
+            "de": "Ihr habt den Gezeiten den Weg versperrt. Fischerdörfer verlieren ihre Strömungen, ihre Boote und bald auch ihre eigenen Lieder.",
+            "en": "You have barred the tides. Fishing villages are losing their currents, their boats, and soon their own songs."
+          }
+        },
+        {
+          "sprecher": "Abyss",
+          "typ": null,
+          "boss": 2,
+          "stimmung": "zornig",
+          "text": {
+            "de": "Alles, was ich einst hinausgab, ging verloren! Lasst mich wenigstens die Stimmen behalten. Ich werde den Anker nicht öffnen.",
+            "en": "Everything I ever let go was lost! Let me at least keep the voices. I will not open the anchor."
+          }
+        },
+        {
+          "sprecher": "Yuki",
+          "typ": 1,
+          "boss": null,
+          "stimmung": "traurig",
+          "text": {
+            "de": "Ich verstehe euch. In meinem Archiv halte ich manche Erinnerung unter Eis, weil jede Veränderung wie ein zweiter Abschied wirkt.",
+            "en": "I understand. In my archive, I hold certain memories beneath ice, because every change feels like saying goodbye a second time."
+          }
+        },
+        {
+          "sprecher": "Abyss",
+          "typ": null,
+          "boss": 2,
+          "stimmung": "nachdenklich",
+          "text": {
+            "de": "Die Kristallmagierin versteht den Wert der Stille. Warum kommt ihr trotzdem mit ihnen?",
+            "en": "The crystal mage understands the value of silence. Why do you come here with them, then?"
+          }
+        },
+        {
+          "sprecher": "Yuki",
+          "typ": 1,
+          "boss": null,
+          "stimmung": "zaertlich",
+          "text": {
+            "de": "Weil jemand mir einmal zeigte, dass eine Erinnerung nicht zerbricht, nur weil man sie mit einem anderen Menschen teilt.",
+            "en": "Because someone once showed me that a memory does not shatter merely because you share it with another person."
+          }
+        },
+        {
+          "sprecher": "Aoi",
+          "typ": 0,
+          "boss": null,
+          "stimmung": "ruhig",
+          "text": {
+            "de": "Wir können den Strom öffnen, ohne die Halle zu zerstören. Ich habe nie behauptet, dass Loslassen Vergessen bedeutet.",
+            "en": "We can open the current without destroying the hall. I never claimed that letting go means forgetting."
+          }
+        },
+        {
+          "sprecher": "Luna",
+          "typ": 3,
+          "boss": null,
+          "stimmung": "besorgt",
+          "text": {
+            "de": "Abyss, habt ihr drei Töne gehört, zwei kurze und einen langen? Sie führten mich zum Mondtor. Ich muss wissen, wem ich geantwortet habe.",
+            "en": "Abyss, have you heard three notes, two short and one long? They led me to the Moon Gate. I need to know whom I answered."
+          }
+        },
+        {
+          "sprecher": "Abyss",
+          "typ": null,
+          "boss": 2,
+          "stimmung": "traurig",
+          "text": {
+            "de": "Es war der Ruf einer Stimme, die schon beim alten Ritual verschwand. Wenn ihr mir den Strom entreißt, hört ihr ihn nie wieder.",
+            "en": "It was the call of a voice that disappeared during the old ritual. If you tear the current from me, you will never hear it again."
+          }
+        },
+        {
+          "sprecher": "Luna",
+          "typ": 3,
+          "boss": null,
+          "stimmung": "entschlossen",
+          "text": {
+            "de": "Dann kämpfen wir nicht gegen eure Erinnerungen. Wir kämpfen darum, dass die Lebenden sie weiterhin hören können.",
+            "en": "Then we are not fighting your memories. We are fighting so that the living can still hear them."
+          }
+        }
+      ]
+    },
+    {
+      "id": "story.l12.nach",
+      "level": 12,
+      "zeitpunkt": "nach",
+      "hintergrund": "unterwasser.jpg",
+      "titel": {
+        "de": "III · Was wir weitertragen",
+        "en": "III · What We Carry On"
+      },
+      "zeilen": [
+        {
+          "sprecher": "Abyss",
+          "typ": null,
+          "boss": 2,
+          "stimmung": "erstaunt",
+          "text": {
+            "de": "Die Flut steigt und das Glas bleibt ganz. Ich höre die Stimmen noch immer ... nun klingen sie bis hinaus zu den Korallen.",
+            "en": "The tide is rising and the glass remains whole. I can still hear the voices... now they reach as far as the coral."
+          }
+        },
+        {
+          "sprecher": "Aoi",
+          "typ": 0,
+          "boss": null,
+          "stimmung": "freudig",
+          "text": {
+            "de": "Ihr dürft um die Menschen trauern, die ihr verloren habt. Und die anderen dürfen auf denselben Wellen nach Hause fahren.",
+            "en": "You may grieve the people you lost. And the others may travel home upon those same waves."
+          }
+        },
+        {
+          "sprecher": "Abyss",
+          "typ": null,
+          "boss": 2,
+          "stimmung": "traurig",
+          "text": {
+            "de": "Nehmt meinen Splitter. Bevor der äußere Weg geschlossen wurde, erreichte mich dieses letzte Echo. Hört genau hin.",
+            "en": "Take my shard. Before the outer road was closed, this final echo reached me. Listen closely."
+          }
+        },
+        {
+          "sprecher": "Luna",
+          "typ": 3,
+          "boss": null,
+          "stimmung": "erstaunt",
+          "text": {
+            "de": "Zwei kurze Töne, ein langer ... und dann eine Stimme: „Wir sind noch hier. Warum schließt ihr den Heimweg?“",
+            "en": "Two short notes, one long... and then a voice: “We are still here. Why are you closing the way home?”"
+          }
+        },
+        {
+          "sprecher": "Ren",
+          "typ": 4,
+          "boss": null,
+          "stimmung": "besorgt",
+          "text": {
+            "de": "Es war eine Antwort auf den Befehl aus Thorns Archiv. Jenseits des Rands waren damals noch Menschen.",
+            "en": "It was an answer to the order in Thorn’s archive. There were still people beyond the rim back then."
+          }
+        },
+        {
+          "sprecher": "Yuki",
+          "typ": 1,
+          "boss": null,
+          "stimmung": "nachdenklich",
+          "text": {
+            "de": "Ich werde dieses Echo nicht wieder in meinem Archiv einsperren. Es gehört auch denen, die noch nach Antworten suchen.",
+            "en": "I will not lock that echo away in my archive again. It also belongs to those who are still searching for answers."
+          }
+        },
+        {
+          "sprecher": "Abyss",
+          "typ": null,
+          "boss": 2,
+          "stimmung": "ruhig",
+          "text": {
+            "de": "Der dritte Anker leitet die Strömung zu den Wolken. Aureon bewachte die Befehlskammern. Fragt ihn nach der letzten Anweisung.",
+            "en": "The third anchor guides the current to the clouds. Aureon guarded the chambers of command. Ask him about the final order."
+          }
+        },
+        {
+          "sprecher": "Aoi",
+          "typ": 0,
+          "boss": null,
+          "stimmung": "traurig",
+          "text": {
+            "de": "Drei Welten leuchten wieder. Seltsam, wie müde ein Sieg machen kann. Ich habe all diese Stimmen im Kopf.",
+            "en": "Three worlds shine again. Strange how exhausting a victory can be. All those voices are still in my head."
+          }
+        },
+        {
+          "sprecher": "Yuki",
+          "typ": 1,
+          "boss": null,
+          "stimmung": "zaertlich",
+          "text": {
+            "de": "Dann übernehme ich eine Weile. Du musst mir nicht beweisen, wie viel du tragen kannst.",
+            "en": "Then let me take over for a while. You don’t have to prove to me how much you can carry."
+          }
+        },
+        {
+          "sprecher": "Aoi",
+          "typ": 0,
+          "boss": null,
+          "stimmung": "zaertlich",
+          "text": {
+            "de": "Du bist der erste Mensch, bei dem es sich gut anfühlt, das zuzugeben.",
+            "en": "You’re the first person it feels good to admit that to."
+          }
+        },
+        {
+          "sprecher": "Yuki",
+          "typ": 1,
+          "boss": null,
+          "stimmung": "zaertlich",
+          "text": {
+            "de": "Gut. Das möchte ich bleiben.",
+            "en": "Good. I’d like to stay that person."
+          }
+        }
+      ]
+    },
+    {
+      "id": "story.l13.vor",
+      "level": 13,
+      "zeitpunkt": "vor",
+      "hintergrund": "himmel.jpg",
+      "titel": {
+        "de": "IV · Die Mauern des Himmels",
+        "en": "IV · The Walls of Heaven"
+      },
+      "zeilen": [
+        {
+          "sprecher": "Ren",
+          "typ": 4,
+          "boss": null,
+          "stimmung": "besorgt",
+          "text": {
+            "de": "Ich kenne diese goldenen Tore. Hier wurde ich zum Sternenritter ausgebildet. Damals hieß es: Wer eine Brücke verlässt, verrät seinen Eid.",
+            "en": "I know these golden gates. I trained here to become a star knight. Back then they said: whoever leaves a bridge betrays their oath."
+          }
+        },
+        {
+          "sprecher": "Akio",
+          "typ": 6,
+          "boss": null,
+          "stimmung": "humor",
+          "text": {
+            "de": "Und wer dir neue Riemen an die Armschiene näht, wird offenbar zum Dienst am königlichen Starrsinn verpflichtet.",
+            "en": "And anyone who sews new straps onto your bracer is apparently conscripted into the royal service of stubbornness."
+          }
+        },
+        {
+          "sprecher": "Ren",
+          "typ": 4,
+          "boss": null,
+          "stimmung": "ruhig",
+          "text": {
+            "de": "Akio ... ich bin froh, dass du hier bist. Ich werde Hilfe brauchen.",
+            "en": "Akio... I’m glad you’re here. I’m going to need help."
+          }
+        },
+        {
+          "sprecher": "Akio",
+          "typ": 6,
+          "boss": null,
+          "stimmung": "freudig",
+          "text": {
+            "de": "Sag das noch einmal. Langsam. Ich möchte mich später daran erinnern.",
+            "en": "Say that again. Slowly. I’d like to remember it later."
+          }
+        },
+        {
+          "sprecher": "Hana",
+          "typ": 2,
+          "boss": null,
+          "stimmung": "besorgt",
+          "text": {
+            "de": "Die Wachen schließen die Tore. Auf den Außeninseln stehen Menschen im Regen und warten auf die Erlaubnis, nach Hause zu gehen.",
+            "en": "The guards are closing the gates. On the outer islands, people are standing in the rain, waiting for permission to go home."
+          }
+        },
+        {
+          "sprecher": "Ren",
+          "typ": 4,
+          "boss": null,
+          "stimmung": "traurig",
+          "text": {
+            "de": "Dieser Befehl gilt, sobald der Anker flackert. Ich hätte ihn früher befolgt, selbst wenn ich die Folgen vor mir gesehen hätte.",
+            "en": "That order takes effect whenever the anchor flickers. I would once have obeyed it, even with the consequences right in front of me."
+          }
+        },
+        {
+          "sprecher": "Yuki",
+          "typ": 1,
+          "boss": null,
+          "stimmung": "nachdenklich",
+          "text": {
+            "de": "Seht die Gravur hier: dieselben fünf Strahlen und die ausgemeißelte sechste Kerbe. Thorn hat uns die Abschrift des Befehls gegeben.",
+            "en": "Look at this engraving: the same five rays and the chiselled-off sixth. Thorn gave us the copy of that order."
+          }
+        },
+        {
+          "sprecher": "Luna",
+          "typ": 3,
+          "boss": null,
+          "stimmung": "entschlossen",
+          "text": {
+            "de": "Aureon muss wissen, warum damals der Heimweg geschlossen wurde. Die Stimme aus dem Glas hat eine Antwort verdient.",
+            "en": "Aureon must know why the way home was sealed back then. The voice from the glass deserves an answer."
+          }
+        },
+        {
+          "sprecher": "Ren",
+          "typ": 4,
+          "boss": null,
+          "stimmung": "entschlossen",
+          "text": {
+            "de": "Wir sichern erst die Übergänge, dann suchen wir ihn. Mein Eid gehört den Menschen. Nicht dem Schloss.",
+            "en": "First we secure the crossings, then we find him. My oath belongs to the people. Not to the palace."
+          }
+        }
+      ]
+    },
+    {
+      "id": "story.l16.vor",
+      "level": 16,
+      "zeitpunkt": "vor",
+      "hintergrund": "boss_3.jpg",
+      "titel": {
+        "de": "IV · Der gefallene Sternenritter",
+        "en": "IV · The Fallen Star Knight"
+      },
+      "zeilen": [
+        {
+          "sprecher": "Aureon",
+          "typ": null,
+          "boss": 3,
+          "stimmung": "zornig",
+          "text": {
+            "de": "Ren? Du führst eine Gruppe über die verbotene Linie. Du hast in diesen Hallen geschworen, die Ordnung der Welten zu bewahren.",
+            "en": "Ren? You lead a company across the forbidden line. In these halls, you swore to preserve the order of the worlds."
+          }
+        },
+        {
+          "sprecher": "Ren",
+          "typ": 4,
+          "boss": null,
+          "stimmung": "ruhig",
+          "text": {
+            "de": "Ich schwor, die Menschen zu schützen. Deshalb muss ich euch fragen: Warum schließt ihr die Brücken, bevor die Letzten in Sicherheit sind?",
+            "en": "I swore to protect the people. So I must ask you: why are you closing the bridges before the last travellers reach safety?"
+          }
+        },
+        {
+          "sprecher": "Aureon",
+          "typ": null,
+          "boss": 3,
+          "stimmung": "traurig",
+          "text": {
+            "de": "Vor langer Zeit hielt ich einen Übergang offen, obwohl der Befehl zur Trennung vorlag. Als der Anker zerbrach, verlor ich meine Gefährten.",
+            "en": "Long ago, I kept a passage open despite the order to separate the worlds. When the anchor shattered, I lost my companions."
+          }
+        },
+        {
+          "sprecher": "Aureon",
+          "typ": null,
+          "boss": 3,
+          "stimmung": "zornig",
+          "text": {
+            "de": "Glaubst du, ich kann es noch einmal ertragen, einen anderen durch meinen Zweifel zu verlieren? Nie wieder!",
+            "en": "Do you think I could endure losing someone else through my hesitation? Never again!"
+          }
+        },
+        {
+          "sprecher": "Luna",
+          "typ": 3,
+          "boss": null,
+          "stimmung": "traurig",
+          "text": {
+            "de": "Und die Stimmen jenseits des Rands? Abyss bewahrte ihren letzten Ruf. Nach eurem Befehl kamen sie nie mehr zurück.",
+            "en": "And the voices beyond the rim? Abyss preserved their final call. After your order, they never returned."
+          }
+        },
+        {
+          "sprecher": "Aureon",
+          "typ": null,
+          "boss": 3,
+          "stimmung": "besorgt",
+          "text": {
+            "de": "Das ... das wurde euch gar nicht überliefert. Ich durfte jenen Teil der Chronik nicht bewahren.",
+            "en": "That... that was not supposed to have been passed down to you. I was forbidden to preserve that part of the chronicle."
+          }
+        },
+        {
+          "sprecher": "Akio",
+          "typ": 6,
+          "boss": null,
+          "stimmung": "entschlossen",
+          "text": {
+            "de": "Wir sind nicht hier, um zu entscheiden, wer alles falsch gemacht hat. Wir halten jetzt eine Brücke, bevor noch mehr Menschen verloren gehen.",
+            "en": "We aren’t here to decide who got everything wrong. We’re holding a bridge now, before more people are lost."
+          }
+        },
+        {
+          "sprecher": "Ren",
+          "typ": 4,
+          "boss": null,
+          "stimmung": "traurig",
+          "text": {
+            "de": "Ich weiß, wie es sich anfühlt, jeden Fehler auf der Rüstung zu tragen. Aber Gehorsam befreit einen Ritter nicht von seiner Verantwortung.",
+            "en": "I know what it feels like to wear every mistake upon your armour. But obedience does not free a knight from responsibility."
+          }
+        },
+        {
+          "sprecher": "Yuki",
+          "typ": 1,
+          "boss": null,
+          "stimmung": "entschlossen",
+          "text": {
+            "de": "Die drei Anker antworten einander, ohne zu zerbrechen. Wir werden auch diesen Übergang stabilisieren.",
+            "en": "The three anchors answer one another without breaking. We will stabilise this passage, too."
+          }
+        },
+        {
+          "sprecher": "Aureon",
+          "typ": null,
+          "boss": 3,
+          "stimmung": "entschlossen",
+          "text": {
+            "de": "Dann stellt euch meinem letzten Befehl. Wenn ihr recht habt, soll mein Schwert heute nicht länger das Gesetz sein.",
+            "en": "Then stand against my final order. If you are right, my sword shall no longer be the law today."
+          }
+        }
+      ]
+    },
+    {
+      "id": "story.l16.nach",
+      "level": 16,
+      "zeitpunkt": "nach",
+      "hintergrund": "himmel.jpg",
+      "titel": {
+        "de": "IV · Der Preis des Gehorsams",
+        "en": "IV · The Price of Obedience"
+      },
+      "zeilen": [
+        {
+          "sprecher": "Aureon",
+          "typ": null,
+          "boss": 3,
+          "stimmung": "traurig",
+          "text": {
+            "de": "Vier Anker leuchten gemeinsam ... und die äußeren Inseln stehen noch. Hätte ich damals auch die anderen Wächter um Hilfe bitten können?",
+            "en": "Four anchors shine together... and the outer islands still stand. Could I have asked the other guardians for help back then?"
+          }
+        },
+        {
+          "sprecher": "Ren",
+          "typ": 4,
+          "boss": null,
+          "stimmung": "zaertlich",
+          "text": {
+            "de": "Ihr könnt es heute. Was vergangen ist, müssen wir nicht allein immer wieder durchleben.",
+            "en": "You can today. We don’t have to relive what happened on our own forever."
+          }
+        },
+        {
+          "sprecher": "Aureon",
+          "typ": null,
+          "boss": 3,
+          "stimmung": "ruhig",
+          "text": {
+            "de": "Hier ist der vierte Splitter. Und die letzte Seite meines Befehlbuchs. Die fünf Wächter wurden an die Trennung gebunden.",
+            "en": "Here is the fourth shard. And the last page of my book of orders. The five guardians were bound to the Sundering."
+          }
+        },
+        {
+          "sprecher": "Yuki",
+          "typ": 1,
+          "boss": null,
+          "stimmung": "nachdenklich",
+          "text": {
+            "de": "„Lasst den letzten Wächter den Riss tragen.“ Thorn besaß denselben Satz. Ihr kanntet die Person, an die er sich richtet?",
+            "en": "“Let the final guardian bear the rift.” Thorn had the same sentence. Did you know the person it was meant for?"
+          }
+        },
+        {
+          "sprecher": "Aureon",
+          "typ": null,
+          "boss": 3,
+          "stimmung": "traurig",
+          "text": {
+            "de": "Eclipse. Sie blieb jenseits der letzten Schwelle und hielt den Riss allein offen. Ihre Kraft wurde zum lebenden Spiegel des Rituals.",
+            "en": "Eclipse. She remained beyond the final threshold and held the rift open alone. Her power became a living reflection of the ritual."
+          }
+        },
+        {
+          "sprecher": "Luna",
+          "typ": 3,
+          "boss": null,
+          "stimmung": "erstaunt",
+          "text": {
+            "de": "Dann ist sie nicht die Ursache der Trennung. Meine Öffnung des Mondtors hat eine Last gelöst, die sie nie freiwillig übernommen hat?",
+            "en": "Then she didn’t cause the Sundering. My opening of the Moon Gate disturbed a burden she may never have taken on willingly?"
+          }
+        },
+        {
+          "sprecher": "Aureon",
+          "typ": null,
+          "boss": 3,
+          "stimmung": "besorgt",
+          "text": {
+            "de": "Wer den Befehl gab, tilgte die eigene Unterschrift. Ich weiß nicht, wie frei ihre Entscheidung damals war.",
+            "en": "Whoever gave the order erased their own signature. I don’t know how freely she chose back then."
+          }
+        },
+        {
+          "sprecher": "Yuki",
+          "typ": 1,
+          "boss": null,
+          "stimmung": "nachdenklich",
+          "text": {
+            "de": "Dann suchen wir Eclipse, nicht den Schuldigen. Sie kennt die Verbindung aus eigener Erfahrung. Das ist die einzige noch lebende Antwort.",
+            "en": "Then we seek Eclipse, not the culprit. She knows the connection firsthand. She is the only answer still within reach."
+          }
+        },
+        {
+          "sprecher": "Akio",
+          "typ": 6,
+          "boss": null,
+          "stimmung": "entschlossen",
+          "text": {
+            "de": "Und wir lassen die Kaiserin nicht allein im Sturm stehen. Ren, kannst du mit mir den Rückweg sichern?",
+            "en": "And we won’t leave the Empress standing alone in the storm. Ren, can you secure the way back with me?"
+          }
+        },
+        {
+          "sprecher": "Ren",
+          "typ": 4,
+          "boss": null,
+          "stimmung": "freudig",
+          "text": {
+            "de": "Ich kann. Und diesmal werde ich nicht behaupten, ich brauche dich nicht.",
+            "en": "I can. And this time I won’t pretend I don’t need you."
+          }
+        },
+        {
+          "sprecher": "Aureon",
+          "typ": null,
+          "boss": 3,
+          "stimmung": "ruhig",
+          "text": {
+            "de": "Geht. Mein Schwert bewacht die Brücken jetzt für jene, die sie benutzen. Und endlich nicht mehr für den Befehl.",
+            "en": "Go. My sword now guards the bridges for those who use them. At last, no longer for the order."
+          }
+        }
+      ]
+    },
+    {
+      "id": "story.l17.vor",
+      "level": 17,
+      "zeitpunkt": "vor",
+      "hintergrund": "kosmos.jpg",
+      "titel": {
+        "de": "V · Die Schwelle im Sternenmeer",
+        "en": "V · The Threshold in the Sea of Stars"
+      },
+      "zeilen": [
+        {
+          "sprecher": "Luna",
+          "typ": 3,
+          "boss": null,
+          "stimmung": "traurig",
+          "text": {
+            "de": "Hier stand ich in jener Nacht. Das Mondtor flüsterte in drei Tönen. Ich dachte, ich müsse antworten, noch bevor der Ruf verstummte.",
+            "en": "This is where I stood that night. The Moon Gate whispered three notes. I thought I had to answer before the call went silent."
+          }
+        },
+        {
+          "sprecher": "Kai",
+          "typ": 5,
+          "boss": null,
+          "stimmung": "ruhig",
+          "text": {
+            "de": "Wir haben in Thorns Bäumen gelernt, dass dieselbe Erinnerung mehrere Stimmen tragen kann. Eine einzelne Antwort wäre nicht genug gewesen.",
+            "en": "We learned among Thorn’s trees that one memory can carry many voices. One answer alone would not have been enough."
+          }
+        },
+        {
+          "sprecher": "Luna",
+          "typ": 3,
+          "boss": null,
+          "stimmung": "traurig",
+          "text": {
+            "de": "Die Stimme sagte, sie sei noch da. Ich wollte ihr helfen. Doch ich wusste nicht, dass dieses Tor die Anker miteinander verriegelte.",
+            "en": "The voice said it was still there. I wanted to help it. But I didn’t know this gate locked the anchors together."
+          }
+        },
+        {
+          "sprecher": "Ren",
+          "typ": 4,
+          "boss": null,
+          "stimmung": "zaertlich",
+          "text": {
+            "de": "Dass du helfen wolltest, war kein Fehler. Dass du allein entschieden hast, schon. Jetzt entscheidest du mit uns.",
+            "en": "Wanting to help was not a mistake. Deciding alone was. This time, you decide with us."
+          }
+        },
+        {
+          "sprecher": "Luna",
+          "typ": 3,
+          "boss": null,
+          "stimmung": "entschlossen",
+          "text": {
+            "de": "Dann zeige ich euch das Siegel. Vier Splitter setzen vier Zeichen in Bewegung. Der fünfte fehlt, aber die Leitungen zeigen zu Eclipse.",
+            "en": "Then let me show you the seal. Four shards set four signs into motion. The fifth is missing, but the channels lead to Eclipse."
+          }
+        },
+        {
+          "sprecher": "Yuki",
+          "typ": 1,
+          "boss": null,
+          "stimmung": "nachdenklich",
+          "text": {
+            "de": "Das Tor trägt den inneren Strom zu Eclipse. Die äußere Tür ist versiegelt. Gibt Eclipse ihre Last einfach frei, könnten alle fünf Welten fallen.",
+            "en": "The gate channels the inner current into Eclipse. The outer door is sealed. If Eclipse simply releases her burden, all five worlds could fall."
+          }
+        },
+        {
+          "sprecher": "Aoi",
+          "typ": 0,
+          "boss": null,
+          "stimmung": "entschlossen",
+          "text": {
+            "de": "Doch jeder befreite Anker hat auf die anderen geantwortet. Die fünf Welten können ihren Strom teilen, ohne ihre eigenen Ufer zu verlieren.",
+            "en": "Yet each restored anchor has answered the others. The five worlds can share their current without losing their own shores."
+          }
+        },
+        {
+          "sprecher": "Hana",
+          "typ": 2,
+          "boss": null,
+          "stimmung": "freudig",
+          "text": {
+            "de": "Wie unser Garten: Die Wurzeln berühren sich, aber jede Pflanze wächst in ihrem eigenen Licht.",
+            "en": "Like our garden: the roots touch, but every plant grows in its own light."
+          }
+        },
+        {
+          "sprecher": "Akio",
+          "typ": 6,
+          "boss": null,
+          "stimmung": "entschlossen",
+          "text": {
+            "de": "Also halten Kai und Hana den Boden, Ren und ich den Weg. Aoi und Yuki stimmen die Strömung ab. Niemand wirft sich allein ins Feuer.",
+            "en": "Then Kai and Hana hold the ground, Ren and I hold the passage. Aoi and Yuki tune the current. Nobody throws themselves into the fire alone."
+          }
+        },
+        {
+          "sprecher": "Ren",
+          "typ": 4,
+          "boss": null,
+          "stimmung": "ruhig",
+          "text": {
+            "de": "Und Luna führt uns durch das Tor. Du kennst die Sterne besser als wir alle.",
+            "en": "And Luna leads us through the gate. You know the stars better than any of us."
+          }
+        },
+        {
+          "sprecher": "Luna",
+          "typ": 3,
+          "boss": null,
+          "stimmung": "freudig",
+          "text": {
+            "de": "Zum ersten Mal habe ich keine Angst davor, diese Hand auszustrecken. Nicht weil ich sicher bin. Weil ich weiß, wer neben mir steht.",
+            "en": "For the first time, I’m not afraid to reach out this hand. Not because I’m certain. Because I know who stands beside me."
+          }
+        },
+        {
+          "sprecher": "Aoi",
+          "typ": 0,
+          "boss": null,
+          "stimmung": "entschlossen",
+          "text": {
+            "de": "Dann geht es zur letzten Wächterin. Wir bringen sie nach Hause, statt ihre Last für sie allein zu übernehmen.",
+            "en": "Then onward to the final guardian. We bring her home rather than taking her burden on alone."
+          }
+        }
+      ]
+    },
+    {
+      "id": "story.l20.vor",
+      "level": 20,
+      "zeitpunkt": "vor",
+      "hintergrund": "boss_4.jpg",
+      "titel": {
+        "de": "V · Die Kaiserin ohne Morgen",
+        "en": "V · The Empress Without a Tomorrow"
+      },
+      "zeilen": [
+        {
+          "sprecher": "Eclipse",
+          "typ": null,
+          "boss": 4,
+          "stimmung": "ruhig",
+          "text": {
+            "de": "Seit Jahrhunderten warte ich an der Schwelle. Ich höre eure Weltwege, eure Gärten, eure Lieder. Aber ich darf keines davon betreten.",
+            "en": "For centuries, I have waited at the threshold. I hear your pathways, your gardens, your songs. But I may enter none of them."
+          }
+        },
+        {
+          "sprecher": "Eclipse",
+          "typ": null,
+          "boss": 4,
+          "stimmung": "traurig",
+          "text": {
+            "de": "Die Trennung hielt eure Sterne am Leben. Ich versprach, die letzte Tür zu tragen. Die Kraft des Risses darf nicht an einen anderen Ort gelangen.",
+            "en": "The Sundering kept your stars alive. I promised to bear the final door. The rift’s power must not pass to another place."
+          }
+        },
+        {
+          "sprecher": "Luna",
+          "typ": 3,
+          "boss": null,
+          "stimmung": "traurig",
+          "text": {
+            "de": "Ich öffnete das Mondtor, weil ich jemanden rufen hörte. Seitdem verlieren eure Anker ihr Licht. Ich habe euch geschadet.",
+            "en": "I opened the Moon Gate because I heard someone calling. Since then your anchors have been losing their light. I harmed you."
+          }
+        },
+        {
+          "sprecher": "Eclipse",
+          "typ": null,
+          "boss": 4,
+          "stimmung": "zornig",
+          "text": {
+            "de": "Ein Ruf jenseits des Rands ist kein Versprechen von Rettung! Als wir die Straße schlossen, zerbrach ein Sternenstrom vor unseren Augen.",
+            "en": "A call beyond the rim is no promise of rescue! When we closed the outer road, a tide of stars broke before our eyes."
+          }
+        },
+        {
+          "sprecher": "Yuki",
+          "typ": 1,
+          "boss": null,
+          "stimmung": "nachdenklich",
+          "text": {
+            "de": "Wir haben den alten Befehl, das Echo der Zurückgelassenen und Aureons Chronik. Die Geschichte erzählt nicht die ganze Wahrheit.",
+            "en": "We have the old order, the echo of those left behind, and Aureon’s chronicle. The records do not tell the whole truth."
+          }
+        },
+        {
+          "sprecher": "Eclipse",
+          "typ": null,
+          "boss": 4,
+          "stimmung": "besorgt",
+          "text": {
+            "de": "Ich kann euch nicht sagen, was die damaligen Entscheider verschwiegen. Nur, dass ich nie wieder das Ende meiner Welten sehen möchte.",
+            "en": "I cannot tell you what those who decided back then concealed. Only that I never want to see the end of my worlds again."
+          }
+        },
+        {
+          "sprecher": "Aoi",
+          "typ": 0,
+          "boss": null,
+          "stimmung": "zaertlich",
+          "text": {
+            "de": "Dann verstehe ich eure Furcht. Lange habe auch ich geglaubt, ich müsste alle Stimmen hören und jede Welle selbst beruhigen.",
+            "en": "Then I understand your fear. For a long time, I too believed I had to hear every voice and calm every wave on my own."
+          }
+        },
+        {
+          "sprecher": "Yuki",
+          "typ": 1,
+          "boss": null,
+          "stimmung": "zaertlich",
+          "text": {
+            "de": "Sie tut es immer noch manchmal. Deshalb erinnere ich sie daran, dass ich nicht nur wegen der fünf Anker hier bin.",
+            "en": "She still does, sometimes. That’s why I remind her that I’m not here only for the five anchors."
+          }
+        },
+        {
+          "sprecher": "Aoi",
+          "typ": 0,
+          "boss": null,
+          "stimmung": "entschlossen",
+          "text": {
+            "de": "Unsere vier Splitter haben bewiesen, dass die Welten ihre Ströme gemeinsam tragen können. Wir verbinden die fünf Anker. Die äußere Tür bleibt vorerst zu.",
+            "en": "Our four shards proved that the worlds can share their currents. We’ll connect the five anchors. The outer door stays closed for now."
+          }
+        },
+        {
+          "sprecher": "Eclipse",
+          "typ": null,
+          "boss": 4,
+          "stimmung": "traurig",
+          "text": {
+            "de": "Und wenn ihr scheitert? Wessen Namen soll ich dann für immer in meinem Himmel bewahren?",
+            "en": "And if you fail? Whose names shall I then keep in my sky forever?"
+          }
+        },
+        {
+          "sprecher": "Hana",
+          "typ": 2,
+          "boss": null,
+          "stimmung": "entschlossen",
+          "text": {
+            "de": "Keiner von uns verspricht euch einen Sturm ohne Furcht. Aber niemand bleibt diesmal zurück, um ihn allein auszuhalten.",
+            "en": "None of us promises you a storm without fear. But no one will be left behind to endure it alone this time."
+          }
+        },
+        {
+          "sprecher": "Eclipse",
+          "typ": null,
+          "boss": 4,
+          "stimmung": "entschlossen",
+          "text": {
+            "de": "Dann tretet vor, die ihr von Bindung sprecht. Lasst mich ein einziges Mal sehen, dass Hoffnung mehr ist als ein weiterer Abschied.",
+            "en": "Then step forward, you who speak of bonds. Let me see, just once, that hope is more than another farewell."
+          }
+        }
+      ]
+    },
+    {
+      "id": "story.l20.nach",
+      "level": 20,
+      "zeitpunkt": "nach",
+      "hintergrund": "kosmos.jpg",
+      "titel": {
+        "de": "V · Wo die zweite Laterne brennt",
+        "en": "V · Where the Second Lantern Burns"
+      },
+      "zeilen": [
+        {
+          "sprecher": "Eclipse",
+          "typ": null,
+          "boss": 4,
+          "stimmung": "erstaunt",
+          "text": {
+            "de": "Fünf Lichter ... der Strom teilt sich auf. Die Welten antworten einander, ohne meine Kraft zu verschlingen. Ich kann atmen.",
+            "en": "Five lights... the current is dividing. The worlds answer one another without consuming my strength. I can breathe."
+          }
+        },
+        {
+          "sprecher": "Luna",
+          "typ": 3,
+          "boss": null,
+          "stimmung": "freudig",
+          "text": {
+            "de": "Das Mondtor hält. Die fünf Splitter bilden den inneren Kreis wieder. Die Brücken nach Astral Haven leuchten!",
+            "en": "The Moon Gate holds. The five shards form the inner circle again. The bridges to Astral Haven are shining!"
+          }
+        },
+        {
+          "sprecher": "Eclipse",
+          "typ": null,
+          "boss": 4,
+          "stimmung": "traurig",
+          "text": {
+            "de": "Ist das wahr? Ich habe so lange keine Heimat betreten, dass ich beinahe vergessen habe, wohin meine eigenen Schritte führen.",
+            "en": "Is it true? I have not set foot in a home for so long that I have almost forgotten where my own footsteps lead."
+          }
+        },
+        {
+          "sprecher": "Hana",
+          "typ": 2,
+          "boss": null,
+          "stimmung": "zaertlich",
+          "text": {
+            "de": "Unser Garten hat einen freien Platz. Ihr müsst niemandes Schwur erfüllen, um dort willkommen zu sein.",
+            "en": "There is a free spot in our garden. You don’t have to fulfil anyone’s oath to be welcome there."
+          }
+        },
+        {
+          "sprecher": "Ren",
+          "typ": 4,
+          "boss": null,
+          "stimmung": "freudig",
+          "text": {
+            "de": "Fünf Welten, ein sicherer Heimweg. Wir haben unser Versprechen gehalten.",
+            "en": "Five worlds, one safe way home. We kept our promise."
+          }
+        },
+        {
+          "sprecher": "Akio",
+          "typ": 6,
+          "boss": null,
+          "stimmung": "humor",
+          "text": {
+            "de": "Und ich bekomme endlich meinen Abend am Hafen. Ritter, dieses Mal darfst du ausnahmsweise die erste Runde bestellen.",
+            "en": "And I finally get my evening at the harbour. Knight, for once you can order the first round."
+          }
+        },
+        {
+          "sprecher": "Yuki",
+          "typ": 1,
+          "boss": null,
+          "stimmung": "zaertlich",
+          "text": {
+            "de": "Aoi ... am gläsernen Meer wollte ich dir etwas sagen, lange bevor dieser Riss entstand. Ich konnte es nie so gut in Worte fassen wie du.",
+            "en": "Aoi... at the glass sea, I wanted to tell you something long before this rift appeared. I could never put it into words as well as you could."
+          }
+        },
+        {
+          "sprecher": "Aoi",
+          "typ": 0,
+          "boss": null,
+          "stimmung": "zaertlich",
+          "text": {
+            "de": "Du bist auch dann wiedergekommen, als längst keine Wunde mehr zu heilen war. Ich glaube, ich habe deine Antwort schon verstanden.",
+            "en": "You kept coming back long after there was no wound left to heal. I think I already understood your answer."
+          }
+        },
+        {
+          "sprecher": "Yuki",
+          "typ": 1,
+          "boss": null,
+          "stimmung": "zaertlich",
+          "text": {
+            "de": "Ich möchte mehr als nur deine Gefährtin auf Reisen sein. Gehst du morgen mit mir an den Strand? Nicht für ein neues Abenteuer. Für uns.",
+            "en": "I want to be more than your travelling companion. Will you walk down to the shore with me tomorrow? Not for another adventure. For us."
+          }
+        },
+        {
+          "sprecher": "Aoi",
+          "typ": 0,
+          "boss": null,
+          "stimmung": "freudig",
+          "text": {
+            "de": "Darauf habe ich gehofft. Ja, Yuki. Morgen gehören die Wellen uns beiden.",
+            "en": "I’ve been hoping you would ask. Yes, Yuki. Tomorrow the waves belong to the two of us."
+          }
+        },
+        {
+          "sprecher": "Luna",
+          "typ": 3,
+          "boss": null,
+          "stimmung": "erstaunt",
+          "text": {
+            "de": "Wartet ... zwei kurze Töne, ein langer! Die äußere Kerbe am Siegel leuchtet, obwohl wir die äußere Tür nicht geöffnet haben.",
+            "en": "Wait... two short notes, one long! The outer notch on the seal is glowing, although we never opened the outer door."
+          }
+        },
+        {
+          "sprecher": "Eclipse",
+          "typ": null,
+          "boss": 4,
+          "stimmung": "besorgt",
+          "text": {
+            "de": "Jenseits des Rands ... dort hat gerade eine zweite Laterne auf unsere fünf Anker geantwortet. Das ist kein Echo. Jemand wartet auf uns.",
+            "en": "Beyond the rim... a second lantern has just answered our five anchors. That is no echo. Someone is waiting for us."
+          }
+        }
+      ]
+    },
+    {
+      "id": "story.stadt.hana",
+      "level": 1,
+      "zeitpunkt": "stadt",
+      "hintergrund": "stadt.jpg",
+      "titel": {
+        "de": "Hana · Das erste Versprechen",
+        "en": "Hana · The First Promise"
+      },
+      "zeilen": [
+        {
+          "sprecher": "Hana",
+          "typ": 2,
+          "boss": null,
+          "stimmung": "freudig",
+          "text": {
+            "de": "Kai, bleib noch kurz, bevor du in den Wald zurückkehrst. Weißt du, was von unserer ersten Blüte übrig geblieben ist?",
+            "en": "Kai, stay a moment before you return to the forest. Do you know what remains of our first blossom?"
+          }
+        },
+        {
+          "sprecher": "Kai",
+          "typ": 5,
+          "boss": null,
+          "stimmung": "erstaunt",
+          "text": {
+            "de": "Du meinst diesen unscheinbaren Samen? Ich dachte, der wäre längst ins Sternenmeer geweht.",
+            "en": "You mean that unassuming seed? I thought it had long since blown into the sea of stars."
+          }
+        },
+        {
+          "sprecher": "Hana",
+          "typ": 2,
+          "boss": null,
+          "stimmung": "traurig",
+          "text": {
+            "de": "Fast. Ich sah ihn am Rand des zerbrochenen Stegs liegen. Eine Weile wollte ich nicht mehr hinsehen, weil ich dort den ganzen Garten verloren glaubte.",
+            "en": "Almost. I saw it lying at the edge of the broken pier. For a while I couldn’t bear to look, because I thought I’d lost the whole garden there."
+          }
+        },
+        {
+          "sprecher": "Kai",
+          "typ": 5,
+          "boss": null,
+          "stimmung": "zaertlich",
+          "text": {
+            "de": "Ich weiß noch, wie du vor Jahren damit begonnen hast. Ich sagte, die Erde sei zu steinig. Du hast einfach jeden Stein einzeln weggetragen.",
+            "en": "I remember how you began years ago. I said the soil was too rocky. You simply carried each stone away, one by one."
+          }
+        },
+        {
+          "sprecher": "Hana",
+          "typ": 2,
+          "boss": null,
+          "stimmung": "humor",
+          "text": {
+            "de": "Und du hast mir heimlich Wasser gebracht, obwohl du behauptet hast, ich müsse meine Lektion lernen.",
+            "en": "And you secretly brought me water even though you claimed I needed to learn my lesson."
+          }
+        },
+        {
+          "sprecher": "Kai",
+          "typ": 5,
+          "boss": null,
+          "stimmung": "ruhig",
+          "text": {
+            "de": "Ich kann mich irren. Der Wald wartet, aber wir haben noch Zeit für diesen einen Samen. Wohin soll er?",
+            "en": "I can be wrong. The forest awaits, but we still have time for this one seed. Where should it go?"
+          }
+        },
+        {
+          "sprecher": "Hana",
+          "typ": 2,
+          "boss": null,
+          "stimmung": "zaertlich",
+          "text": {
+            "de": "Gleich am Heimweg. Versprich mir nur eines: Wenn wir nach diesem Abenteuer wiederkommen, pflanzen wir dort weiter.",
+            "en": "Right beside the way home. Promise me just one thing: when we return from this adventure, we’ll keep planting there."
+          }
+        },
+        {
+          "sprecher": "Kai",
+          "typ": 5,
+          "boss": null,
+          "stimmung": "freudig",
+          "text": {
+            "de": "Versprochen. Und wenn die erste Blüte wieder aufgeht, trinken wir gemeinsam Tee darunter.",
+            "en": "I promise. And when the first blossom opens again, we’ll drink tea beneath it together."
+          }
+        }
+      ]
+    },
+    {
+      "id": "story.stadt.ren",
+      "level": 3,
+      "zeitpunkt": "stadt",
+      "hintergrund": "stadt.jpg",
+      "titel": {
+        "de": "Ren · Die lockere Schnalle",
+        "en": "Ren · The Loose Buckle"
+      },
+      "zeilen": [
+        {
+          "sprecher": "Akio",
+          "typ": 6,
+          "boss": null,
+          "stimmung": "humor",
+          "text": {
+            "de": "Ich stelle fest: Der berühmte Sternenritter trägt seine Rüstung seit drei Tagen mit einer kaputten Schnalle. Bemerkenswerte Taktik.",
+            "en": "I observe that the famous star knight has been wearing his armour with a broken buckle for three days. Remarkable tactics."
+          }
+        },
+        {
+          "sprecher": "Ren",
+          "typ": 4,
+          "boss": null,
+          "stimmung": "ruhig",
+          "text": {
+            "de": "Sie hält noch. Ich hatte andere Dinge zu tun.",
+            "en": "It still holds. I had other things to do."
+          }
+        },
+        {
+          "sprecher": "Akio",
+          "typ": 6,
+          "boss": null,
+          "stimmung": "besorgt",
+          "text": {
+            "de": "Ren, bei unserem ersten gemeinsamen Einsatz hast du auch so getan, als hättest du dir nichts am Arm getan. Wer müsste dir eigentlich helfen dürfen?",
+            "en": "Ren, on our first mission together you also pretended nothing had happened to your arm. Who exactly is supposed to be allowed to help you?"
+          }
+        },
+        {
+          "sprecher": "Ren",
+          "typ": 4,
+          "boss": null,
+          "stimmung": "traurig",
+          "text": {
+            "de": "Damals sagte mein Ausbilder, ein Ritter sei nur so viel wert wie sein Standhalten. Ich dachte immer, Hilfe anzunehmen bedeute, jemanden zu enttäuschen.",
+            "en": "Back then my instructor said a knight was worth only as much as his ability to hold the line. I always thought accepting help meant disappointing someone."
+          }
+        },
+        {
+          "sprecher": "Akio",
+          "typ": 6,
+          "boss": null,
+          "stimmung": "ruhig",
+          "text": {
+            "de": "Du enttäuschst mich, wenn du ohne ein Wort umfällst. Nicht wenn ich dir zwei Riemen repariere.",
+            "en": "You disappoint me when you collapse without a word. Not when I mend two straps for you."
+          }
+        },
+        {
+          "sprecher": "Ren",
+          "typ": 4,
+          "boss": null,
+          "stimmung": "nachdenklich",
+          "text": {
+            "de": "Du könntest in Astral Haven bleiben. Niemand hat dich verpflichtet, mich überallhin zu begleiten.",
+            "en": "You could stay in Astral Haven. No one ordered you to follow me everywhere."
+          }
+        },
+        {
+          "sprecher": "Akio",
+          "typ": 6,
+          "boss": null,
+          "stimmung": "freudig",
+          "text": {
+            "de": "Richtig. Das ist das Seltsame an Freundschaft: Ich habe mich selbst dafür entschieden. Jetzt gib her.",
+            "en": "Correct. That’s the strange thing about friendship: I decided to do it myself. Now hand it over."
+          }
+        },
+        {
+          "sprecher": "Ren",
+          "typ": 4,
+          "boss": null,
+          "stimmung": "zaertlich",
+          "text": {
+            "de": "Danke. Nächstes Mal sage ich dir Bescheid, bevor die Schnalle bricht.",
+            "en": "Thank you. Next time I’ll tell you before the buckle breaks."
+          }
+        }
+      ]
+    },
+    {
+      "id": "story.stadt.kai",
+      "level": 8,
+      "zeitpunkt": "stadt",
+      "hintergrund": "stadt.jpg",
+      "titel": {
+        "de": "Kai · Ein Schild ohne Besitzer",
+        "en": "Kai · A Sign Without an Owner"
+      },
+      "zeilen": [
+        {
+          "sprecher": "Kai",
+          "typ": 5,
+          "boss": null,
+          "stimmung": "nachdenklich",
+          "text": {
+            "de": "Ich habe früher jedes Blatt im Wald abgeschrieben, um seinen Namen zu bewahren. Thorn hat mich damals dafür gelobt.",
+            "en": "I used to copy down every leaf in the forest to preserve its name. Thorn once praised me for it."
+          }
+        },
+        {
+          "sprecher": "Hana",
+          "typ": 2,
+          "boss": null,
+          "stimmung": "ruhig",
+          "text": {
+            "de": "Und jetzt hat er seinen Schwur geändert. Macht dich das traurig?",
+            "en": "And now he has changed his oath. Does that make you sad?"
+          }
+        },
+        {
+          "sprecher": "Kai",
+          "typ": 5,
+          "boss": null,
+          "stimmung": "traurig",
+          "text": {
+            "de": "Ein wenig. Ich merke, wie viel von mir an seiner Anerkennung hing. Wenn ein Schwur sich ändern darf, weiß ich plötzlich nicht mehr, wer ich bin.",
+            "en": "A little. I realise how much of me depended on his approval. If an oath can change, suddenly I’m not sure who I am any more."
+          }
+        },
+        {
+          "sprecher": "Hana",
+          "typ": 2,
+          "boss": null,
+          "stimmung": "zaertlich",
+          "text": {
+            "de": "Du bist der Mann, der mir den ersten Spaten geliehen hat. Der sich die Namen der Pflanzen merkt. Der mich lachen lässt, wenn es regnet.",
+            "en": "You’re the man who lent me my first spade. Who remembers the names of the plants. Who makes me laugh when it rains."
+          }
+        },
+        {
+          "sprecher": "Kai",
+          "typ": 5,
+          "boss": null,
+          "stimmung": "humor",
+          "text": {
+            "de": "Also hauptsächlich ein sehr gewissenhafter Gärtner?",
+            "en": "So mostly a very conscientious gardener?"
+          }
+        },
+        {
+          "sprecher": "Hana",
+          "typ": 2,
+          "boss": null,
+          "stimmung": "freudig",
+          "text": {
+            "de": "Ein ziemlich guter sogar. Wollen wir ein Schild für unseren neuen Garten schreiben? Es braucht einen Satz, der auch in anderen Welten verstanden wird.",
+            "en": "A rather good one, too. Shall we write a sign for our new garden? It needs a sentence people from other worlds can understand as well."
+          }
+        },
+        {
+          "sprecher": "Kai",
+          "typ": 5,
+          "boss": null,
+          "stimmung": "entschlossen",
+          "text": {
+            "de": "„Wer hier vorbeikommt, darf einen Samen mitnehmen.“ Kein Name des Besitzers.",
+            "en": "“Anyone passing through may take a seed.” No owner’s name."
+          }
+        },
+        {
+          "sprecher": "Hana",
+          "typ": 2,
+          "boss": null,
+          "stimmung": "freudig",
+          "text": {
+            "de": "Das ist schön, Kai. Viel schöner als jedes Schild, auf dem nur „Nicht betreten“ steht.",
+            "en": "That’s lovely, Kai. Much lovelier than any sign that only says “Keep out.”"
+          }
+        }
+      ]
+    },
+    {
+      "id": "story.stadt.yuki",
+      "level": 10,
+      "zeitpunkt": "stadt",
+      "hintergrund": "stadt.jpg",
+      "titel": {
+        "de": "Yuki · Hinter dem Eis",
+        "en": "Yuki · Behind the Ice"
+      },
+      "zeilen": [
+        {
+          "sprecher": "Yuki",
+          "typ": 1,
+          "boss": null,
+          "stimmung": "ruhig",
+          "text": {
+            "de": "Aoi, darf ich dir etwas zeigen? Dieses Glas enthält eine Stimme aus der Tiefe. Ich habe die Erinnerung noch nie für jemand anderen geöffnet.",
+            "en": "Aoi, may I show you something? This glass holds a voice from the deep. I’ve never opened the memory for anyone else."
+          }
+        },
+        {
+          "sprecher": "Aoi",
+          "typ": 0,
+          "boss": null,
+          "stimmung": "zaertlich",
+          "text": {
+            "de": "Nur, wenn du es wirklich möchtest. Wir können genauso gut hier sitzen und dem Wind zuhören.",
+            "en": "Only if you truly want to. We can just as easily sit here and listen to the wind."
+          }
+        },
+        {
+          "sprecher": "Yuki",
+          "typ": 1,
+          "boss": null,
+          "stimmung": "traurig",
+          "text": {
+            "de": "Früher hielt ich im Archiv jeden schönen Moment fest, bevor er verging. Als ich dich traf, wollte ich sogar unser erstes Gespräch in Eis aufbewahren.",
+            "en": "In the archive I used to preserve every lovely moment before it passed. When I met you, I even wanted to preserve our first conversation in ice."
+          }
+        },
+        {
+          "sprecher": "Aoi",
+          "typ": 0,
+          "boss": null,
+          "stimmung": "erstaunt",
+          "text": {
+            "de": "Wirklich? Ich erinnere mich daran, wie du über meine schlechte Art geschmunzelt hast, einen Kristall zu polieren.",
+            "en": "Really? I remember you smiling at how terribly I polished a crystal."
+          }
+        },
+        {
+          "sprecher": "Yuki",
+          "typ": 1,
+          "boss": null,
+          "stimmung": "humor",
+          "text": {
+            "de": "Ich habe mich nicht über das Polieren geärgert. Du hast mich so angesehen, als wäre meine Arbeit etwas Wunderbares. Ich wusste nicht, was ich sagen sollte.",
+            "en": "The polishing wasn’t what troubled me. You looked at me as if my work were something wonderful. I had no idea what to say."
+          }
+        },
+        {
+          "sprecher": "Aoi",
+          "typ": 0,
+          "boss": null,
+          "stimmung": "zaertlich",
+          "text": {
+            "de": "Das denke ich noch immer. Aber du musst diesen Moment nicht festhalten, damit ich morgen wiederkomme.",
+            "en": "I still think that. But you don’t have to preserve that moment to make me come back tomorrow."
+          }
+        },
+        {
+          "sprecher": "Yuki",
+          "typ": 1,
+          "boss": null,
+          "stimmung": "besorgt",
+          "text": {
+            "de": "Manchmal fürchte ich, dass ich jemanden nur liebgewinnen kann, solange nichts sich verändert.",
+            "en": "Sometimes I fear that I can only grow fond of someone as long as nothing changes."
+          }
+        },
+        {
+          "sprecher": "Aoi",
+          "typ": 0,
+          "boss": null,
+          "stimmung": "zaertlich",
+          "text": {
+            "de": "Dann lass uns klein anfangen. Darf ich mit dir zuhören? Anschließend gehen wir spazieren. Und zwar so, wie wir heute sind.",
+            "en": "Then let’s start small. May I listen with you? Afterwards we’ll take a walk, just as we are today."
+          }
+        },
+        {
+          "sprecher": "Yuki",
+          "typ": 1,
+          "boss": null,
+          "stimmung": "freudig",
+          "text": {
+            "de": "Ja. Vielleicht muss eine Erinnerung nicht die schönste sein, um Platz für die nächste zu machen.",
+            "en": "Yes. Perhaps one memory doesn’t need to be the loveliest in order to make room for the next."
+          }
+        }
+      ]
+    },
+    {
+      "id": "story.stadt.aoi",
+      "level": 12,
+      "zeitpunkt": "stadt",
+      "hintergrund": "stadt.jpg",
+      "titel": {
+        "de": "Aoi · Eine Stunde ohne Wellen",
+        "en": "Aoi · An Hour Without Waves"
+      },
+      "zeilen": [
+        {
+          "sprecher": "Aoi",
+          "typ": 0,
+          "boss": null,
+          "stimmung": "traurig",
+          "text": {
+            "de": "Ich höre das Meer, obwohl wir längst wieder oben sind. Manchmal habe ich das Gefühl, jeder wartet darauf, dass ich ihm sage, was wir als Nächstes tun.",
+            "en": "I can hear the sea even though we’re back above it. Sometimes I feel everyone is waiting for me to tell them what we do next."
+          }
+        },
+        {
+          "sprecher": "Yuki",
+          "typ": 1,
+          "boss": null,
+          "stimmung": "besorgt",
+          "text": {
+            "de": "Du hast seit unserer Rückkehr kaum etwas gegessen. Möchtest du zuerst eine Pause machen?",
+            "en": "You’ve barely eaten since we returned. Would you like to take a break first?"
+          }
+        },
+        {
+          "sprecher": "Aoi",
+          "typ": 0,
+          "boss": null,
+          "stimmung": "traurig",
+          "text": {
+            "de": "Meine Antwort ist normalerweise: „Es geht mir gut.“ Heute weiß ich nicht einmal, ob ich mir selbst glauben würde.",
+            "en": "My usual answer is, “I’m fine.” Today I don’t think even I would believe it."
+          }
+        },
+        {
+          "sprecher": "Yuki",
+          "typ": 1,
+          "boss": null,
+          "stimmung": "ruhig",
+          "text": {
+            "de": "Dann fragst du heute niemanden nach dem nächsten Weg. Ich kümmere mich eine Weile um den Heimweg mit den anderen.",
+            "en": "Then today you need not ask anyone about the next path. I’ll look after the way home with the others for a while."
+          }
+        },
+        {
+          "sprecher": "Aoi",
+          "typ": 0,
+          "boss": null,
+          "stimmung": "zaertlich",
+          "text": {
+            "de": "Du würdest in jeder Halle des Archivs lieber frieren, als um Gesellschaft zu bitten. Warum fällt es dir so leicht, mir welche anzubieten?",
+            "en": "You’d rather freeze in every hall of the archive than ask for company. Why is it so easy for you to offer me yours?"
+          }
+        },
+        {
+          "sprecher": "Yuki",
+          "typ": 1,
+          "boss": null,
+          "stimmung": "zaertlich",
+          "text": {
+            "de": "Weil ich jede Stunde mit dir mag. Auch die, in der du keine Lösung hast.",
+            "en": "Because I like every hour with you. Even one in which you have no solution."
+          }
+        },
+        {
+          "sprecher": "Aoi",
+          "typ": 0,
+          "boss": null,
+          "stimmung": "zaertlich",
+          "text": {
+            "de": "Dann möchtest du vielleicht einfach hier neben mir bleiben? Keine Heldengeschichte, keine Fragen. Nur eine Stunde.",
+            "en": "Then perhaps you’d simply like to stay here beside me? No heroic tales, no questions. Just one hour."
+          }
+        },
+        {
+          "sprecher": "Yuki",
+          "typ": 1,
+          "boss": null,
+          "stimmung": "humor",
+          "text": {
+            "de": "Das ist zufällig eines meiner größten Talente. Und wenn du einschläfst, bewache ich den Tee.",
+            "en": "As it happens, that’s one of my greatest talents. And if you fall asleep, I’ll guard the tea."
+          }
+        },
+        {
+          "sprecher": "Aoi",
+          "typ": 0,
+          "boss": null,
+          "stimmung": "freudig",
+          "text": {
+            "de": "Das klingt nach der gefährlichsten Aufgabe, die ich dir bisher anvertraut habe. Danke.",
+            "en": "That sounds like the most dangerous task I’ve entrusted to you yet. Thank you."
+          }
+        }
+      ]
+    },
+    {
+      "id": "story.stadt.akio",
+      "level": 16,
+      "zeitpunkt": "stadt",
+      "hintergrund": "stadt.jpg",
+      "titel": {
+        "de": "Akio · Feuer für Morgen",
+        "en": "Akio · A Flame for Tomorrow"
+      },
+      "zeilen": [
+        {
+          "sprecher": "Akio",
+          "typ": 6,
+          "boss": null,
+          "stimmung": "freudig",
+          "text": {
+            "de": "Sieh dir diese Kante an, Ren. Nicht eine einzige Stelle ist schwarz geworden. Ich habe das Feuer genau dort gehalten, wo es gebraucht wurde.",
+            "en": "Look at that edge, Ren. Not a single spot has blackened. I kept the flame precisely where it was needed."
+          }
+        },
+        {
+          "sprecher": "Ren",
+          "typ": 4,
+          "boss": null,
+          "stimmung": "ruhig",
+          "text": {
+            "de": "Eine gute Arbeit. Es ist das erste Mal, dass ich dir bei einer Reparatur keinen Eimer Wasser bereitstelle.",
+            "en": "Fine work. It’s the first time I haven’t put a bucket of water beside you during a repair."
+          }
+        },
+        {
+          "sprecher": "Akio",
+          "typ": 6,
+          "boss": null,
+          "stimmung": "humor",
+          "text": {
+            "de": "Das ist das schönste Lob, das ich jemals aus deinem Mund gehört habe.",
+            "en": "That’s the loveliest compliment I’ve ever heard from you."
+          }
+        },
+        {
+          "sprecher": "Akio",
+          "typ": 6,
+          "boss": null,
+          "stimmung": "traurig",
+          "text": {
+            "de": "Weißt du, warum ich damals die Stadt der leuchtenden Glut verlassen habe? Sie sagten immer, mein Feuer sei nur nützlich, solange es etwas zerstört.",
+            "en": "Do you know why I left the city of glowing embers back then? They always said my fire was only useful while it was destroying something."
+          }
+        },
+        {
+          "sprecher": "Ren",
+          "typ": 4,
+          "boss": null,
+          "stimmung": "besorgt",
+          "text": {
+            "de": "Und du hast es geglaubt?",
+            "en": "And you believed them?"
+          }
+        },
+        {
+          "sprecher": "Akio",
+          "typ": 6,
+          "boss": null,
+          "stimmung": "ruhig",
+          "text": {
+            "de": "Lange. In den Wolken habe ich zum ersten Mal einen Übergang gehalten, ohne etwas zu verbrennen. Ich glaube, ich möchte mehr davon.",
+            "en": "For a long time. In the clouds, I held a crossing for the first time without burning anything down. I think I’d like more of that."
+          }
+        },
+        {
+          "sprecher": "Ren",
+          "typ": 4,
+          "boss": null,
+          "stimmung": "zaertlich",
+          "text": {
+            "de": "Dann baust du, was du bauen möchtest. Du musst dir keinen Platz unter uns erkämpfen. Du hast ihn längst.",
+            "en": "Then build whatever you wish to build. You don’t have to fight for a place among us. You’ve had one for a long time."
+          }
+        },
+        {
+          "sprecher": "Akio",
+          "typ": 6,
+          "boss": null,
+          "stimmung": "freudig",
+          "text": {
+            "de": "Und du? Hast du jetzt einen Auftrag für mich oder bist du tatsächlich freiwillig hiergeblieben?",
+            "en": "And you? Do you have an assignment for me now, or did you genuinely stay here of your own accord?"
+          }
+        },
+        {
+          "sprecher": "Ren",
+          "typ": 4,
+          "boss": null,
+          "stimmung": "humor",
+          "text": {
+            "de": "Man nennt das Gesellschaft.",
+            "en": "It’s called keeping someone company."
+          }
+        }
+      ]
+    },
+    {
+      "id": "story.stadt.luna",
+      "level": 17,
+      "zeitpunkt": "stadt",
+      "hintergrund": "stadt.jpg",
+      "titel": {
+        "de": "Luna · Die Karte ohne Schuld",
+        "en": "Luna · A Chart Without Blame"
+      },
+      "zeilen": [
+        {
+          "sprecher": "Luna",
+          "typ": 3,
+          "boss": null,
+          "stimmung": "ruhig",
+          "text": {
+            "de": "Ren, sieh dir diese Karte an. Vier Lichter bilden einen Kreis um das fehlende fünfte. Früher hätte ich die fehlende Stelle rot eingekreist.",
+            "en": "Ren, look at this chart. Four lights form a circle around the missing fifth. Once, I would have marked the empty space in red."
+          }
+        },
+        {
+          "sprecher": "Ren",
+          "typ": 4,
+          "boss": null,
+          "stimmung": "nachdenklich",
+          "text": {
+            "de": "Wegen des Mondtors?",
+            "en": "Because of the Moon Gate?"
+          }
+        },
+        {
+          "sprecher": "Luna",
+          "typ": 3,
+          "boss": null,
+          "stimmung": "traurig",
+          "text": {
+            "de": "Jede Nacht seit der Öffnung habe ich denselben Fehler gesucht. Ich dachte, wenn ich ihn nur oft genug zeichnete, würde ich irgendwie die Zeit zurückdrehen.",
+            "en": "Every night since opening it, I’ve searched for the same mistake. I thought if I drew it often enough, somehow I could turn back time."
+          }
+        },
+        {
+          "sprecher": "Ren",
+          "typ": 4,
+          "boss": null,
+          "stimmung": "ruhig",
+          "text": {
+            "de": "Ich bin in den Jahren meiner Ausbildung viele Brücken noch einmal im Kopf entlanggelaufen. Keine davon wurde dadurch sicherer.",
+            "en": "During my years of training, I walked across many bridges again in my mind. None became safer because of it."
+          }
+        },
+        {
+          "sprecher": "Luna",
+          "typ": 3,
+          "boss": null,
+          "stimmung": "zaertlich",
+          "text": {
+            "de": "Und jetzt lässt du mich durch das Mondtor führen. Hast du überhaupt keine Angst, dass ich wieder etwas falsch mache?",
+            "en": "And now you’re letting me lead through the Moon Gate. Aren’t you afraid I might make another mistake?"
+          }
+        },
+        {
+          "sprecher": "Ren",
+          "typ": 4,
+          "boss": null,
+          "stimmung": "zaertlich",
+          "text": {
+            "de": "Natürlich habe ich Angst. Aber ich vertraue deiner Entscheidung, solange wir einander zuhören. Du bist nicht nur der Fehler, den du gemacht hast.",
+            "en": "Of course I’m afraid. But I trust your judgment as long as we listen to each other. You are not merely the mistake you made."
+          }
+        },
+        {
+          "sprecher": "Luna",
+          "typ": 3,
+          "boss": null,
+          "stimmung": "entschlossen",
+          "text": {
+            "de": "Dann zeichne ich heute nicht die Stelle ein, an der alles zerbrach. Sondern den Weg, auf dem wir alle zurückkommen.",
+            "en": "Then today I won’t mark the place where everything broke. I’ll mark the path that brings all of us home."
+          }
+        },
+        {
+          "sprecher": "Ren",
+          "typ": 4,
+          "boss": null,
+          "stimmung": "freudig",
+          "text": {
+            "de": "Gut. Ich bringe das Licht für den Rückweg mit.",
+            "en": "Good. I’ll bring the light for our way back."
+          }
+        },
+        {
+          "sprecher": "Luna",
+          "typ": 3,
+          "boss": null,
+          "stimmung": "zaertlich",
+          "text": {
+            "de": "Danke, Ren. Nicht fürs Tragen. Dafür, dass du mich den Weg zeigen lässt.",
+            "en": "Thank you, Ren. Not for carrying me. For letting me show the way."
+          }
+        }
+      ]
+    }
+  ],
+  "menue": {
+    "0": {
+      "de": "Hörst du die Wellen? Wenn wir ihnen gemeinsam lauschen, findet jede ihren Weg nach Hause.",
+      "en": "Can you hear the waves? If we listen together, every one can find its way home."
+    },
+    "1": {
+      "de": "Kristalle bewahren vergangene Augenblicke. Die wichtigsten müssen wir erst noch erleben.",
+      "en": "Crystals preserve moments past. The most important ones are still ours to live."
+    },
+    "2": {
+      "de": "Aus einem kleinen Samen kann ein Zuhause werden. Komm, wir pflanzen den nächsten!",
+      "en": "One little seed can become a home. Come, let’s plant the next!"
+    },
+    "3": {
+      "de": "Nicht jeder Schatten verbirgt Gefahr. Vielleicht wartet dort jemand auf unsere Antwort.",
+      "en": "Not every shadow hides danger. Perhaps someone there is waiting for our answer."
+    },
+    "4": {
+      "de": "Ich verspreche einen sicheren Heimweg. Und diesmal lasse ich mir dabei helfen.",
+      "en": "I promise a safe way home. And this time I’ll accept a little help."
+    },
+    "5": {
+      "de": "Die alten Bäume erzählen von gestern. Welche Geschichte schreiben wir heute unter ihren Kronen?",
+      "en": "The old trees tell tales of yesterday. What story will we write beneath their crowns today?"
+    },
+    "6": {
+      "de": "Ein bisschen Glut, einen guten Plan und Freunde an meiner Seite. Was sollte da schon schiefgehen?",
+      "en": "A little fire, a good plan, and friends at my side. What could possibly go wrong?"
+    }
+  }
+}

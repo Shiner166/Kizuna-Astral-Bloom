@@ -4,6 +4,7 @@ from copy import deepcopy
 import json
 import logging
 import os
+import re
 from pathlib import Path
 import shutil
 import tempfile
@@ -35,6 +36,9 @@ def standard_spielstand() -> dict[str, Any]:
         "stadt": standard_stadt(),
         "talente": standard_talente(),
         "boss_tutorial_gesehen": False,
+        "story_gesehen": [],
+        "akademie_abgeschlossen": [],
+        "akademie_version": 2,
         "tagesmissionen": leere_tagesmissionen(),
         "freigeschaltet": 1,
         "sterne": {},
@@ -56,6 +60,10 @@ def standard_spielstand() -> dict[str, Any]:
 def gueltiger_name(name: object) -> bool:
     """Lokaler Anzeigename, kein Login und keine persönlichen Daten erforderlich."""
     return isinstance(name,str) and 1 <= len(name.strip()) <= 20 and all(c.isalnum() or c in " _-" for c in name)
+
+def _gueltige_fortschritts_id(wert: object) -> bool:
+    return isinstance(wert,str) and re.fullmatch(r"[a-zA-Z0-9._+\-]{1,100}",wert) is not None
+
 
 def _benutzerpfad() -> Path:
     """Waehlt ein benutzerspezifisches, nicht versioniertes Speicherverzeichnis."""
@@ -140,6 +148,21 @@ class Speicherung:
                 ressourcen_gutschreiben(standard["stadt"],ressourcen_belohnung(nummer,sterne))
         standard["talente"]=validiere_talente(daten.get("talente"),standard["figuren_xp"])
         standard["boss_tutorial_gesehen"]=daten.get("boss_tutorial_gesehen") is True
+        # Neue Fortschrittsfelder sind optional für alle alten Version-1-Profile.
+        for key in ("story_gesehen","akademie_abgeschlossen"):
+            werte=daten.get(key,[])
+            if isinstance(werte,list):
+                standard[key]=sorted({v for v in werte[:512] if _gueltige_fortschritts_id(v)})
+        # Version 9.0 hatte Erzeugung und Aktivierung als eigene Übungen.
+        # Meisterschaft im kombinierten Kurs erst übernehmen, wenn beide alt sind.
+        if daten.get("akademie_version") != 2:
+            alt = set(standard["akademie_abgeschlossen"])
+            for kraft in ("linie_h", "linie_v", "aura", "explosion", "diagonal", "kreuz", "nova"):
+                erzeugung, aktivierung = f"erzeugen_{kraft}", f"aktivieren_{kraft}"
+                if erzeugung in alt and aktivierung not in alt:
+                    alt.discard(erzeugung)
+                alt.discard(aktivierung)
+            standard["akademie_abgeschlossen"] = sorted(alt)
         mission=daten.get("tagesmissionen",{})
         if isinstance(mission,dict) and isinstance(mission.get("tag"),str):
             standard["tagesmissionen"]["tag"]=mission["tag"]
@@ -356,6 +379,20 @@ class Speicherung:
         if talent_status(self.daten,typ,talent)!="talent.lernen":return False
         self.transaktion(lambda d: talent_lernen(d,typ,talent))
         return True
+
+    def _fortschritt_merken(self, bereich: str, ident: str) -> None:
+        """Nur die isolierte Story-/Trainingsliste verändern, keine Ökonomie."""
+        if not _gueltige_fortschritts_id(ident):
+            raise ValueError("Ungültige Fortschritts-ID")
+        if ident in self.daten[bereich] or len(self.daten[bereich])>=512:
+            return
+        self.transaktion(lambda daten: daten[bereich].append(ident))
+
+    def story_abschliessen(self, ident: str) -> None:
+        self._fortschritt_merken("story_gesehen",ident)
+
+    def akademie_abschliessen(self, ident: str) -> None:
+        self._fortschritt_merken("akademie_abgeschlossen",ident)
 
     def boss_tutorial_abschliessen(self):
         self.transaktion(lambda d:d.update(boss_tutorial_gesehen=True))

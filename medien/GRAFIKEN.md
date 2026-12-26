@@ -35,3 +35,17 @@ Der neue Boss-Soundtrack ist eine eigene synthetische Komposition (`werkzeuge/ko
 - `aktion_0.jpg` bis `aktion_6.jpg`: sieben individuelle magische Angriffsillustrationen auf Basis der bestehenden Charaktere.
 - `blinzeln_0.jpg` bis `blinzeln_6.jpg`: zusätzliche Porträtbilder mit geschlossenen Augen; zusammen mit einer kleinen beweglichen Bildebene entsteht eine stilisierte 2D-Animation.
 Alle neuen Motive wurden mit ImageGen erstellt, die Atlanten anschließend für die Verwendung als Spielgrafiken zugeschnitten.
+
+
+## Version 10.0 – Living Haven, Atlas & Heroes
+
+- grafiken/haven_chibis.png: sieben eigene KI-generierte Chibi-Gefährten
+  anhand der vorhandenen Originalcharaktere, transparent freigestellt in einem
+  4×2-Spriteatlas. Reihenfolge Aoi, Yuki, Hana, Luna, Ren, Kai, Akio; das achte
+  Feld bleibt ungenutzt. Die Spieloberfläche schneidet die einzelnen Zellen
+  zu und skaliert sie passend. Geringe Positionsänderungen und Schatten werden
+  prozedural animiert; es gibt keine separat gezeichneten Laufzyklen.
+- Vorhandene Stadt-, Weltkarten-, Gebäude-, Wächter-, Festkostüm- und
+  Figurenbilder werden in den neuen dynamischen Oberflächen wiederverwendet.
+  Die gelieferten Designkonzepte dienen als visuelle Referenz, nicht als
+  statische Bilddateien mit vorgezeichneten UI-Werten.

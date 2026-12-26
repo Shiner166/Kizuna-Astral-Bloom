@@ -72,7 +72,11 @@ def test_v8_oberflaechen(tmp_path,monkeypatch):
             a._tastendruck(pygame.K_ESCAPE);a._menue_aktion(2)
             a._mausklick(TALENT_TASTE.center);assert a.screen=='talente';a._rendern()
         a.speicherung.daten['freigeschaltet']=4;a._starte_level(4)
-        a._mausklick(INTRO_OK.center)
+        if a.screen == "narrativ":
+            a._tastendruck(pygame.K_ESCAPE)
+        assert a.screen == "spiel"
+        if a.kapitel_intro:
+            a._mausklick(INTRO_OK.center)
         assert a.boss_tutorial_sichtbar;a._rendern();a._mausklick(BT_NEXT.center);a._rendern()
         a._mausklick(BT_WAHL[1].center);a._mausklick(BT_NEXT.center)
         assert a.boss_tutorial_seite==1

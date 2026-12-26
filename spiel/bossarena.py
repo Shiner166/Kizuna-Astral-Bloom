@@ -194,7 +194,7 @@ def zeichne_bossarena(a):
         _text(d,b,t("powerup.kurz."+produkt),(r.x+49,r.y+12),13,WEISS,74)
         _text(d,b,f"{j+1}  ×{a.speicherung.daten['inventar'][produkt]}",(r.x+49,r.y+35),14,GOLD,73)
     if s.ziel_erreicht and not s.beendet:
-        d.taste(b,a.abschluss_rechteck,t("spiel.abschliessen"),True,bool(a.animationsschritte),groesse=17)
+        d.taste(b,a.abschluss_rechteck,t("spiel.abschliessen"),True,a.animation_laeuft,groesse=17)
     else:
         _text(d,b,t("boss.sternhilfe"),(1014,644),15,GOLD,418,True)
         _text(d,b,t("boss.plan",punkte=level.punkteziel//4),(1014,670),14,WEISS,418,True)

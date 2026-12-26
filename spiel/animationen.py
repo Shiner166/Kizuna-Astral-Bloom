@@ -29,6 +29,8 @@ class Animationsschritt:
     boss_angriff: int = 0
     boss_felder: set[Position] = field(default_factory=set)
     boss_wandel: bool = False
+    # Die zwei bewusst getauschten Spezialpositionen, vor weiteren Kettenreaktionen.
+    kombipartner: tuple[Position, ...] = ()
 
 def stand(feld, ziele=None):
     """Erstellt unveränderliche Darstellungsdaten, ohne das Feld zu verändern."""

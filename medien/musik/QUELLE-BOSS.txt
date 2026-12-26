@@ -1,0 +1,29 @@
+KIZUNA ORIGINAL SOUNDTRACK — Eclipse of the Guardians (Version 9.1)
+
+Datei: eclipse_of_the_guardians.ogg
+Tempo: 168 BPM; 60 Takte im 4/4-Takt; 85,714 Sekunden
+Harmonische Sprache: E-Moll, modal gefärbt, mit B7-/D#-Dominanten und F-Dur
+Stil: dramatischer, treibender Orchester-Rock/Metal-Fantasy-Kampfloop.
+Arrangement: Eröffnungsriff, Hauptthema, Jagd, Half-Time-Bridge, lyrische
+Antwort, Gitarrensolo, Finale und viertaktige Rückführung zum Anfang.
+
+Herkunft und Reproduktion:
+  Neu für KIZUNA komponiert in werkzeuge/komponiere_bossmusik.py.
+  Die Melodien, Akkordfolge, Gitarren- und Schlagzeug-Riffs sowie das
+  gesamte Arrangement sind eigenständig. Es wurden keine Fremdmelodien,
+  übernommenen Arrangements, Tonaufnahmen, Samples, MIDI-Dateien,
+  SoundFonts oder Impulsantworten verwendet.
+  Alle Klangfarben sind mathematisch synthetisiert: stereogedoppelte
+  verzerrte Saitenmodelle, Bass, Kick/Snare/Toms/Becken, Streicher und Brass.
+  Die Streicher-/Saiten-Grundmodelle verwenden vorhandenen projektinternen
+  Synthesecode aus komponiere_weltenmusik.py.
+  Reproduktion: Python 3.12, NumPy, FFmpeg mit libvorbis.
+    python werkzeuge/komponiere_bossmusik.py
+  Fertiges Stereo-OGG/Vorbis bei 32 kHz, ohne zusätzliche Laufzeitabhängigkeit
+  für das Spiel. Die Klänge und Raumfahnen werden zyklisch über den Looprand
+  geführt. Begrenzte Spitzenpegel lassen Platz für Stimmen und Effekte.
+
+Prüfgrenze:
+  Dekodierung, Pegel und zyklische Signalgrenze können in der
+  Entwicklungsumgebung geprüft werden. Reale Audiowiedergabe auf
+  einem physischen Windows-Audiogerät wurde nicht getestet.

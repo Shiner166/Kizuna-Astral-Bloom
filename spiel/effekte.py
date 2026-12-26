@@ -6,7 +6,7 @@ import random
 import pygame
 
 from spiel.animationen import Animationsschritt
-from spiel.darstellung import BREITE, HOEHE, WEISS
+from spiel.darstellung import BREITE, HOEHE, WEISS, FARBEN_FIGUREN, GOLD
 
 # Jede Kraft hat eine eigene Farbpalette und eine sichtbare Bewegungsform.
 PALETTEN = {
@@ -44,6 +44,34 @@ class Astralereignis:
     dauer: float
     funken: tuple[Funke, ...]
     zeit: float = 0.0
+    teilnehmer: tuple[tuple[int, str], ...] = ()
+    team: str = ""
+
+
+def spezialteilnehmer(schritt: Animationsschritt) -> tuple[tuple[int, str], ...]:
+    """Ermittelt echte Figuren anhand der unveränderlichen Trefferpositionen.
+
+    Bei zwei bewusst getauschten Spezialfiguren haben diese Vorrang vor
+    zusätzlichen ausgelösten Kettenkräften. Ohne direktes Paar werden bei
+    einer Mehrfachaktivierung die ersten beiden tatsächlich aktiven Figuren
+    gezeigt. Ein normaler Tauschpartner oder eine neu erzeugte Kraft zählt
+    nie als zweite Aktivierung. Gleiche Figurentypen bleiben zwei verschiedene
+    Teilnehmer, sofern sie auf unterschiedlichen Feldern ausgelöst wurden.
+    """
+    typ_an_position = {f.ziel: f.typ for f in schritt.figuren}
+    aktiv = [p for p in schritt.spezial_aktiv if p in typ_an_position]
+    direkt = tuple(dict.fromkeys(p for p in schritt.kombipartner if p in aktiv))
+    if len(direkt) == 2:
+        positionen = direkt
+    elif len(aktiv) >= 2:
+        positionen = tuple(aktiv[:2])
+    elif aktiv:
+        positionen = tuple(aktiv)
+    else:
+        neu = [p for p in schritt.spezial_neu if p in typ_an_position]
+        positionen = (max(neu, key=lambda p: PRIORITAET[schritt.spezial_neu[p]]),) if neu else ()
+    return tuple((typ_an_position[p], schritt.spezial_aktiv.get(p) or schritt.spezial_neu[p])
+                 for p in positionen)
 
 
 def _punkt(x, y):
@@ -103,7 +131,8 @@ class Bildschirmeffekte:
                              zufall.uniform(1.0, 3.8), zufall.random(), i % 4) for i in range(anzahl))
         dauer = 1.15 if art == "nova" else 1.02 if art != "kombo" else .85
         self.ereignis = Astralereignis(art, typ, positionen, bool(schritt.spezial_neu and not schritt.spezial_aktiv),
-                                      schritt.kaskade, schritt.punkte, dauer, funken)
+                                      schritt.kaskade, schritt.punkte, dauer, funken,
+                                     teilnehmer=spezialteilnehmer(schritt), team=schritt.team)
 
     def update(self, delta: float, reduziert: bool = False):
         if reduziert:
@@ -259,7 +288,21 @@ class Bildschirmeffekte:
         pygame.draw.polygon(flaeche,(*farbe,200),[(35,0),(breit-2,0),(breit-48,hoch-2),(0,hoch-2)],2)
         pygame.draw.polygon(flaeche,(*farbe,72),[(38,4),(breit-10,4),(breit-52,16),(30,16)])
         pygame.draw.polygon(flaeche,(*farbe,70),[(14,hoch-12),(breit-44,hoch-12),(breit-50,hoch-3),(7,hoch-3)])
-        if e.figuren_typ is not None:
+        doppel = len(e.teilnehmer) == 2
+        text_x = 153
+        if doppel:
+            text_x = 216
+            for i,(typ,kraft) in enumerate(e.teilnehmer):
+                r=pygame.Rect(35+i*82,8,76,76)
+                # Beide realen Teilnehmer; bei identischem Typ unterscheidet
+                # eine vorhandene authentische Zweitpose die beiden Felder.
+                datei=f"figur_{typ}.jpg" if i==1 and typ==e.teilnehmer[0][0] else f"aktion_{typ}.jpg"
+                if not darstellung.ausschnitt(flaeche,datei,r):
+                    darstellung.portraet(flaeche,r,typ,reduziert=True)
+                pygame.draw.rect(flaeche,FARBEN_FIGUREN[typ],r,2,border_radius=4)
+                darstellung.spezialsymbol(flaeche,(r.right-10,r.bottom-10),13,kraft)
+            darstellung.text(flaeche,"+",(114,39),19,GOLD,True)
+        elif e.figuren_typ is not None:
             darstellung.portraet(flaeche, pygame.Rect(43,7,80,80),e.figuren_typ,reduziert=True)
             if e.art != "kombo":
                 darstellung.spezialsymbol(flaeche,(128,73),14,e.art)
@@ -267,7 +310,12 @@ class Bildschirmeffekte:
                 darstellung.stern(flaeche,(128,73),14,True)
         else:
             darstellung.stern(flaeche,(87,46),30,True,True)
-        if e.art == "kombo":
+        if doppel:
+            titel = uebersetze("team."+e.team) if e.team else " + ".join(uebersetze("spezial."+kraft) for _,kraft in e.teilnehmer)
+            unter = " + ".join(uebersetze("figur."+str(typ)) for typ,_ in e.teilnehmer)
+            if e.kaskade>=2:
+                unter += "  /  "+uebersetze("spiel.kombos",anzahl=e.kaskade)
+        elif e.art == "kombo":
             titel = uebersetze("spiel.mehrfach" if e.kaskade < 2 else f"spiel.kombi{min(4,e.kaskade)}")
             unter = uebersetze("spiel.kombos",anzahl=max(2,e.kaskade)) if e.kaskade>=2 else uebersetze("effekt.kombi")
         else:
@@ -276,11 +324,15 @@ class Bildschirmeffekte:
             if e.kaskade>=2:
                 unter += "  /  "+uebersetze("spiel.kombos",anzahl=e.kaskade)
         titel = titel.upper()
-        textgroesse = 33
-        while darstellung.schrift(textgroesse).size(titel)[0]>520 and textgroesse>17:
+        textbreite = breit-170-text_x
+        textgroesse = 31 if doppel else 33
+        while darstellung.schrift(textgroesse).size(titel)[0]>textbreite and textgroesse>13:
             textgroesse-=1
-        darstellung.text(flaeche,titel,(153,18),textgroesse,licht)
-        darstellung.text(flaeche,unter,(155,57),16,WEISS)
+        unter_groesse=16
+        while darstellung.schrift(unter_groesse).size(unter)[0]>textbreite and unter_groesse>11:
+            unter_groesse-=1
+        darstellung.text(flaeche,titel,(text_x,18),textgroesse,licht)
+        darstellung.text(flaeche,unter,(text_x,57),unter_groesse,WEISS)
         bonus = "+"+str(e.punkte)
         darstellung.text(flaeche,bonus,(breit-92,49),24,licht,True)
         flaeche.set_alpha(round(255*min(1.,staerke*1.6)))
