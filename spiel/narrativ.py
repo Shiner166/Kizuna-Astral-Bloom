@@ -136,6 +136,7 @@ class NarrativOberflaeche:
         self.zeile=0
         self.szenenzeit=0.
         self.rueckkehr="menue"
+        self.wiederholung=False
         self.liste=[]
         self.fokus=0
         self.seite=0
@@ -163,7 +164,9 @@ class NarrativOberflaeche:
                 return True
         return False
 
-    def zeige(self,szene,rueckkehr):
+    def zeige(self,szene,rueckkehr,wiederholung=False):
+        """Wiederholungen aus dem Album ändern den Fortschritt nicht."""
+        self.wiederholung=wiederholung
         self.szene=szene
         self.zeile=0
         self.szenenzeit=0.
@@ -172,17 +175,18 @@ class NarrativOberflaeche:
         self.app.screen="narrativ"
 
     def schliessen(self):
-        if self.szene is not None:
+        if self.szene is not None and not self.wiederholung:
             try: self.app.speicherung.story_abschliessen(self.szene["id"])
             except OSError:
                 self.app.meldung("status.speicherfehler")
         self.szene=None
+        self.wiederholung=False
         self.app.screen=self.rueckkehr
         # Der Siegesruf gehört zum Ergebnis, nicht in die laufende Erzählung.
         if self.rueckkehr=="ergebnis" and self.app.spiel and self.app.spiel.gewonnen:
             self.app.audio.stimmen_kontext("spiel")
             self.app.audio.spiele("sieg")
-            self.app.audio.stimme("sieg")
+            self.app._ergebnis_stimme()
 
     def weiter(self):
         if self.szene is None:return

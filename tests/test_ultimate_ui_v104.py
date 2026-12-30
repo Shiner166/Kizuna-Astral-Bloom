@@ -69,6 +69,8 @@ def _pruefe_frame(a):
 @pytest.mark.parametrize("nummer", [2, 4], ids=["normal", "boss"])
 def test_hud_und_aktivierung_cutins_vor_treffer(app, monkeypatch, nummer):
     s = _kampf(app, nummer=nummer)
+    # Ein alter Profilwert ändert den verpflichtenden 2,5D-Film nicht.
+    app.speicherung.daten["einstellungen"]["aoi_kino_stil"] = "2d"
     typ = 6
     s.ultimate_ladung[typ] = ULTIMATE_MAX_LADUNG
     stimmen, klaenge = _aufnahme(app, monkeypatch)
@@ -97,20 +99,21 @@ def test_hud_und_aktivierung_cutins_vor_treffer(app, monkeypatch, nummer):
         assert _anzeige_lp(app)[1] == lp
 
     app._verarbeite_animationen(ULTIMATE_CUTIN_DAUER - .05)
-    assert app.cutin_zeit > 0 and not stimmen and not app.bildschirmeffekte.aktiv
+    assert app.cutin_zeit > 0 and stimmen == [f"ultimate_{typ}"] and not app.bildschirmeffekte.aktiv
     _pruefe_frame(app)
 
     # Eingaben im Cut-in sind gesperrt: auch eine zweite geladene Kunst.
     s.ultimate_ladung[0] = ULTIMATE_MAX_LADUNG
     app._tastendruck(ULTIMATE_TASTATUR[0])
     assert s.ultimate_verbraucht == {typ}
-    # Beim Pausieren darf kein Treffer ausgelöst werden.
-    app._mausklick(pause.center)
+    # Der Vollfilm sperrt HUD-Klicks; die echte Pause läuft über Escape.
+    # Auch dabei darf kein Treffer ausgelöst werden.
+    app._tastendruck(pygame.K_ESCAPE)
     assert app.screen == "pause"
     vorher = app.cutin_zeit
     app.delta = .2
     app._update()
-    assert app.cutin_zeit == vorher and not stimmen
+    assert app.cutin_zeit == vorher and stimmen == [f"ultimate_{typ}"]
     app.screen = "spiel"
 
     app._verarbeite_animationen(.051)
@@ -190,7 +193,7 @@ def test_akademie_alle_sieben_ultimates_rendern_und_isoliert_ausprobieren(app, m
         app._mausklick(u.START.center)
         assert not u.fertig and u.cutin_zeit > 0
         _pruefe_frame(app)
-        u.update(ULTIMATE_CUTIN_DAUER + .2)
+        u.update(u.cutin_zeit + .2)
         assert u.fertig and u.schritt.ultimate_typ == typ
         assert u.effekte.ereignis.ultimate_typ == typ
         _pruefe_frame(app)

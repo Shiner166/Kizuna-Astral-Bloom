@@ -7,7 +7,7 @@ import pygame
 from spiel.darstellung import CYAN, GOLD, WEISS
 from spiel.heldenoberflaeche import _fit, _rahmen, _funkeln, _sprache, _hintergrundschatten
 from spiel.spielmodi import (SAISONEN, SAISON_WELTEN, FESTIVAL_PRAEMIEN, FESTIVAL_STUFEN,
-    festival_fortschritt, festival_freigeschaltet, festival_kostuem,
+    festival_fortschritt, festival_freigeschaltet, festival_kostuem, festival_kostueme,
     festival_rekord_schluessel, zusatzlevel)
 from spiel.weltoberflaeche import ZURUECK
 
@@ -17,6 +17,10 @@ FEST_TASTEN = tuple(pygame.Rect(42+i*304,140,292,443) for i in range(4))
 FEST_STUFEN_TASTEN = tuple(pygame.Rect(625,155+i*144,609,132) for i in range(3))
 FEST_SPIELEN = pygame.Rect(625,604,425,65)
 FEST_GARDEROBE = pygame.Rect(65,540,505,49)
+# Bei zwei Belohnungen bleiben beide separat anklickbar. Der Mittelpunkt
+# der bisherigen Schaltfläche gehört weiterhin dem ursprünglichen Kostüm.
+FEST_GARDEROBE_ERSTE = pygame.Rect(65,540,255,49)
+FEST_GARDEROBE_ZWEITE = pygame.Rect(326,540,244,49)
 FEST_SPRACHE = pygame.Rect(1110,30,124,42)
 FEST_FARBEN = ((255,158,205),(93,231,245),(255,179,93),(220,237,255))
 GRUEN = (121,237,181)
@@ -109,12 +113,14 @@ def _etappe_starten(a):
         a._starte_konfiguration(zusatzlevel("festival",saison=a.fest_fokus,stufe=a.fest_stufe))
 
 
-def _garderobe(a):
-    """Belohnung ansehen: Ausrüsten bleibt eine freiwillige, persistente Wahl."""
+def _garderobe(a, index=0):
+    """Jede Belohnung ansehen; Anlegen bleibt eine freiwillige Wahl."""
     from spiel.heldenoberflaeche import garderobe_oeffnen
     saison = SAISONEN[a.fest_fokus]
-    a.sammlung_fokus = festival_kostuem(saison)[0]
-    garderobe_oeffnen(a, rueckkehr="festival_detail", saisonal=True)
+    kostueme = festival_kostueme(saison)
+    if 0 <= index < len(kostueme):
+        a.sammlung_fokus = kostueme[index][0]
+        garderobe_oeffnen(a, rueckkehr="festival_detail", saisonal=True)
 
 
 def festival_taste(a, taste):
@@ -140,6 +146,8 @@ def festival_taste(a, taste):
             _etappe_starten(a)
         elif taste == pygame.K_k:
             _garderobe(a)
+        elif taste == pygame.K_l:
+            _garderobe(a, 1)
 
 
 def festival_klick(a, maus):
@@ -155,7 +163,13 @@ def festival_klick(a, maus):
     elif FEST_SPIELEN.collidepoint(maus):
         _etappe_starten(a)
     elif FEST_GARDEROBE.collidepoint(maus):
-        _garderobe(a)
+        kostueme = festival_kostueme(SAISONEN[a.fest_fokus])
+        if len(kostueme) == 1:
+            _garderobe(a)
+        elif FEST_GARDEROBE_ERSTE.collidepoint(maus):
+            _garderobe(a)
+        elif FEST_GARDEROBE_ZWEITE.collidepoint(maus):
+            _garderobe(a,1)
     else:
         for i, rect in enumerate(FEST_STUFEN_TASTEN):
             if rect.collidepoint(maus):
@@ -217,11 +231,12 @@ def _hub(a):
         _fit(d,b,_lokal(a,titel),(rect.centerx,rect.y+244),rect.w-24,18,WEISS,True)
         _fortschritt(a,pygame.Rect(rect.x+22,rect.y+267,rect.w-44,32),stand,farbe)
         _fit(d,b,_sprache(a,f"Etappen: {stand}/3",f"Stages: {stand}/3"),(rect.centerx,rect.y+318),rect.w-24,16,GRUEN if stand==3 else WEISS,True)
-        typ,name=festival_kostuem(saison)
-        _fit(d,b,_sprache(a,"Finale: exklusives Kostüm", "Finale: exclusive outfit"),(rect.centerx,rect.y+345),rect.w-20,15,GOLD,True)
-        _fit(d,b,t(f"figur.{typ}")+" · "+_lokal(a,name),(rect.centerx,rect.y+367),rect.w-20,15,WEISS,True)
+        kostueme=festival_kostueme(saison)
+        belohnungen = _sprache(a,"Finale: exklusives Kostüm", "Finale: exclusive outfit") if len(kostueme)==1 else _sprache(a,"Finale: zwei exklusive Kostüme", "Finale: two exclusive outfits")
+        _fit(d,b,belohnungen,(rect.centerx,rect.y+345),rect.w-20,15,GOLD,True)
+        for n,(typ,name) in enumerate(kostueme):
+            _fit(d,b,t(f"figur.{typ}")+" · "+_lokal(a,name),(rect.centerx,rect.y+367+18*n),rect.w-20,15,WEISS,True)
         d.taste(b,pygame.Rect(rect.x+13,rect.bottom-46,rect.width-26,33),_sprache(a,"Geschichte öffnen", "Open story"),a._hover(rect) or i==a.fest_fokus,groesse=18)
-    d.text(b,_sprache(a,"Alle Feste sind ohne Ablaufdatum spielbar. Keine Internetverbindung erforderlich.","All festivals are available without expiry. No internet connection is required."),(49,627),18,WEISS)
     d.taste(b,ZURUECK,t("menue.zurueck"),a._hover(ZURUECK),groesse=17)
 
 
@@ -254,9 +269,18 @@ def _detail(a):
     szenentext=_lokal(a,nachklang if stufe<=stand else auftakt) if stufe<=stand+1 else _sprache(a,"Schließe zuerst die vorige Etappe ab.","Complete the previous stage first.")
     d.text_umgebrochen(b,szenentext,(190,365),376,17,WEISS)
     pygame.draw.line(b,farbe,(65,503),(570,503),1)
-    belohnung=_sprache(a,"Kostüm freigeschaltet!", "Outfit unlocked!") if stand==3 else _sprache(a,"Finale: exklusives Kostüm", "Finale: exclusive outfit")
-    _fit(d,b,belohnung+" · "+_lokal(a,name),(65,511),505,18,GRUEN if stand==3 else GOLD)
-    d.taste(b,FEST_GARDEROBE,_sprache(a,"Kostüm ansehen / anlegen (K)","Preview / equip outfit (K)"),a._hover(FEST_GARDEROBE),groesse=17)
+    kostueme=festival_kostueme(saison)
+    if len(kostueme)==1:
+        belohnung=_sprache(a,"Kostüm freigeschaltet!", "Outfit unlocked!") if stand==3 else _sprache(a,"Finale: exklusives Kostüm", "Finale: exclusive outfit")
+        _fit(d,b,belohnung+" · "+_lokal(a,name),(65,511),505,18,GRUEN if stand==3 else GOLD)
+        d.taste(b,FEST_GARDEROBE,_sprache(a,"Kostüm ansehen / anlegen (K)","Preview / equip outfit (K)"),a._hover(FEST_GARDEROBE),groesse=17)
+    else:
+        belohnung = _sprache(a,"Zwei Kostüme freigeschaltet!", "Two outfits unlocked!") if stand==3 else _sprache(a,"Finale: zwei exklusive Kostüme", "Finale: two exclusive outfits")
+        _fit(d,b,belohnung,(65,511),505,18,GRUEN if stand==3 else GOLD)
+        for (figur, namen),r,taste in zip(kostueme,(FEST_GARDEROBE_ERSTE,FEST_GARDEROBE_ZWEITE),("K","L")):
+            d.taste(b,r,"",a._hover(r),groesse=17)
+            _fit(d,b,t(f"figur.{figur}")+f" ({taste})",(r.centerx,r.y+15),r.w-10,17,WEISS,True)
+            _fit(d,b,_lokal(a,namen),(r.centerx,r.y+34),r.w-10,14,GOLD,True)
     _fit(d,b,_sprache(a,"Wähle deine Etappe", "Choose your stage"),(625,119),609,23,farbe)
     for n,r in enumerate(FEST_STUFEN_TASTEN,1):
         fertig=n<=stand; frei=n<=stand+1

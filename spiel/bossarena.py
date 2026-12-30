@@ -22,7 +22,7 @@ NEBEL = (179, 213, 233)
 # Pixelkoordinaten, die Darstellung verändert keine Trefferlogik.
 BOSS_BRETT = pygame.Rect(43, 120, 512, 512)
 BOSS_PAUSE = pygame.Rect(1112, 28, 122, 48)
-BOSS_POWERUP_TASTEN = tuple(pygame.Rect(802+j*137, 550, 128, 62) for j in range(3))
+BOSS_POWERUP_TASTEN = tuple(pygame.Rect(802+j*103, 550, 99, 62) for j in range(4))
 BOSS_INFO = pygame.Rect(581, 118, 236, 423)
 BOSS_ZIELE = pygame.Rect(581, 550, 207, 150)
 BOSS_AUFTRITT_DAUER = .9
@@ -390,12 +390,12 @@ def _ziele_und_inventar(a, boss_lp):
 
     from spiel.anwendung import POWERUPS
     for j,(produkt,r) in enumerate(zip(POWERUPS,BOSS_POWERUP_TASTEN)):
-        aktiv = a._hover(r) or (a.hammer_zielauswahl and produkt=="hammer")
+        aktiv = a._hover(r) or (a.hammer_zielauswahl and produkt=="hammer") or (a.astralsegen_zielauswahl and produkt=="astralsegen")
         _rahmen(b,r,GOLDLICHT if aktiv else GOLD,aktiv)
-        d.powerup_symbol(b,pygame.Rect(r.x+8,r.y+12,38,38),produkt)
-        _text(d,b,t("powerup.kurz."+produkt),(r.x+49,r.y+12),13,WEISS,74)
+        d.powerup_symbol(b,pygame.Rect(r.x+7,r.y+7,30,30),produkt)
+        _text(d,b,t("powerup.kurz."+produkt),(r.x+41,r.y+11),13,WEISS,r.w-45)
         _text(d,b,f"{j+1}  ×{a.speicherung.daten['inventar'][produkt]}",
-              (r.x+49,r.y+35),14,GOLD,73)
+              (r.centerx-21,r.y+38),14,GOLD,r.w-14)
     if s.ziel_erreicht and not s.beendet and boss_lp<=0:
         r=a.abschluss_rechteck
         _rahmen(b,r,GOLDLICHT,not a.animation_laeuft,a.animation_laeuft)

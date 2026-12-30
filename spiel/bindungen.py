@@ -7,7 +7,7 @@ offline und unabhängig vom Kampfrang, von Gold, Uhrzeit und Talentpunkten.
 
 from dataclasses import dataclass
 from typing import Any
-from spiel.spielmodi import FESTIVAL_KOSTUEME, FESTIVAL_STUFEN, festival_fortschritt
+from spiel.spielmodi import SAISONEN, FESTIVAL_KOSTUEME, FESTIVAL_STUFEN, festival_fortschritt, festival_kostueme
 
 # Level bezeichnet das erste bereits freigeschaltete Level. Die anfängliche
 # Gruppe trifft man sofort, Ren und Akio vor Kapitel 4, Kai vor Kapitel 5.
@@ -355,7 +355,8 @@ def bindung_weg(daten: dict, typ: int) -> str:
 
 
 def kostuem_frei(daten: dict, typ: int) -> bool:
-    return bindung_stufe(daten, typ) >= KOSTUEM_STUFE
+    return _typ_gueltig(typ) and (bindung_stufe(daten, typ) >= KOSTUEM_STUFE or
+           (daten.get("entwicklerprofil") is True and daten.get("entwickler_designs") is True))
 
 
 def kostuem_aktiv(daten: dict, typ: int) -> bool:
@@ -363,14 +364,17 @@ def kostuem_aktiv(daten: dict, typ: int) -> bool:
 
 
 def kostuem_varianten(typ: int) -> tuple[str, ...]:
-    """Die saisonale vierte Variante gehört ausschließlich ihrem Gefährten."""
-    return KOSTUEM_VARIANTEN + tuple(f"festival_{saison}" for saison, (figur, _) in FESTIVAL_KOSTUEME.items() if figur == typ)
+    """Saisonkostüme sind eindeutig je Figur; bisherige IDs bleiben stabil."""
+    return KOSTUEM_VARIANTEN + tuple(f"festival_{saison}" for saison in SAISONEN
+            if any(figur == typ for figur, _ in festival_kostueme(saison)))
 
 
 def kostuem_verfuegbar(daten: dict, typ: int, variante: str) -> bool:
     """Die Garderobe liest die bereits vorhandenen Freischaltungen."""
     if not _typ_gueltig(typ) or variante not in kostuem_varianten(typ):
         return False
+    if daten.get("entwicklerprofil") is True and daten.get("entwickler_designs") is True:
+        return True  # reine kosmetische Testfreigabe; keine Fortschrittsmarker
     if variante.startswith("festival_"):
         return festival_fortschritt(daten, variante[9:]) == FESTIVAL_STUFEN
     if variante == "fest":
@@ -396,7 +400,12 @@ def aktives_kostuem(daten: dict, typ: int) -> str:
 def kostuem_bilddatei(typ: int, variante: str, gross: bool = False) -> str:
     """Alle Porträts wählen dieselbe Illustration für ein angelegtes Kostüm."""
     if isinstance(variante,str) and variante.startswith("festival_") and variante in kostuem_varianten(typ):
-        return f"festival_outfit_{variante[9:]}.jpg"
+        saison = variante[9:]
+        if FESTIVAL_KOSTUEME[saison][0] == typ:
+            return f"festival_outfit_{saison}.jpg"
+        # Die drei gelieferten Original-WebP-Dateien bleiben unverändert. Der
+        # Figurtyp ist Bestandteil des Dateinamens; keine alte Grafik ersetzen.
+        return f"festival_outfit_{saison}_{typ}.webp"
     if variante == "bindung":
         return f"bindung_{typ}.jpg"
     if variante == "fest":

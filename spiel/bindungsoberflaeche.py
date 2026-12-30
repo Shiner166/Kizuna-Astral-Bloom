@@ -13,6 +13,7 @@ from spiel.bindungen import (GEFAEHRTEN, ROMANTIK_TYPEN, KOSTUEM_STUFE,
     begegnung_level, begegnung_status, begegnung_aenderbar,
     bindung_stufe, bindung_weg, kostuem_frei, kostuem_aktiv,
     aktives_kostuem, kostuem_bilddatei)
+from spiel.bindungserzaehlung import Erzaehlzeile, erzaehlung
 from spiel.darstellung import BREITE, HOEHE, CYAN, GOLD, WEISS, FARBEN_FIGUREN
 
 # Gemeinsame Klick- und Zeichenkoordinaten, damit auch die Mausauflösung und
@@ -26,6 +27,7 @@ BINDUNG_SZENE = tuple(pygame.Rect(575, 190+65*i, 655, 59) for i in range(3))
 BINDUNG_VORSCHAU = pygame.Rect(578, 510, 284, 47)
 BINDUNG_KOSTUEM = pygame.Rect(874, 510, 352, 47)
 BINDUNG_WEITER = pygame.Rect(1017, 507, 208, 49)
+BINDUNG_VORHERIGE = pygame.Rect(1086, 143, 138, 32)
 BINDUNG_ANTWORT = tuple(pygame.Rect(579, 406+i*67, 646, 58) for i in range(2))
 
 _NACHT = (9, 24, 48)
@@ -167,9 +169,11 @@ class BindungsOberflaeche:
     def __init__(self, app, typ: int = 0, rueckkehr: str = "sammlung"):
         self.app = app
         self.typ = typ if type(typ) is int and 0 <= typ < 7 else 0
-        self.rueckkehr = rueckkehr if rueckkehr in ("sammlung","menue") else "sammlung"
+        self.rueckkehr = rueckkehr if rueckkehr in ("sammlung","menue","album") else "sammlung"
         self.szene: int | None = None
         self.abschnitt = 0
+        self.seite = 0
+        self.lesemodus = False
         self.antwort: int | None = None
         self.vorschau = False
         self.fokus = min(2, bindung_stufe(self.daten, self.typ))
@@ -219,14 +223,21 @@ class BindungsOberflaeche:
     def _sprache(self):
         self.app._sprache_wechseln("en" if self.app.sprache.sprache == "de" else "de")
 
+    def _szene_zuruecksetzen(self):
+        self.szene = None
+        self.abschnitt = 0
+        self.seite = 0
+        self.antwort = None
+        self.lesemodus = False
+        self.status = None
+        self.fehler = False
+
     def _zurueck(self):
         if self.szene is not None:
-            self.szene = None
-            self.abschnitt = 0
-            self.antwort = None
-            self.status = None
-            self.fehler = False
-            return
+            lesemodus = self.lesemodus
+            self._szene_zuruecksetzen()
+            if not lesemodus:
+                return
         self.app.sammlung_fokus = self.typ
         self.app.screen = self.rueckkehr
 
@@ -240,26 +251,97 @@ class BindungsOberflaeche:
                         f"Requires the previous moment and unlocked level {begegnung_level(self.typ,index)}.")
             return
         self.szene = index
+        self.app._charakter_ruf(self.typ, "begegnung")
         self.abschnitt = 0
+        self.seite = 0
         self.antwort = None
+        self.lesemodus = False
         self.vorschau = False
         self.status = None
         self.fehler = False
 
+    def erinnerung_oeffnen(self, index: int) -> bool:
+        """Abgeschlossenen Moment ausschließlich lesen, mit gespeicherter Antwort.
+
+        Das Album kann keine Bindungsstufe vergeben oder eine Beziehung ändern.
+        Nach Abschluss oder ESC kehrt man direkt zur aufrufenden Ansicht zurück.
+        """
+        if (self.szene is not None or type(index) is not int or not 0 <= index < 3
+                or begegnung_status(self.daten,self.typ,index) != "abgeschlossen"):
+            return False
+        self._beginne(index)
+        self.lesemodus = True
+        self.antwort = self.daten["bindungen"][str(self.typ)]["antworten"][index]
+        return True
+
+    def zeilen(self, abschnitt=None):
+        """Die vollständigen Sprecherzeilen eines Abschnitts (2 pro Leseseite)."""
+        if self.szene is None:
+            return ()
+        abschnitt = self.abschnitt if abschnitt is None else abschnitt
+        szene = GEFAEHRTEN[self.typ].begegnungen[self.szene]
+        text = erzaehlung(self.typ,self.szene)
+        regie = _AUSDRUCKSREGIE[self.typ][self.szene]
+        if abschnitt == 0:
+            return (Erzaehlzeile("erzaehlung",regie[0],szene.handlung),) + text.vor
+        if abschnitt == 1:
+            return (Erzaehlzeile("figur",regie[1],szene.dialog),)
+        antwort = self.antwort if self.antwort in (0,1) else 0
+        return ((Erzaehlzeile("figur",regie[2+antwort],szene.reaktionen[antwort]),)
+                + text.danach[antwort] + text.abschluss)
+
+    def seiten_anzahl(self, abschnitt=None) -> int:
+        """Reine Anzeigegröße, ohne Einfluss auf gespeicherten Fortschritt."""
+        anzahl = len(self.zeilen(abschnitt))
+        return (anzahl+1)//2
+
+    def aktuelle_zeilen(self):
+        return self.zeilen()[self.seite*2:self.seite*2+2]
+
+    def _vorherige(self):
+        if self.szene is None:
+            return
+        if self.seite > 0:
+            self.seite -= 1
+        elif self.abschnitt > 0:
+            self.abschnitt -= 1
+            self.seite = max(0,self.seiten_anzahl()-1)
+            if self.abschnitt == 1 and not self.lesemodus:
+                self.antwort = None
+        self.status = None
+        self.fehler = False
+
     def _antwort(self, index):
-        if self.szene is not None and self.abschnitt == 1 and index in (0,1):
+        if self.szene is not None and self.abschnitt == 1 and not self.lesemodus and index in (0,1):
             self.antwort = index
             self.abschnitt = 2
+            self.seite = 0
             self.status = None
             self.fehler = False
 
     def _weiter(self):
         if self.szene is None:
             return
+        if self.abschnitt == 1:
+            # In Erinnerungen wird die bereits gewählte Antwort gelesen. Im
+            # normalen Moment darf Enter niemals unbemerkt eine Wahl treffen.
+            if self.lesemodus:
+                self.abschnitt = 2
+                self.seite = 0
+            return
+        if self.seite + 1 < self.seiten_anzahl():
+            self.seite += 1
+            return
         if self.abschnitt == 0:
             self.abschnitt = 1
+            self.seite = 0
             return
         if self.abschnitt != 2 or self.antwort is None:
+            return
+        if self.lesemodus:
+            self._szene_zuruecksetzen()
+            self.app.sammlung_fokus = self.typ
+            self.app.screen = self.rueckkehr
             return
         vorher = bindung_stufe(self.daten,self.typ)
         aenderung = begegnung_aenderbar(self.daten,self.typ,self.szene,self.antwort)
@@ -271,9 +353,7 @@ class BindungsOberflaeche:
                         "Save failed. Bond unchanged. Try again.",True)
             return
         nachher = bindung_stufe(self.daten,self.typ)
-        self.szene = None
-        self.antwort = None
-        self.abschnitt = 0
+        self._szene_zuruecksetzen()
         self.fokus = min(2,nachher)
         if vorher < KOSTUEM_STUFE <= nachher:
             self.vorschau = True
@@ -313,7 +393,9 @@ class BindungsOberflaeche:
         elif BINDUNG_SPRACHE.collidepoint(maus):
             self._sprache()
         elif self.szene is not None:
-            if self.abschnitt == 1:
+            if BINDUNG_VORHERIGE.collidepoint(maus):
+                self._vorherige()
+            elif self.abschnitt == 1 and not self.lesemodus:
                 for i, r in enumerate(BINDUNG_ANTWORT):
                     if r.collidepoint(maus):
                         self._antwort(i)
@@ -340,7 +422,9 @@ class BindungsOberflaeche:
         elif taste == pygame.K_TAB:
             self._sprache()
         elif self.szene is not None:
-            if self.abschnitt == 1:
+            if taste in (pygame.K_LEFT, pygame.K_BACKSPACE):
+                self._vorherige()
+            elif self.abschnitt == 1 and not self.lesemodus:
                 # Keine Standardauswahl im romantischen Dialog: Die Entscheidung
                 # ist ausdrücklich per Maus oder einer der beiden Zahlentasten.
                 if taste in (pygame.K_1,pygame.K_KP1):
@@ -381,8 +465,13 @@ class BindungsOberflaeche:
         # Sie gehören zur erzählten Szene; außerhalb dieser zeigt das Bild nur
         # das gewählte Kostüm oder die freiwillige Vorschau des neuen Outfits.
         if self.szene is not None:
-            dateien = [ausdruck_datei(self.typ,self.szene,self.abschnitt,self.antwort),f"bindung_{self.typ}.jpg",
-                       f"aktion_{self.typ}.jpg"]
+            zeilen = self.aktuelle_zeilen()
+            # Die Mimik folgt der letzten Figurenzeile der sichtbaren Seite.
+            # Gibt es nur Erzähler- oder Spielertext, gilt dessen eigene Regie.
+            zeile = next((z for z in reversed(zeilen) if z.sprecher=="figur"),zeilen[-1])
+            motiv = (f"bindung_{self.typ}.jpg" if zeile.ausdruck == -1 else
+                     f"bindung_ausdruck_{self.typ}_{zeile.ausdruck}.jpg")
+            dateien = [motiv,f"bindung_{self.typ}.jpg",f"aktion_{self.typ}.jpg"]
         elif self.vorschau:
             dateien = [f"bindung_{self.typ}.jpg", f"aktion_{self.typ}.jpg"]
         else:
@@ -487,6 +576,20 @@ class BindungsOberflaeche:
             # innerhalb des Kartenrands und verdeckt keine Bedienflächen.
             _fit(d,b,self._t(self.status),(901,568),640,13,(255,151,151) if self.fehler else _GRUEN,True)
 
+    def _dialogzeile(self, zeile, y):
+        d,b=self._d,self._b
+        if zeile.sprecher == "figur":
+            name, farbe = self.name,self.farbe
+            textfarbe = WEISS
+        elif zeile.sprecher == "du":
+            name, farbe = self._l("Du","You"),CYAN
+            textfarbe = WEISS
+        else:
+            name, farbe = self._l("Astral Haven","Astral Haven"),_LEISE
+            textfarbe = (213,228,239)
+        _fit(d,b,name,(581,y),610,17,farbe)
+        _textblock(d,b,self._t(zeile.text),pygame.Rect(581,y+27,637,98),22,textfarbe)
+
     def _dialog(self):
         d,b=self._d,self._b
         r=BINDUNG_KARTE
@@ -494,43 +597,67 @@ class BindungsOberflaeche:
         replay=begegnung_status(self.daten,self.typ,self.szene)=="abgeschlossen"
         _rahmen(b,r,self.farbe)
         _fit(d,b,self._t(szene.titel),(576,110),650,30,_GOLDLICHT)
-        uebersicht=self._l("Erinnerung","Memory") if replay else self._l("Begegnung","Encounter")
-        if replay and self.szene==2 and self.typ in ROMANTIK_TYPEN:
-            uebersicht=self._l("Begegnung erneut erleben · Beziehungsauswahl ist änderbar",
-                                "Revisit encounter · relationship choice can be changed")
+        if self.lesemodus:
+            uebersicht=self._l("Album-Erinnerung · gespeicherte Wahl", "Album memory · saved choice")
+        elif replay and self.szene==2 and self.typ in ROMANTIK_TYPEN:
+            uebersicht=self._l("Erinnerung · Beziehungsauswahl ist änderbar",
+                                "Memory · relationship choice can be changed")
         else:
-            uebersicht+=f" {self.szene+1}/3"
-        _fit(d,b,uebersicht,(578,151),640,15,_LEISE)
+            uebersicht=(self._l("Erinnerung","Memory") if replay else self._l("Begegnung","Encounter"))+f" {self.szene+1}/3"
+        _fit(d,b,uebersicht,(578,151),499,15,_LEISE)
+        self._taste(BINDUNG_VORHERIGE,self._l("Vorige Seite","Previous page"),self.farbe,
+                    deaktiviert=self.abschnitt==0 and self.seite==0)
         pygame.draw.line(b,(105,163,193),(577,182),(1229,182),1)
-        for i in range(3):
-            punkt=pygame.Rect(578+i*84,190,76,6)
-            pygame.draw.rect(b,self.farbe if i<=self.abschnitt else (60,88,121),punkt,border_radius=3)
-        if self.abschnitt==0:
-            _fit(d,b,self._l("Astral Haven","Astral Haven"),(581,220),640,22,self.farbe)
-            _textblock(d,b,self._t(szene.handlung),pygame.Rect(581,262,641,155),26,WEISS)
-            unter=self._l("Lerne den Gefährten im Alltag kennen.","Get to know your companion in everyday life.")
-            _fit(d,b,unter,(582,474),630,16,_LEISE)
-            self._taste(BINDUNG_WEITER,self._l("Weiter (Enter)","Continue (Enter)"),self.farbe,primaer=True)
-        elif self.abschnitt==1:
+        # Feiner Gesamtfortschritt, unabhängig von Beziehungsstufen und Save.
+        teilseiten=tuple(self.seiten_anzahl(n) for n in range(3))
+        gesamt=sum(teilseiten)
+        nummer=sum(teilseiten[:self.abschnitt])+self.seite+1
+        for i in range(gesamt):
+            x1=578+i*649//gesamt
+            x2=578+(i+1)*649//gesamt-5
+            punkt=pygame.Rect(x1,190,x2-x1,6)
+            pygame.draw.rect(b,self.farbe if i<nummer else (60,88,121),punkt,border_radius=3)
+        seitenname=self._l(f"Seite {nummer} / {gesamt}",f"Page {nummer} / {gesamt}")
+        if self.abschnitt==1:
             _fit(d,b,self.name,(581,220),640,23,self.farbe)
             _textblock(d,b,self._t(szene.dialog),pygame.Rect(581,262,642,128),26,WEISS)
-            for i,r2 in enumerate(BINDUNG_ANTWORT):
-                self._taste(r2,f"{i+1}  ·  {self._t(szene.fragen[i])}",self.farbe,primaer=False)
-        else:
-            _fit(d,b,self.name,(581,220),640,23,self.farbe)
-            _textblock(d,b,self._t(szene.reaktionen[self.antwort]),pygame.Rect(581,265,641,155),27,WEISS)
-            if self.status:
-                _textblock(d,b,self._t(self.status),pygame.Rect(581,420,643,75),16,(255,145,145) if self.fehler else _GRUEN)
-            elif not replay:
-                _fit(d,b,self._l("Beim Abschluss wird dieser Moment gespeichert.",
-                                  "Finishing will save this moment."),(583,469),640,16,_LEISE)
-            elif self.szene==2 and self.typ in ROMANTIK_TYPEN:
-                _fit(d,b,self._l("Beim Abschluss gilt deine jetzige bewusste Auswahl.",
-                                  "Finishing confirms your present choice."),(583,469),640,16,_LEISE)
+            if self.lesemodus:
+                _fit(d,b,self._l("Deine gespeicherte Antwort","Your saved answer"),(581,404),640,16,_GRUEN)
+                karte=pygame.Rect(579,431,646,58)
+                _rahmen(b,karte,_GRUEN)
+                _fit(d,b,self._t(szene.fragen[self.antwort]),karte.center,karte.w-24,18,WEISS,True)
+                _fit(d,b,seitenname,(581,524),410,15,_LEISE)
+                self._taste(BINDUNG_WEITER,self._l("Weiter (Enter)","Continue (Enter)"),self.farbe,primaer=True)
             else:
-                _fit(d,b,self._l("Erinnerung – kein zusätzlicher Fortschritt.",
-                                  "Memory – no additional progress."),(583,469),640,16,_LEISE)
-            self._taste(BINDUNG_WEITER,self._l("Abschließen (Enter)","Finish (Enter)"),GOLD,primaer=True)
+                for i,r2 in enumerate(BINDUNG_ANTWORT):
+                    self._taste(r2,f"{i+1}  ·  {self._t(szene.fragen[i])}",self.farbe,primaer=False)
+                _fit(d,b,seitenname,(581,550),600,15,_LEISE)
+            return
+        for i,zeile in enumerate(self.aktuelle_zeilen()):
+            self._dialogzeile(zeile,220+i*136)
+        if len(self.aktuelle_zeilen())==2:
+            pygame.draw.line(b,(70,117,151),(581,346),(1221,346),1)
+        letzte=self.abschnitt==2 and self.seite+1>=teilseiten[2]
+        if self.status:
+            _textblock(d,b,self._t(self.status),pygame.Rect(581,510,425,50),15,(255,145,145) if self.fehler else _GRUEN)
+        else:
+            _fit(d,b,seitenname,(581,510),425,15,_LEISE)
+            if letzte:
+                if self.lesemodus:
+                    hinweis=self._l("Erinnerung · keine Änderungen","Memory · no changes")
+                elif not replay:
+                    hinweis=self._l("Abschluss speichert den Moment.","Finishing saves the moment.")
+                elif self.szene==2 and self.typ in ROMANTIK_TYPEN:
+                    hinweis=self._l("Abschluss bestätigt deine jetzige Wahl.","Finishing confirms your present choice.")
+                else:
+                    hinweis=self._l("Erinnerung · kein neuer Fortschritt","Memory · no further progress")
+                _fit(d,b,hinweis,(581,534),425,14,_LEISE)
+        if letzte:
+            beschriftung=(self._l("Zum Album (Enter)","To album (Enter)") if self.lesemodus and self.rueckkehr=="album"
+                           else self._l("Abschließen (Enter)","Finish (Enter)"))
+        else:
+            beschriftung=self._l("Weiter (Enter)","Continue (Enter)")
+        self._taste(BINDUNG_WEITER,beschriftung,GOLD if letzte else self.farbe,primaer=True)
 
     def zeichne(self):
         d,b=self._d,self._b

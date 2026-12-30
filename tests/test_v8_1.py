@@ -23,6 +23,7 @@ def app(tmp_path, monkeypatch):
     try:
         anwendung.name_eingabe = "Daniel"
         anwendung._profil_bestaetigen()
+        anwendung.speicherung.einstieg_abschliessen()
         anwendung._starte_level(1)
         if anwendung.screen == "narrativ":
             anwendung._tastendruck(pygame.K_ESCAPE)
@@ -31,7 +32,7 @@ def app(tmp_path, monkeypatch):
         # Aufrufprotokoll statt eines erfahrungsabhängigen Audio-Zeitvergleichs.
         tonaufrufe = []
         monkeypatch.setattr(anwendung.audio, "spiele", tonaufrufe.append)
-        monkeypatch.setattr(anwendung.audio, "stimme", lambda _: None)
+        monkeypatch.setattr(anwendung.audio, "stimme", lambda *args, **kwargs: None)
         yield anwendung, tonaufrufe
     finally:
         pygame.quit()
@@ -320,7 +321,7 @@ def test_neuer_spielzug_wartet_auch_auf_auslaufenden_spezialeffekt(app):
 def test_jede_kaskade_waehlt_genau_einen_stimmruf(app, monkeypatch):
     a, _ = app
     rufe = []
-    monkeypatch.setattr(a.audio, "stimme", rufe.append)
+    monkeypatch.setattr(a.audio, "stimme", lambda name, *args, **kwargs: rufe.append(name))
     for kaskade in (2, 3, 4):
         # Eine Kaskade mit einer Spezialkraft soll ihren Combo-Ruf behalten.
         schritt = _treffer(a, kaskade=kaskade)
@@ -482,11 +483,14 @@ def test_reduzierte_bewegung_behaelt_alle_kaskadenrufe(stimmkanal):
     _start(a, *schritte)
     assert not a.animationsschritte and not a.cutin_zeit
     assert not a.bildschirmeffekte.aktiv
-    assert kanal.gespielt == [a.audio.stimmen["combo2"]]
-    for name in ("combo3", "combo4"):
+    # Der finale Cast spielt pro Kaskade den individuellen Kampfruf.
+    erwartungen = [a.audio.figurenstimmen[a._spezialmotiv(s)[1], "combo"]
+                   for s in schritte if s.art == "treffer"]
+    assert kanal.gespielt == erwartungen[:1]
+    for index in range(1, len(erwartungen)):
         kanal.ende()
         _tick(a, .01)
-        assert kanal.gespielt[-1] is a.audio.stimmen[name]
+        assert kanal.gespielt == erwartungen[:index+1]
     assert not kanal.abgeschnitten
 
 

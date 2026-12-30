@@ -1,0 +1,170 @@
+[
+  {
+    "path": "assets/audio/voices/akio/greeting.wav",
+    "source": "Neuer Ordner/01_greeting akio.wav",
+    "duration_seconds": 1.195,
+    "sample_rate": 24000,
+    "channels": 1,
+    "sha256": "eecd46b2afa98259e41a5b4d137bd81636b7364147331b423ae4ad0fb49163de"
+  },
+  {
+    "path": "assets/audio/voices/akio/battle_cry.wav",
+    "source": "Neuer Ordner/02_battle_cry akio.wav",
+    "duration_seconds": 0.565,
+    "sample_rate": 24000,
+    "channels": 1,
+    "sha256": "57eaa989a83e5a7ed9f7d65817cfa85b0723e0c50488a3cff1236dfc0f8ba34f"
+  },
+  {
+    "path": "assets/audio/voices/akio/ultimate.wav",
+    "source": "assets/audio/voices/akio/ultimate.wav",
+    "duration_seconds": 2.325,
+    "sample_rate": 24000,
+    "channels": 1,
+    "sha256": "4959806a1e887172ce854389a8abe08cf206c4aefa500dfdec164a311735fb12"
+  },
+  {
+    "path": "assets/audio/voices/aoi/greeting.wav",
+    "source": "Neuer Ordner/01_greeting aoi.wav",
+    "duration_seconds": 0.864,
+    "sample_rate": 24000,
+    "channels": 1,
+    "sha256": "6c6fa0742ad54c6e7b1062da8cfec7eb284cc7b4e93639658d5cb47e941078dc"
+  },
+  {
+    "path": "assets/audio/voices/aoi/battle_cry.wav",
+    "source": "Neuer Ordner/02_battle_cry aoi.wav",
+    "duration_seconds": 0.757,
+    "sample_rate": 24000,
+    "channels": 1,
+    "sha256": "4778510c05041477ee9c05ff047975a24a58ca59fc946a17f743da27fd8bbab4"
+  },
+  {
+    "path": "assets/audio/voices/aoi/ultimate.wav",
+    "source": "assets/audio/voices/aoi/ultimate.wav",
+    "duration_seconds": 2.027,
+    "sample_rate": 24000,
+    "channels": 1,
+    "sha256": "0aed14e313b25d58006c975123c65f3d23b70853a134c8014dac599c2b986dc7"
+  },
+  {
+    "path": "assets/audio/voices/hana/greeting.wav",
+    "source": "Neuer Ordner/01_greeting hana.wav",
+    "duration_seconds": 2.325,
+    "sample_rate": 24000,
+    "channels": 1,
+    "sha256": "7e63ad8f82cbf2706487d606165f7505901934794962e1a3e75369c375bf0bc0"
+  },
+  {
+    "path": "assets/audio/voices/hana/battle_cry.wav",
+    "source": "Neuer Ordner/02_battle_cry hana.wav",
+    "duration_seconds": 0.597,
+    "sample_rate": 24000,
+    "channels": 1,
+    "sha256": "8744a8267e99425f4e1692d3e12067e90b7fc5eb02c1b40880b924d1fc4bcfe0"
+  },
+  {
+    "path": "assets/audio/voices/hana/ultimate.wav",
+    "source": "assets/audio/voices/hana/ultimate.wav",
+    "duration_seconds": 1.728,
+    "sample_rate": 24000,
+    "channels": 1,
+    "sha256": "98f36f93b0bc94e899e57dd5ecb8e5772187208f17b0589d98ea1340108490a1"
+  },
+  {
+    "path": "assets/audio/voices/kai/greeting.wav",
+    "source": "Neuer Ordner/01_greeting kai.wav",
+    "duration_seconds": 2.069,
+    "sample_rate": 24000,
+    "channels": 1,
+    "sha256": "5016d46e6588aa9afc245670278bc048d9f38c5e9b00ad40fbd743c5513cd280"
+  },
+  {
+    "path": "assets/audio/voices/kai/battle_cry.wav",
+    "source": "Neuer Ordner/02_battle_cry kai.wav",
+    "duration_seconds": 1.611,
+    "sample_rate": 24000,
+    "channels": 1,
+    "sha256": "d03d75fcb7b4880882ec2e7bb3da0464380bc8549b3af60463b06b7ca65a8477"
+  },
+  {
+    "path": "assets/audio/voices/kai/ultimate.wav",
+    "source": "assets/audio/voices/kai/ultimate.wav",
+    "duration_seconds": 1.813,
+    "sample_rate": 24000,
+    "channels": 1,
+    "sha256": "0f65eba7bbb2ecee61b312227007a63d7541bb4604d38a08096c3161fcd6a3c7"
+  },
+  {
+    "path": "assets/audio/voices/luna/greeting.wav",
+    "source": "Neuer Ordner/01_greeting luna.wav",
+    "duration_seconds": 2.101,
+    "sample_rate": 24000,
+    "channels": 1,
+    "sha256": "80ff847d07a651cf4291e289273b38d3de9cee34c19fbdc68bfc5af05c5438eb"
+  },
+  {
+    "path": "assets/audio/voices/luna/battle_cry.wav",
+    "source": "Neuer Ordner/02_battle_cry luna.wav",
+    "duration_seconds": 1.045,
+    "sample_rate": 24000,
+    "channels": 1,
+    "sha256": "ccde3814e8fb52a1b966fe1ffd9edcb77fa7c28333c7b6f9896f298aacd74485"
+  },
+  {
+    "path": "assets/audio/voices/luna/ultimate.wav",
+    "source": "Neuer Ordner/03_ultimate_A_power luna.wav",
+    "duration_seconds": 2.123,
+    "sample_rate": 24000,
+    "channels": 1,
+    "sha256": "50ab2b3a2d4723f2cc04686cac583b0a27fe02e81d30de45c200c7c519ee9a78"
+  },
+  {
+    "path": "assets/audio/voices/ren/greeting.wav",
+    "source": "Neuer Ordner/C_greeting ren.wav",
+    "duration_seconds": 2.187,
+    "sample_rate": 24000,
+    "channels": 1,
+    "sha256": "fe7f048a2f1b1de9a315d31d4b985cb045642850789c43546b85d5b05f04961d"
+  },
+  {
+    "path": "assets/audio/voices/ren/battle_cry.wav",
+    "source": "Neuer Ordner/C_battle_cry ren.wav",
+    "duration_seconds": 1.28,
+    "sample_rate": 24000,
+    "channels": 1,
+    "sha256": "c9b414edc96280247d1edb5c45eccf725c2872e24d4d2b00862b55425f5e8e1f"
+  },
+  {
+    "path": "assets/audio/voices/ren/ultimate.wav",
+    "source": "assets/audio/voices/ren/ultimate.wav",
+    "duration_seconds": 1.792,
+    "sample_rate": 24000,
+    "channels": 1,
+    "sha256": "4d3fd8c82e606c09242c8c2db9df8abe3d26dfc27b5bb5f1d64f8002cd3c1ae0"
+  },
+  {
+    "path": "assets/audio/voices/yuki/greeting.wav",
+    "source": "Neuer Ordner/01_greeting yuki.wav",
+    "duration_seconds": 1.408,
+    "sample_rate": 24000,
+    "channels": 1,
+    "sha256": "ca31cb94424dc993e17a0d6f7547ba89e237ad43447a6ab5d8a1c70ab2e123c3"
+  },
+  {
+    "path": "assets/audio/voices/yuki/battle_cry.wav",
+    "source": "Neuer Ordner/02_battle_cry yuki.wav",
+    "duration_seconds": 1.003,
+    "sample_rate": 24000,
+    "channels": 1,
+    "sha256": "34c7b2c86de1002336da884e86641efec5f93372ff22d3066eac0c6c1ca1db81"
+  },
+  {
+    "path": "assets/audio/voices/yuki/ultimate.wav",
+    "source": "assets/audio/voices/yuki/ultimate.wav",
+    "duration_seconds": 2.037,
+    "sample_rate": 24000,
+    "channels": 1,
+    "sha256": "576f05db4e14a26281adb2d1cb09fa3ff6856dd96ac2af1e5ab05652dd126673"
+  }
+]

@@ -279,13 +279,13 @@ def zeichne_helden(a):
     # duplizierter Name. Der vorhandene Text stammt aus der Spielwelt.
     d.text_umgebrochen(b, a.narrativ.menuezeile(typ), (54,202), 488, 18, WEISS)
     pygame.draw.line(b, (113,151,179), (56,267), (545,267), 1)
-    # Kampf-EP und die neue erzählerische Bindungsstufe sind unabhängige Werte.
+    # Charakter-EP und die erzählerische Bindungsstufe sind unabhängige Werte.
     _fit(d,b,t("sammlung.band",xp=xp),(55,279),345,20,GOLD)
     _fit(d,b,t("profil.rang",stufe=stufe),(490,292),106,20,WEISS,True)
     balken = pygame.Rect(55, 313, 490, 10)
     d.fortschrittsbalken(b,balken,stand/ziel,farbe)
-    _fit(d,b,f"{stand}/{ziel} XP",(55,329),196,15,_MOND)
-    _fit(d,b,t("sammlung.rahmen",name=t("rahmen."+str(rahmen_stufe(xp)))),(405,338),278,15,_MOND,True)
+    _fit(d,b,t("sammlung.rangfortschritt",stand=stand,ziel=ziel),(55,329),242,15,_MOND)
+    _fit(d,b,t("sammlung.rahmen",name=t("rahmen."+str(rahmen_stufe(xp)))),(425,338),234,14,_MOND,True)
     _fit(d,b,t("talent.aktiv_hilfe"),(55,351),490,13,_MOND)
     _taste(a, HELDEN_TALENT, t("talent.titel"), "talent", GOLD, True,
            zweite_zeile=t("talent.punkte",punkte=talentpunkte(daten,typ)))
@@ -391,7 +391,7 @@ def _garderobe_name(a, variante):
     if variante == "fest":
         return _sprache(a, "Festtagskostüm", "Festival outfit")
     if variante.startswith("festival_"):
-        return _sprache(a, *festival_kostuem(variante[9:])[1])
+        return _sprache(a, *festival_kostuem(variante[9:], a.sammlung_fokus)[1])
     return GEFAEHRTEN[a.sammlung_fokus].kostuem[0 if a.sprache.sprache == "de" else 1]
 
 
@@ -408,7 +408,14 @@ def _garderobe_saison_zeichnen(a, variante):
     rand = (121,237,181) if aktiv else GOLD
     bildr = pygame.Rect(83,155,440,440)
     _rahmen(b,bildr.inflate(14,14),rand,True)
-    if not d.ausschnitt(b,kostuem_bilddatei(typ,variante,gross=True),bildr):
+    datei = kostuem_bilddatei(typ,variante,gross=True)
+    original = d._originalbild(datei)
+    if original is not None and datei.endswith(".webp"):
+        # Das neue hochformatige Kostüm vollständig und unverzerrt zeigen.
+        bildgroesse = original.get_rect().fit(bildr)
+        bildgroesse.center = bildr.center
+        d.bild(b,datei,bildgroesse)
+    elif not d.ausschnitt(b,datei,bildr):
         d.portraet(b,bildr,typ,reduziert=True,standardkleidung=True)
     pygame.draw.rect(b,rand,bildr,2)
     if not frei:
@@ -418,7 +425,10 @@ def _garderobe_saison_zeichnen(a, variante):
     _fit(d,b,_sprache(a,"Saisonkollektion · exklusiv", "Seasonal collection · exclusive"),(568,173),614,21,GOLD)
     _fit(d,b,_garderobe_name(a,variante),(568,212),614,36,farbe)
     _fit(d,b,t("saison."+saison),(568,263),614,22,WEISS)
-    d.text_umgebrochen(b,_sprache(a,"Schließe alle drei Etappen dieses Festes ab, um das individuelle Kostüm dauerhaft zu erhalten. Es ist rein kosmetisch und jederzeit wechselbar.","Complete all three stages of this festival to unlock this unique outfit permanently. It is cosmetic only and can be changed anytime."),(568,310),613,21,WEISS)
+    hinweis = (_sprache(a,"Für dieses Entwicklerprofil kosmetisch freigeschaltet. Die Festetappen und ihre Belohnungen bleiben unverändert.","Cosmetically unlocked for this developer profile. Festival stages and rewards are unchanged.")
+               if daten.get("entwickler_designs") and stand < 3 else
+               _sprache(a,"Schließe alle drei Etappen dieses Festes ab, um das individuelle Kostüm dauerhaft zu erhalten. Es ist rein kosmetisch und jederzeit wechselbar.","Complete all three stages of this festival to unlock this unique outfit permanently. It is cosmetic only and can be changed anytime."))
+    d.text_umgebrochen(b,hinweis,(568,310),613,21,WEISS)
     d.fortschrittsbalken(b,pygame.Rect(568,414,614,13),stand/3,farbe)
     _fit(d,b,_sprache(a,f"Etappen abgeschlossen: {stand}/3",f"Stages completed: {stand}/3"),(568,441),614,18,WEISS)
     status = _sprache(a,"Angelegt","Equipped") if aktiv else _sprache(a,"Freigeschaltet","Unlocked") if frei else _sprache(a,"Noch gesperrt","Still locked")
@@ -494,7 +504,10 @@ def zeichne_garderobe(a):
         if variante == "standard":
             status = _sprache(a,"Immer verfügbar","Always available")
         elif variante == "fest":
-            status = _sprache(a,"Freigeschaltet durch Kampf-EP","Unlocked through combat XP") if frei else _sprache(a,"Ab 90 Kampf-EP","Requires 90 combat XP")
+            if frei and daten.get("entwickler_designs") and daten["figuren_xp"][str(typ)] < 90:
+                status = _sprache(a,"Entwicklerfreigabe","Developer unlock")
+            else:
+                status = _sprache(a,"Freigeschaltet durch Charakter-EP","Unlocked through character XP") if frei else _sprache(a,"Ab 90 Charakter-EP","Requires 90 character XP")
         else:
             status = _sprache(a,"Individuelles Bindungskostüm","Signature bond outfit") if frei else _sprache(a,"Nach 2 gemeinsamen Momenten","After 2 shared moments")
         _fit(d,b,status,(rect.centerx,rect.y+397),rect.w-28,16,_MOND,True)

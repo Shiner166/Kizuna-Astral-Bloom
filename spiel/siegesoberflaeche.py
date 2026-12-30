@@ -19,6 +19,71 @@ STERN_START, STERN_ABSTAND = .24, .45
 ERGEBNIS_ANIMATION = 2.45
 STERN_MITTEN = ((744, 156), (906, 144), (1068, 156))
 
+# Gleiche Drehrichtung für alle Spielmodi. In den Boss-Slots bleiben die
+# bereits bekannten Wächter-Motive enthalten; diese erscheinen nie nach
+# einem gewöhnlichen Level. Neue Feierszenen funktionieren in jeder Welt.
+SIEG_BILDFOLGE = ("sieg_normal.jpg", "sieg_aurora.jpg", "sieg_wald.jpg",
+                  "sieg_jubel.jpg", "sieg_sternennacht.jpg")
+BOSS_SIEG_BILDFOLGE = ("sieg_boss.jpg", "sieg_aurora.jpg", "sieg_boss.jpg",
+                       "sieg_jubel.jpg", "sieg_sternennacht.jpg")
+
+
+class SiegesbildRotation:
+    """Reihum wählen, ohne Bildwiederholung nach einem Moduswechsel."""
+    def __init__(self, start=0):
+        self.naechstes = start % len(SIEG_BILDFOLGE)
+        self.letztes = None
+
+    def waehle(self, boss, ladbar):
+        folge = BOSS_SIEG_BILDFOLGE if boss else SIEG_BILDFOLGE
+        ersatz = None
+        for i in range(len(folge)):
+            index = (self.naechstes + i) % len(folge)
+            datei = folge[index]
+            if not ladbar(datei):
+                continue
+            if datei == self.letztes:
+                # Nur wiederholen, falls überhaupt kein anderes Bild mehr
+                # geladen werden kann (z. B. unvollständiges Medienpaket).
+                if ersatz is None:
+                    ersatz = (index, datei)
+                continue
+            ersatz = (index, datei)
+            break
+        if ersatz is None:
+            return None
+        index, datei = ersatz
+        self.naechstes = (index + 1) % len(folge)
+        self.letztes = datei
+        return datei
+
+
+def waehle_siegesbild(a):
+    """Am echten Abschluss einmalig wählen, niemals beim Zeichnen.
+
+    Die vorhandenen gespeicherten Tages-Siege und Festival-Prämienmarker
+    geben beim Neustart einen Startversatz. Bei normalen Siegen am selben
+    Tag läuft die Folge so auch nach einem Neustart weiter; ungespeicherte
+    Wiederholungen in Zusatzmodi zählen innerhalb der laufenden Sitzung.
+    Kein neuer Spielstand-Schlüssel oder zusätzlicher Speicherzugriff.
+    """
+    s = a.spiel
+    if s is None or not s.gewonnen:
+        return None
+    rotation = getattr(a, "_siegesbild_rotation", None)
+    if rotation is None:
+        daten = a.speicherung.daten
+        # Der Abschluss wurde bereits gespeichert. Mit -1 beginnt der
+        # erste reguläre Sieg mit Bild 0, der zweite mit Bild 1 usw.
+        siege = daten.get("tagesmissionen", {}).get("siege", 0)
+        feste = len(daten.get("festival_belohnt", ()))
+        start = max(0, siege + feste - 1)
+        rotation = a._siegesbild_rotation = SiegesbildRotation(start)
+    return rotation.waehle(
+        bool(s.hueter_max),
+        lambda datei: a.darstellung._originalbild(datei) is not None
+    )
+
 
 @dataclass(frozen=True)
 class ErgebnisFortschritt:
@@ -28,6 +93,7 @@ class ErgebnisFortschritt:
     bestwert: int = 0
     neuer_rekord: bool = False
     gespeichert: bool = True
+    bilddatei: str | None = None
 
     @property
     def xp_gewinn(self):
@@ -237,7 +303,10 @@ def _symbol(b,art,mitte):
 def _kulisse(a,boss,gewonnen):
     d,b=a.darstellung,a.zeichenflaeche
     s=a.spiel
-    datei="sieg_boss.jpg" if boss else ("sieg_wald.jpg" if (a.level_nummer//4)%2 else "sieg_normal.jpg")
+    # Das Motiv gehört zur unveränderlichen Abschluss-Momentaufnahme.
+    # Nur ältere oder unvollständige Medienpakete brauchen den Rückfall.
+    datei = a.ergebnis_fortschritt.bilddatei or (
+        "sieg_boss.jpg" if boss else "sieg_normal.jpg")
     if not gewonnen or not (d.ausschnitt(b,datei,pygame.Rect(0,0,BREITE,HOEHE)) or
                              d.ausschnitt(b,"sieg_normal.jpg",pygame.Rect(0,0,BREITE,HOEHE))):
         d.hintergrund(b,a.zeit,a.reduziert,s.level.hintergrund)
@@ -358,7 +427,7 @@ def zeichne_ergebnis(a):
     xp=stand.xp_vor+round(stand.xp_gewinn*_weich((zeit-1.10)/1.25))
     stufe,fort,maximal=rang(xp)
     _fit(d,b,t("ergebnis.rang",stufe=stufe),(712,471),303,20,WEISS)
-    _fit(d,b,"+"+_zahl(a,xp-stand.xp_vor)+" XP",(1160,471),170,22,CYAN)
+    _fit(d,b,"+"+_zahl(a,xp-stand.xp_vor)+(" EP" if a.sprache.sprache=="de" else " XP"),(1160,471),170,22,CYAN)
     balken=pygame.Rect(570,491,671,17)
     pygame.draw.rect(b,(12,37,66),balken,border_radius=8)
     d.fortschrittsbalken(b,balken,fort/maximal,CYAN)
@@ -372,14 +441,20 @@ def zeichne_ergebnis(a):
     folge=naechstes_level(a)
     if s.level.modus=="festival" and gewonnen and stand.gespeichert:
         from spiel.festivaloberflaeche import FEST_GESCHICHTEN
-        from spiel.spielmodi import SAISONEN, festival_kostuem, festival_fortschritt
+        from spiel.spielmodi import SAISONEN, festival_kostueme, festival_fortschritt
         saison=s.level.saison
         stufe=s.level.festival_stufe or 1
         lang=int(a.sprache.sprache!="de")
         nachklang=FEST_GESCHICHTEN[SAISONEN.index(saison)][stufe-1][2][lang]
         if stufe==3 and festival_fortschritt(a.speicherung.daten,saison)==3:
-            _,namen=festival_kostuem(saison)
-            titel=t("ergebnis.festival_kostuem",name=namen[lang]) if a.abschluss_belohnung>0 else t("ergebnis.festival_fertig")
+            kostueme=festival_kostueme(saison)
+            if a.abschluss_belohnung<=0:
+                titel=t("ergebnis.festival_fertig")
+            elif len(kostueme)==1:
+                titel=t("ergebnis.festival_kostuem",name=kostueme[0][1][lang])
+            else:
+                namen=" & ".join(n[lang] for _,n in kostueme)
+                titel=("Zwei Kostüme freigeschaltet: " if lang==0 else "Two outfits unlocked: ")+namen
             _fit(d,b,titel,(r.centerx,r.y+19),r.w-22,19,GOLD)
             d.text_umgebrochen(b,nachklang,(r.x+12,r.y+36),r.w-24,14,WEISS)
         else:

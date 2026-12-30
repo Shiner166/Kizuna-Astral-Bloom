@@ -59,11 +59,15 @@ def _menue_icon(b,i,x,y,c):
             w=j*math.tau/8;pygame.draw.line(b,c,(x+math.cos(w)*10,y+math.sin(w)*10),(x+math.cos(w)*14,y+math.sin(w)*14),3)
     elif i==7:
         _diamant(b,(x,y),12,c,False);_diamant(b,(x,y),5,c)
-    elif i in (10,11):
+    elif i==12:
+        pygame.draw.circle(b,c,(x,y),12,2)
+        pygame.draw.polygon(b,c,[(x+6,y-8),(x+3,y+3),(x-7,y+8),(x-3,y-3)],1)
+        pygame.draw.circle(b,c,(x,y),2)
+    elif i in (10,11,13):
         pygame.draw.rect(b,c,(x-12,y-11,24,22),2,border_radius=3)
         pygame.draw.line(b,c,(x,y-10),(x,y+10),2)
         for dy in (-5,1,7):pygame.draw.line(b,c,(x+3,y+dy),(x+8,y+dy),1)
-        if i==10:_diamant(b,(x-6,y-2),4,c)
+        if i in (10,13):_diamant(b,(x-6,y-2),4,c)
     elif i==9:
         pygame.draw.rect(b,c,(x-11,y-3,22,15),2);pygame.draw.polygon(b,c,[(x-14,y-3),(x,y-15),(x+14,y-3)],2);pygame.draw.rect(b,c,(x-3,y+3,6,9),2)
     else:

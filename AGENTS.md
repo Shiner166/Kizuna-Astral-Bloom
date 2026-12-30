@@ -73,3 +73,17 @@ Start aus der Quelle: Python 3.12 verwenden, Abhängigkeiten über
 `python -m pip install -r requirements.txt` installieren und das Spiel mit
 `python main.py` starten. Ein Portable-Starter wird derzeit nicht veröffentlicht.
 Vor einem Update bestehende Spielstände sichern.
+
+## Verbindliche Charakter- und Kostümegestaltung (Daniel, v10.5)
+
+- Gesichter, Frisuren, Augenfarben, Persönlichkeit und charakteristische
+  Silhouetten bleiben über alle Illustrationen hinweg erkennbar. Je nach
+  Szene variieren Mimik, Blickrichtung, Körpersprache und Komposition.
+- Bei **neuen Kostümen** bewusst verschiedene Farbwelten je Figur anbieten.
+  Elementfarben dürfen wiederkehren, sind aber keine Pflicht. Beispielsweise
+  Luna in einem sommerlichen meerblauen oder elfenbeinfarbenen Outfit statt
+  erneut Lila; Hana auch in Salbeigrün, Mint oder Champagner statt nur Rosa.
+  Unterschiede in Schnitt, Stoff, Accessoires und Stimmung gehören dazu.
+- Bestehende von Daniel bestätigte Kostüme nicht nachträglich austauschen.
+  Die Hauptgeschichte nutzt unabhängig von der Garderobe die kanonischen
+  Standardkostüme mit variabler Mimik. Keine automatischen Outfitwechsel.

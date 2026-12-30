@@ -1,0 +1,118 @@
+{
+  "aoi": {
+    "quelle": "aoi.mp3",
+    "sha256": "91d72d403f3c8f0be5e01fae5f61b4f5f3a9788d191fb6eb5877de6c75288add",
+    "abschnitte": [
+      {
+        "datei": "aoi_gruss.ogg",
+        "start": 0.2,
+        "ende": 2.99,
+        "dauer": 2.79,
+        "skript": "大丈夫、私がそばにいるよ。"
+      },
+      {
+        "datei": "aoi_auswahl.ogg",
+        "start": 3.1,
+        "ende": 4.84,
+        "dauer": 1.74,
+        "skript": "一緒に頑張ろうね。"
+      },
+      {
+        "datei": "aoi_spezial.ogg",
+        "start": 4.91,
+        "ende": 6.18,
+        "dauer": 1.27,
+        "skript": "みんなを守る！"
+      },
+      {
+        "datei": "aoi_sieg.ogg",
+        "start": 6.3,
+        "ende": 7.53,
+        "dauer": 1.23,
+        "skript": "やったね！"
+      }
+    ]
+  },
+  "hana": {
+    "quelle": "hana.mp3",
+    "sha256": "759a6e71d1a08de4b80b8e59b3a2a677c26e476ed0f5a576a459fd770599e51c",
+    "abschnitte": [
+      {
+        "datei": "hana_combo.ogg",
+        "start": 0.2,
+        "ende": 2.54,
+        "dauer": 2.34,
+        "skript": "わあ！すごいね！"
+      },
+      {
+        "datei": "hana_spezial.ogg",
+        "start": 2.59,
+        "ende": 3.89,
+        "dauer": 1.3,
+        "skript": "いっくよー！"
+      },
+      {
+        "datei": "hana_niederlage.ogg",
+        "start": 3.94,
+        "ende": 5.94,
+        "dauer": 2.0,
+        "skript": "うう、惜しかったね。"
+      },
+      {
+        "datei": "hana_sieg.ogg",
+        "start": 5.99,
+        "ende": 7.1,
+        "dauer": 1.11,
+        "skript": "やったー！"
+      }
+    ]
+  },
+  "ren": {
+    "quelle": "ren.mp3",
+    "sha256": "c3e388980b3d348cc66fd8bd1b1344ba88f5a303f385270ce888517d34b8b6df",
+    "abschnitte": [
+      {
+        "datei": "ren_boss.ogg",
+        "start": 0.22,
+        "ende": 1.26,
+        "dauer": 1.04,
+        "skript": "俺が守る。"
+      },
+      {
+        "datei": "ren_spezial.ogg",
+        "start": 1.35,
+        "ende": 2.3,
+        "dauer": 0.95,
+        "skript": "任せろ！"
+      },
+      {
+        "datei": "ren_auswahl.ogg",
+        "start": 2.47,
+        "ende": 3.27,
+        "dauer": 0.8,
+        "skript": "いくぞ！"
+      },
+      {
+        "datei": "ren_ultimate.ogg",
+        "start": 3.34,
+        "ende": 5.0,
+        "dauer": 1.66,
+        "skript": "これで終わりだ！"
+      },
+      {
+        "datei": "ren_gruss.ogg",
+        "start": 5.49,
+        "ende": 7.69,
+        "dauer": 2.2,
+        "skript": "大丈夫、俺がいる。"
+      },
+      {
+        "datei": "ren_sieg.ogg",
+        "start": 7.91,
+        "ende": 9.5,
+        "dauer": 1.59,
+        "skript": "俺たちの勝ちだ！"
+      }
+    ]
+  }
+}

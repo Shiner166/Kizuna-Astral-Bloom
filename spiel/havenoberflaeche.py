@@ -13,9 +13,11 @@ from spiel.ausbau import GEBAEUDE, RESSOURCEN, bau_status
 from spiel.darstellung import BREITE, HOEHE, CYAN, GOLD, WEISS, FARBEN_FIGUREN
 from spiel.fortschritt import rang, spieler_xp, statis, rahmen_stufe
 from spiel.havenatmosphaere import havenatmosphaere, himmel_zeichnen, wetter_zeichnen, lichtschein
+from spiel.haven_25d import (zeichne_tiefenbuehne, wasser_zeichnen, astrallicht_zeichnen,
+    insel_punkt, insel_rechteck, INSEL_X, INSEL_Y, INSEL_BEREICH)
 from spiel.bindungen import begegnung_level, begegnung_verfuegbar, bindung_stufe, GEFAEHRTEN
 
-# Die 12 Indizes bleiben gegenüber dem bisherigen Hauptmenü unverändert.
+# Die bisherigen zwölf Indizes bleiben unverändert; neue Bereiche folgen.
 MENUE_TASTEN = (
     pygame.Rect(898, 622, 366, 82),  # Abenteuer fortsetzen
     pygame.Rect(16, 119, 165, 54),   # Weltenkarte
@@ -25,27 +27,31 @@ MENUE_TASTEN = (
     pygame.Rect(1099, 241, 165, 54), # Bestenliste
     pygame.Rect(1099, 302, 165, 54), # Einstellungen
     pygame.Rect(1099, 180, 165, 54), # Spielmodi
-    pygame.Rect(1099, 363, 165, 54), # Beenden
+    pygame.Rect(1099, 548, 165, 54), # Beenden (unterster Menüpunkt)
     pygame.Rect(550, 622, 330, 82),  # Stadt verwalten
     pygame.Rect(16, 241, 165, 54),   # Astral-Akademie (Unterricht)
     pygame.Rect(16, 363, 165, 54),   # Archiv
+    pygame.Rect(1099, 363, 165, 54), # Expeditionen
+    pygame.Rect(1099, 424, 165, 54), # Erinnerungsalbum
 )
 MENUE_SCHLUESSEL = (
     "menue.start", "menue.weltkarte", "menue.sammlung", "menue.missionen_kurz",
     "menue.shop", "menue.bestliste", "menue.einstellungen", "modus.titel",
     "menue.beenden", "menue.stadt", "menue.akademie", "menue.archiv",
+    "menue.expeditionen", "menue.album",
 )
 HAVEN_PROFIL_TASTE = pygame.Rect(16, 12, 322, 76)
 HAVEN_SPRACHE_TASTE = pygame.Rect(1110, 30, 124, 42)
 # Anker in der bestehenden Reihenfolge: Rathaus, Heiligtum, Schmiede,
 # Bibliothek, Markt, Akademie. Die Stadtansicht erhält denselben Index.
-HAVEN_ANKER = ((642, 236), (642, 530), (1010, 236),
-              (1010, 530), (302, 530), (302, 236))
-HAVEN_GEBAEUDE_TASTEN = tuple(pygame.Rect(x-88, y-144, 176, 179)
-                             for x,y in HAVEN_ANKER)
+_HAVEN_ANKER_ORIGINAL = ((642, 236), (642, 530), (1010, 236),
+                         (1010, 530), (302, 530), (302, 236))
+HAVEN_ANKER = tuple(insel_punkt(x,y) for x,y in _HAVEN_ANKER_ORIGINAL)
+HAVEN_GEBAEUDE_TASTEN = tuple(insel_rechteck(pygame.Rect(x-88, y-144, 176, 179))
+                             for x,y in _HAVEN_ANKER_ORIGINAL)
 # Jeder Gefährte bleibt mit seinem Bild auch beim sanften Umherwandern in
 # seiner festen Klickzone; die UI braucht keine nachlaufende Kollisionslogik.
-HAVEN_HELDEN_TASTEN = tuple((pygame.Rect(x-43, y-80, 86, 104), typ)
+HAVEN_HELDEN_TASTEN = tuple((insel_rechteck(pygame.Rect(x-43, y-80, 86, 104)), typ)
                            for typ,(x,y) in enumerate(((435,480),(445,223),(507,362),
                                                        (635,362),(781,362),(824,225),(840,482))))
 HAVEN_EXTRA = ()
@@ -163,9 +169,9 @@ def _kopf(a):
     xp=spieler_xp(daten); stufe,stand,ziel=rang(xp)
     name=daten.get("spielername") or _lokal(a,"Abenteurer","Adventurer")
     _fit(d,b,name,(r.x+82,r.y+7),21,WEISS,r.w-109)
-    d.text(b,t("profil.rang",stufe=stufe),(r.x+82,r.y+35),14,GOLD)
+    d.text(b,t("profil.spielerrang",stufe=stufe),(r.x+82,r.y+35),14,GOLD)
     d.fortschrittsbalken(b,pygame.Rect(r.x+82,r.y+58,150,7),stand/ziel,farbe)
-    _fit(d,b,f"{stand}/{ziel} XP",(r.x+242,r.y+51),12,_LEISE,72)
+    _fit(d,b,f"{stand}/{ziel} "+_lokal(a,"EP","XP"),(r.x+242,r.y+51),12,_LEISE,72)
     # Ein kleines Stiftsymbol signalisiert das vorhandene Profilmenü.
     pygame.draw.line(b,GOLD,(r.right-24,r.y+18),(r.right-14,r.y+8),3)
     pygame.draw.line(b,GOLD,(r.right-24,r.y+18),(r.right-27,r.y+21),1)
@@ -195,13 +201,13 @@ def _stadtlicht(a, atmos):
         phase=(t*.36+j/3)%1
         rx=round(34+77*phase); ry=round(10+19*phase)
         pygame.draw.ellipse(schicht,(139,246,255,round(95*(1-phase))),
-                            (640-rx,356-ry,rx*2,ry*2),2)
+                            insel_rechteck(pygame.Rect(640-rx,356-ry,rx*2,ry*2)),2)
     for j in range(17):
         phase=(t*(.22+.04*(j%3))+j*.131)%1
         x=round(640+math.sin(j*2.7+t*.65)*46*phase)
         y=round(352-88*phase)
         alpha=round(150*math.sin(phase*math.pi))
-        pygame.draw.circle(schicht,(178,252,255,alpha),(x,y),1+j%2)
+        pygame.draw.circle(schicht,(178,252,255,alpha),insel_punkt(x,y),1+j%2)
     # Sanfte ruhige Blüten auch bei klarem Wetter; der eigentliche Wind
     # (und Regen) kommt aus dem unabhängigen Atmosphärensystem.
     for j in range(18):
@@ -218,6 +224,7 @@ def _gebaeudebild(d, index, stufe):
     if original is None:
         return None
     max_w,max_h=((138,126),(146,132),(156,139),(172,144))[stufe]
+    max_w,max_h=round(max_w*INSEL_X),int(max_h*INSEL_Y)
     w,h=original.get_size();mass=min(max_w/w,max_h/h)
     bild=pygame.transform.smoothscale(original,(max(1,round(w*mass)),max(1,round(h*mass))))
     if not stufe:
@@ -324,6 +331,22 @@ def _gebaeude_magie(b, index, stufe, rect, atmos):
         lichtschein(b,farbe,(x,y),(12,14),puls)
 
 
+@lru_cache(maxsize=12)
+def _bauschatten(stufe, farbe, aktiv):
+    """Weicher Bodenschatten statt einer künstlich grauen Plattform."""
+    schatten=pygame.Surface((127,38),pygame.SRCALPHA)
+    staerke=76 if stufe else 24
+    for i in range(10,0,-1):
+        mass=i/10
+        w=round(124*mass); h=round(32*mass)
+        alpha=round(staerke*(1-mass**2.0))
+        pygame.draw.ellipse(schatten,(5,26,47,alpha),
+                            (63-w//2,19-h//2,w,h))
+    if aktiv:
+        pygame.draw.ellipse(schatten,(*farbe,175),(3,4,121,30),1)
+    return schatten
+
+
 def _gebaeude(a, atmos):
     d,b,t=a.darstellung,a.zeichenflaeche,a.uebersetzung
     stadt=a.speicherung.daten["stadt"]
@@ -331,10 +354,8 @@ def _gebaeude(a, atmos):
         stufe=stadt["gebaeude"][k];aktiv=a._hover(klick)
         bereit=bau_status(stadt,k) in ("stadt.bauen","stadt.ausbauen")
         farbe=GOLD if aktiv or bereit else CYAN if stufe else _RAND
-        sockel=pygame.Surface((172,46),pygame.SRCALPHA)
-        pygame.draw.ellipse(sockel,(4,34,61,106 if stufe else 39),(4,7,164,34))
-        pygame.draw.ellipse(sockel,(*farbe,185 if aktiv or bereit else 100),(4,7,164,34),2 if aktiv else 1)
-        b.blit(sockel,(x-86,y-28))
+        # Kontakt-Schatten und dezente Randmarkierung auf dem Baumotiv.
+        b.blit(_bauschatten(stufe,farbe,aktiv or bereit),(x-63,y-20))
         bild=_gebaeudebild(d,i,stufe)
         if bild is not None:
             br=bild.get_rect(midbottom=(x,y))
@@ -343,26 +364,26 @@ def _gebaeude(a, atmos):
             _gebaeude_magie(b,i,stufe,br,atmos)
         else:
             # Robust bei fehlenden Medien: ein deutliches Baulotsymbol bleibt.
-            _diamant(b,x,y-54,24,farbe,False)
-            pygame.draw.line(b,farbe,(x-10,y-54),(x+10,y-54),3)
-            pygame.draw.line(b,farbe,(x,y-64),(x,y-44),3)
+            _diamant(b,x,y-45,19,farbe,False)
+            pygame.draw.line(b,farbe,(x-8,y-45),(x+8,y-45),2)
+            pygame.draw.line(b,farbe,(x,y-53),(x,y-37),2)
         if stufe and not a.reduziert:
             for j in range(stufe*3):
                 phase=(a.zeit*.24+j*.119)%1
-                px=x-54+(j*37)%109;py=round(y-13-102*phase)
+                px=x-40+(j*37)%81;py=round(y-11-84*phase)
                 pygame.draw.circle(b,(255,228,159),(px,py),1 if j%3 else 2)
-        r=pygame.Rect(x-86,y+1,172,33);_panel(b,r,farbe,aktiv)
-        _fit(d,b,t("stadt.name."+k),(x,y+11),14,WEISS,156,True)
+        r=pygame.Rect(x-64,y+1,128,27);_panel(b,r,farbe,aktiv)
+        _fit(d,b,t("stadt.name."+k),(x,y+9),14,WEISS,116,True)
         if not stufe:
-            _fit(d,b,_lokal(a,"Bauplatz","Building plot"),(x,y+25),11,_LEISE,148,True)
+            _fit(d,b,_lokal(a,"Bauplatz","Building plot"),(x,y+21),11,_LEISE,108,True)
             # Nur wenn genau dieser Bau möglich ist, erscheint ein Plus.
             if bereit:
                 _diamant(b,r.right-13,r.y+10,7,GOLD)
-                d.text(b,"+",(r.right-13,r.y+10),12,_NACHT,True)
+                d.text(b,"+",(r.right-10,r.y+8),11,_NACHT,True)
         else:
             for j in range(3):
-                _diamant(b,x-11+j*11,y+25,4,GOLD if j<stufe else (89,113,139),j<stufe)
-            _fit(d,b,str(stufe)+"/3",(r.right-21,r.y+24),11,GOLD,37,True)
+                _diamant(b,x-9+j*9,y+21,3,GOLD if j<stufe else (89,113,139),j<stufe)
+            _fit(d,b,str(stufe)+"/3",(r.right-18,r.y+21),11,GOLD,26,True)
             if bereit:
                 _diamant(b,r.x+12,r.y+25,5,_GRUEN)
 
@@ -383,7 +404,7 @@ def _chibi(d, typ):
     rahmen=rahmen.inflate(10,10).clip(zelle.get_rect())
     bild=zelle.subsurface(rahmen).copy();w,h=bild.get_size()
     # Genügend Platz für eine kurze Patrouille innerhalb der festen Klickzone.
-    max_w,max_h=(56,65) if typ in (1,5) else (66,73)
+    max_w,max_h=(42,54) if typ in (1,5) else (50,61)
     mass=min(max_w/w,max_h/h)
     return pygame.transform.smoothscale(bild,(max(1,round(w*mass)),max(1,round(h*mass))))
 
@@ -402,7 +423,7 @@ def _chibi_pose(typ, klick, bildgroesse, zeit, bewegt):
     amplitude=(1.,.51,.83,.68,1.,.83,1.)[typ]
     phase=zeit*rhythmus+typ*1.17
     if not bewegt:
-        return klick.centerx, klick.y+79, False
+        return klick.centerx, klick.y+round(klick.h*79/104), False
     dx=round(math.sin(phase)*max_dx*amplitude)
     if typ==0: dy=round(2*math.cos(phase*1.8))
     elif typ==1: dy=round(.8*math.sin(zeit*1.6))
@@ -411,7 +432,7 @@ def _chibi_pose(typ, klick, bildgroesse, zeit, bewegt):
     elif typ==4: dy=round(2*math.sin(zeit*3.6))
     elif typ==5: dy=round(math.sin(zeit*2.15))
     else: dy=-round(4*abs(math.sin(zeit*4.3)))
-    fuss=min(klick.bottom-22,max(klick.y+h+1,klick.y+79+dy))
+    fuss=min(klick.bottom-18,max(klick.y+h+1,klick.y+round(klick.h*79/104)+dy))
     # Ein kurzer Richtungswechsel auf dem eigenen Platz beim Umkehren.
     drehen=typ in (0,2,4,5,6) and math.cos(phase)<0
     return klick.centerx+dx,fuss,drehen
@@ -423,25 +444,25 @@ def _gefaehrten(a, atmos):
     for r,typ in HAVEN_HELDEN_TASTEN:
         aktiv=a._hover(r);farbe=FARBEN_FIGUREN[typ]
         bild=_chibi(d,typ)
-        x,fuss,drehen=_chibi_pose(typ,r,bild.get_size() if bild else (58,66),atmos.zeit,atmos.bewegung)
-        schatten=pygame.Surface((66,18),pygame.SRCALPHA)
-        pygame.draw.ellipse(schatten,(5,25,48,105),(3,3,60,12))
+        x,fuss,drehen=_chibi_pose(typ,r,bild.get_size() if bild else (44,54),atmos.zeit,atmos.bewegung)
+        schatten=pygame.Surface((50,15),pygame.SRCALPHA)
+        pygame.draw.ellipse(schatten,(5,25,48,105),(3,3,44,10))
         if aktiv or typ==avatar:
-            pygame.draw.ellipse(schatten,(*farbe,225),(0,0,66,18),2)
-        b.blit(schatten,(x-33,fuss-8))
+            pygame.draw.ellipse(schatten,(*farbe,225),(0,0,50,15),2)
+        b.blit(schatten,(x-25,fuss-7))
         if bild is not None:
             # Interaktive Gefährten bleiben erkennbar, auch im Nachtlicht.
-            ton=tuple(min(255,round((c+(255-c)*.22*atmos.nacht)/8)*8) for c in atmos.ton)
+            ton=tuple(min(255,round((c+(255-c)*.39*atmos.nacht)/8)*8) for c in atmos.ton)
             b.blit(_getoentes_bild(bild,ton,drehen),(x-bild.get_width()//2,fuss-bild.get_height()))
         else:
             # Ein tatsächlich vorhandenes Originalportrait ist der sichere Rückfall.
-            br=pygame.Rect(x-29,fuss-66,58,58)
+            br=pygame.Rect(x-22,fuss-54,44,44)
             _panel(b,br.inflate(6,6),farbe,aktiv)
             d.portraet(b,br,typ,a.zeit,reduziert=a.reduziert)
         if aktiv or typ==avatar:
-            nr=pygame.Rect(r.x+3,r.bottom-23,r.w-6,21)
+            nr=pygame.Rect(r.x+2,r.bottom-18,r.w-4,17)
             _panel(b,nr,farbe,aktiv)
-            _fit(d,b,t("figur."+str(typ)),nr.center,13,WEISS,nr.w-8,True)
+            _fit(d,b,t("figur."+str(typ)),nr.center,12,WEISS,nr.w-8,True)
 
 
 def _navigation(a):
@@ -451,13 +472,20 @@ def _navigation(a):
     titel=pygame.Rect(16,93,165,21)
     _panel(b,titel,GOLD)
     _fit(d,b,t("stadt.titel").upper(),titel.center,13,GOLD,titel.w-14,True)
-    for i in (1,2,10,4,11,3,7,5,6,8):
+    for i in (1,2,10,4,11,3,7,5,6,12,13,8):
         r=MENUE_TASTEN[i];aktiv=(i==a.fokus or a._hover(r))
         akzent=GOLD if aktiv or i in (1,10) else _RAND
         _panel(b,r,akzent,aktiv)
         pygame.draw.circle(b,(14,48,84),(r.x+25,r.centery),18)
         pygame.draw.circle(b,akzent,(r.x+25,r.centery),18,1)
         _menue_icon(b,i,r.x+25,r.centery,akzent)
+        if i==12:
+            # Abholbereite Expeditionen sind direkt im Haven erkennbar.
+            from spiel.expeditionen import expedition_bereit
+            bereit=sum(expedition_bereit(a.speicherung.daten,k) for k in range(7))
+            if bereit:
+                pygame.draw.circle(b,(116,231,173),(r.x+39,r.y+10),8)
+                d.text(b,str(bereit),(r.x+39,r.y+10),12,(7,36,55),True)
         text=t(MENUE_SCHLUESSEL[i])
         # Längere Beschriftungen bewusst auf zwei Zeilen statt winziger Schrift.
         breite=r.w-53;groesse=16
@@ -587,9 +615,14 @@ def zeichne_hauptmenue(a):
     d.zeit=a.zeit;d.reduziert=a.reduziert
     atmos=havenatmosphaere(a.zeit,a.reduziert)
     b.fill(_NACHT)
-    if not d.bild(b,"stadt.jpg",_SZENE):
+    tiefe=zeichne_tiefenbuehne(a,atmos)
+    if not tiefe:
         d.hintergrund(b,a.zeit,a.reduziert,"himmel")
-    himmel_zeichnen(b,atmos)
+        d.bild(b,"stadt.jpg",INSEL_BEREICH)
+        himmel_zeichnen(b,atmos)
+    if tiefe:
+        wasser_zeichnen(b,atmos)
+        astrallicht_zeichnen(b,atmos)
     # Gedämpfte obere und untere Kante lassen die Szene zwischen den HUDs frei.
     b.blit(_randverlauf(BREITE,114,True),(0,0))
     b.blit(_randverlauf(BREITE,145,False),(0,HOEHE-145))

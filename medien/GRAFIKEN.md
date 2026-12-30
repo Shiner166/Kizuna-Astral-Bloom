@@ -117,3 +117,110 @@ Alle Motive gehören zur eigenen KIZUNA-Welt und sind offline enthalten.
   prozedural erzeugt. Bühnen- und Kapitelwerte bleiben live gerenderte UI.
 
 Alle neuen Grafiken sind im Quellcode-Archiv für die Offline-Nutzung enthalten.
+
+### Version 10.5 – Erinnerungsalbum
+
+`grafiken/album_0.jpg` bis `grafiken/album_4.jpg`: fünf originale
+Kapitelabschluss-Illustrationen, mit ImageGen aus den bereits für KIZUNA
+erstellten Charakterreferenzen und Szenenbeschreibungen entwickelt.
+Die ersten vier Bilder stammen aus einer vierteiligen Komposition, exakt
+in Einzelbilder getrennt; das Finale ist eine separate Illustration.
+Keine externen Spielfiguren oder fremden Spielgrafiken, keine Änderungen
+der bisherigen Charakter- oder Kostümbilder.
+
+`grafiken/andenken_0.jpg` bis `grafiken/andenken_6.jpg`:
+eigene Expeditions-Andenken, in einem achtteiligen Icon-Atlas mit ImageGen
+auf Basis der im Code definierten sieben Gegenstände erstellt. Sieben
+verwendete Bildzellen einzeln getrennt; die achte Reserve bleibt ungenutzt.
+
+## Version 10.6 – Starlight Beginnings
+
+- 21 individuelle Begegnungsmotive `begegnung_{typ}_{idx}.jpg` aus drei
+  eigenen ImageGen-Atlanten; die Figuren behalten Identität und unterscheiden
+  sich in Pose, Mimik und Szenenumgebung.
+- `astralsegen.jpg`: eigenes ImageGen-Inventarsymbol für den neuen Booster.
+- Drei vom Projektinhaber gelieferte saisonale Porträts (Aoi Sommer, Yuki
+  Halloween, Ren Weihnachten) als separate 864 × 1152 WebP-Dateien
+  (`festival_outfit_sommer_0.webp`, `festival_outfit_herbst_1.webp`,
+  `festival_outfit_winter_4.webp`), byteidentische Originaldaten erhalten.
+  Laufzeit-Ausschnitte für kleine Avatare, keine Bearbeitung der gelieferten Dateien.
+- `kino_aoi_lotus.jpg` und `kino_aoi_augen.jpg`: zwei neue 1672 × 941 ImageGen-Originalmotive für Aois filmische
+  Gezeitenkrone. Kamera-, Blüten-, Wasser- und Lichteffekte entstehen
+  zeitbasiert im 2D-Spielrenderer.
+
+## Version 10.6.1 – Aoi Cinematic 3.0
+
+- `kino_aoi_v3_buehne.jpg`: charakterfreie, originale ImageGen-Wasserbühne.
+- `kino_aoi_v3_pose_0.png`, `kino_aoi_v3_pose_1.png`, `kino_aoi_v3_pose_2.png`: drei originale freigestellte Keyposes (Energie sammeln, Krone erheben, Vorwärtsstoß) mit konsistentem kanonischem Aoi-Design.
+- `kino_aoi_v3_bluete.png`, `kino_aoi_v3_krone.png` und `kino_aoi_v3_welle.png`: separat bewegte transparente Magieebenen aus ImageGen. Bestehende Augen-/Lotusmotive bleiben erhalten. Alle Bewegungs- und Lichtschichten werden zur Laufzeit komponiert; keine fremden Spielgrafiken.
+
+## Version 10.6.2 – Aoi Cinematic 4.0: Depth Trial
+
+Vier zusätzliche ImageGen-Originalmotive mit der bisherigen Aoi-3.0-Bühne bzw. Welle als Referenz. Alle bestehenden Grafiken wurden beibehalten; keine externen Spielgrafiken:
+- `kino_aoi_v4_fern.jpg` (1672 × 941): fernes Wasserpalast-Panorama, verlustarm als JPEG exportiert.
+- `kino_aoi_v4_mitte.png` (1145 × 1374): freigestellte schwebende Portalinsel mit Wasserfällen und transparenter Torbogenöffnung.
+- `kino_aoi_v4_vorn.png` (887 × 1774): freigestellter naher geschmückter Marmorpfeiler.
+- `kino_aoi_v4_tropfen.png` (512 × 512): freigestellter magischer Wassertropfen, für ressourcenschonende Projektion skaliert.
+Die PNG-Dateien besitzen echte Alphakanäle; die Bühnenpositionen und Bewegungen werden erst im Spielrenderer berechnet. Die drei vorhandenen Aoi-Posebilder und die Augenaufnahme werden weiterverwendet.
+
+
+## Version 10.7 – Astral Ascendants
+
+24 zusätzliche, ausschließlich für KIZUNA erzeugte Grafiken: je zwei
+freigestellte Original-Keyposes, eine eigene 16:9-Kulisse und eine eigene
+freigestellte Magietextur für Yuki (1),
+Hana (2), Luna (3), Ren (4), Kai (5) und Akio (6).
+ImageGen-Erzeugung mit den kanonischen Porträts/Ultimates als Referenz.
+Die beiden Posen je Figur wurden aus separat arrangierten, transparenten
+Sprite-Sheets mechanisch extrahiert, mit echtem Alphakanal und Sicherheitsrand.
+Die Kulissen wurden in JPEG gespeichert. Bestehende Grafikdateien,
+einschließlich Aois Kino 3.0/4.0 und aller Garderoben, blieben erhalten.
+Dateien: `kino_held_{typ}_pose_0.png`, `kino_held_{typ}_pose_1.png`,
+`kino_held_{typ}_buehne.jpg`, `kino_held_{typ}_vfx.png`. Die sechs
+VFX-Originale (Kristall, Blütenblatt, Eklipse, Klingenhieb, Ranke, Phönix)
+wurden in zwei zusätzlichen transparenten ImageGen-Bögen erstellt und
+mechanisch einzeln extrahiert. Szenentitel, Effekte, Augen-Cutin,
+Perspektive und Animationsbewegungen entstehen erst im Spielrenderer.
+
+Das separate japanische Titel-Fontsubset `medien/schriften/Kizuna-AscendantTitle.otf`
+ist aus dem lokal vorhandenen Noto Serif CJK JP Bold (Adobe, SIL OFL 1.1)
+generiert und umbenannt; Lizenz liegt daneben in OFL-AscendantTitle.txt.
+Aois bisherige Schriftdatei wurde nicht verändert.
+
+
+## Version 10.8 – Astral Harmony / Phoenix Flight
+
+Vier eigene, transparente Phönix-Flugposen, mit dem vorhandenen
+Akio-Phönix (`kino_held_6_vfx.png`) als ImageGen-Referenz in einem
+konsistenten 2×2-Atlas erzeugt und mechanisch einzeln extrahiert:
+`kino_akio_phoenix_0.png` (Flügel oben), `_1.png` (ausgebreitet),
+`_2.png` (Abwärtsschlag), `_3.png` (Zwischenpose).
+Alle vier RGBA-Dateien besitzen dieselbe 887 × 444 px große Bildfläche
+und transparente Ränder. Die ursprüngliche Phönix-Textur bleibt erhalten.
+Flug, Tiefenposition und die zeitbasierte Bildfolge werden im Spiel
+berechnet; kein vorgerendertes Video.
+
+
+Drei weitere eigenständige ImageGen-Siegesillustrationen (1672 × 941 px)
+auf Basis unserer bestehenden Heldendesigns: `sieg_aurora.jpg` (Aoi/Kai),
+`sieg_jubel.jpg` (Hana/Luna), `sieg_sternennacht.jpg` (Ren/Yuki/Akio).
+Die Bildmotive enthalten keine fremden Figuren oder Marken. Ergebniswerte,
+Sterne und Schaltflächen werden im echten Spiel darüber gezeichnet.
+
+Das japanische Credits-Fontsubset `schriften/Kizuna-VoiceCredits.otf`
+entstammt Noto Sans CJK JP Regular (Adobe, SIL OFL 1.1); mit neuem Namen,
+Lizenz neben der Schrift, nur die tatsächlich benötigten Zeichen.
+
+
+## Version 10.9 – Living Astral World: Depth Trial
+
+Drei neue eigenständige ImageGen-Szenenebenen für Astral Haven:
+`grafiken/haven_tiefe_himmel.png` (weitläufiges Himmelsreich mit
+schwebenden Inseln und türkisfarbenen Lichtakzenten),
+`grafiken/haven_tiefe_insel.png` (freigestellter, illustrierter Stadtboden
+mit den sechs aus der ursprünglichen Stadtansicht bekannten Bauplätzen),
+`grafiken/haven_tiefe_wolken.png` (transparente vordere Wolken).
+Die drei Ebenen werden vom Pygame-Renderer mit zeit- und mausabhängiger
+Parallaxbewegung kombiniert. Die bereits vorhandenen Gebäude- und
+Gefährtensprites werden weiterhin aus dem tatsächlichen Profil gezeichnet.
+Keine externen Spielfiguren oder wiederverwendeten fremden Spielkulissen.

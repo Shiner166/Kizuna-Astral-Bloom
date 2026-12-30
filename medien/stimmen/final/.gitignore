@@ -1,0 +1,4 @@
+# Private, vom Projektinhaber bereitgestellte WAVs.
+# Erst nach Prüfung der Weitergaberechte öffentlich veröffentlichen.
+# Bereits verfolgte Dateien müssen vor einer Veröffentlichung separat entfernt werden.
+/assets/audio/voices/*/*.wav

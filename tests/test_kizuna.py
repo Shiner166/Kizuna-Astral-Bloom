@@ -109,6 +109,7 @@ def test_ui_und_animationen(tmp_path, monkeypatch):
                 app.screen=screen
                 app._rendern()
         app.screen="menue"
+        app.speicherung.einstieg_abschliessen()
         app._mausklick(MENUE_TASTEN[0].center)
         _erzaehlszene_schliessen(app)
         assert app.screen == "spiel" and app.tutorial_sichtbar
@@ -250,6 +251,7 @@ def test_bildschirmeffekte_alle_kraefte_und_pause(tmp_path, monkeypatch):
     app=Anwendung()
     try:
         app.name_eingabe="Daniel";app._profil_bestaetigen()
+        app.speicherung.einstieg_abschliessen()
         app._starte_level(1);_erzaehlszene_schliessen(app);app.tutorial_sichtbar=False
         for art in PALETTEN:
             for erzeugt in (True,False):
@@ -458,6 +460,7 @@ def test_v5_wischzug(tmp_path,monkeypatch):
     monkeypatch.setenv("LOCALAPPDATA",str(tmp_path))
     app=Anwendung()
     try:
+        app.speicherung.einstieg_abschliessen()
         app._starte_level(1);_erzaehlszene_schliessen(app);app.tutorial_sichtbar=False
         erste,zweite=app.spiel.feld.legale_zuege()[0]
         def mitte(pos):

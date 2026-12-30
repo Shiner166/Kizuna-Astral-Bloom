@@ -1,0 +1,37 @@
+{
+  "akio": {
+    "greeting": "assets/audio/voices/akio/greeting.wav",
+    "battle_cry": "assets/audio/voices/akio/battle_cry.wav",
+    "ultimate": "assets/audio/voices/akio/ultimate.wav"
+  },
+  "aoi": {
+    "greeting": "assets/audio/voices/aoi/greeting.wav",
+    "battle_cry": "assets/audio/voices/aoi/battle_cry.wav",
+    "ultimate": "assets/audio/voices/aoi/ultimate.wav"
+  },
+  "hana": {
+    "greeting": "assets/audio/voices/hana/greeting.wav",
+    "battle_cry": "assets/audio/voices/hana/battle_cry.wav",
+    "ultimate": "assets/audio/voices/hana/ultimate.wav"
+  },
+  "kai": {
+    "greeting": "assets/audio/voices/kai/greeting.wav",
+    "battle_cry": "assets/audio/voices/kai/battle_cry.wav",
+    "ultimate": "assets/audio/voices/kai/ultimate.wav"
+  },
+  "luna": {
+    "greeting": "assets/audio/voices/luna/greeting.wav",
+    "battle_cry": "assets/audio/voices/luna/battle_cry.wav",
+    "ultimate": "assets/audio/voices/luna/ultimate.wav"
+  },
+  "ren": {
+    "greeting": "assets/audio/voices/ren/greeting.wav",
+    "battle_cry": "assets/audio/voices/ren/battle_cry.wav",
+    "ultimate": "assets/audio/voices/ren/ultimate.wav"
+  },
+  "yuki": {
+    "greeting": "assets/audio/voices/yuki/greeting.wav",
+    "battle_cry": "assets/audio/voices/yuki/battle_cry.wav",
+    "ultimate": "assets/audio/voices/yuki/ultimate.wav"
+  }
+}

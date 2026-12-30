@@ -16,7 +16,7 @@ from spiel.speicherung import POWERUPS
 
 
 NORMAL_PAUSE = pygame.Rect(1112, 28, 122, 48)
-NORMAL_POWERUP_TASTEN = tuple(pygame.Rect(898 + j * 117, 576, 112, 62) for j in range(3))
+NORMAL_POWERUP_TASTEN = tuple(pygame.Rect(898 + j * 88, 576, 84, 62) for j in range(4))
 NORMAL_ABSCHLUSS = pygame.Rect(898, 478, 351, 44)
 _LINKS = pygame.Rect(12, 476, 331, 184)
 _RECHTS = pygame.Rect(894, 96, 369, 470)
@@ -285,11 +285,11 @@ def _inventar(a):
         return
     for i,(produkt,r) in enumerate(zip(POWERUPS,NORMAL_POWERUP_TASTEN)):
         anzahl=a.speicherung.daten["inventar"][produkt]
-        aktiv=a._hover(r) or (a.hammer_zielauswahl and produkt=="hammer")
+        aktiv=a._hover(r) or (a.hammer_zielauswahl and produkt=="hammer") or (a.astralsegen_zielauswahl and produkt=="astralsegen")
         _rahmen(b,r,CYAN if aktiv else GOLD,aktiv)
-        d.powerup_symbol(b,pygame.Rect(r.x+7,r.y+13,36,36),produkt)
-        _fit(d,b,t("powerup.kurz."+produkt),(r.x+46,r.y+8),r.w-51,13,WEISS)
-        _fit(d,b,f"{i+1}  ×{anzahl}",(r.x+46,r.y+34),r.w-51,15,GOLD)
+        d.powerup_symbol(b,pygame.Rect(r.x+6,r.y+7,27,27),produkt)
+        _fit(d,b,t("powerup.kurz."+produkt),(r.x+36,r.y+10),r.w-40,13,WEISS)
+        _fit(d,b,f"{i+1}  ×{anzahl}",(r.centerx-21,r.y+38),r.w-12,15,GOLD)
 
 
 def zeichne_kampf(a):

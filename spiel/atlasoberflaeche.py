@@ -207,7 +207,7 @@ def _kopf(a, daten, stats):
     d.portraet(b,portr,avatar,reduziert=True)
     pygame.draw.rect(b,GOLD,portr,2,border_radius=9)
     stufe, xp, ziel = rang(spieler_xp(daten))
-    _text(d,b,t("profil.rang",stufe=stufe),pygame.Rect(596,21,174,18),14,GOLD)
+    _text(d,b,t("profil.spielerrang",stufe=stufe),pygame.Rect(596,21,174,18),14,GOLD)
     _text(d,b,daten["spielername"] or ("Spieler" if de else "Player"),pygame.Rect(596,38,190,20),16,WEISS)
     d.fortschrittsbalken(b,pygame.Rect(596,62,165,7),xp/ziel,GOLD)
     # Nur die realen Ressourcen; keine Attrappen für Energie oder Währungen.

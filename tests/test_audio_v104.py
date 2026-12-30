@@ -48,17 +48,30 @@ def test_festmusik_unabhaengige_schleifen(audio):
     assert audio.musik_aktuell == STARTWELT
 
 
-def test_sieben_ultimates_eigene_stimmen_und_klangsignaturen(audio):
-    """Keine der sieben Kräfte ist nur ein Duplikat oder der generische Ruf."""
+def test_sechs_ultimates_eigene_stimmen_und_sieben_klangsignaturen(audio):
+    """Sechs japanische Einzelrufe sowie sieben unverwechselbare Effekte."""
     stimmen = []
     effekte = []
     for name in ULTIMATE_RUFE:
-        assert name in audio.stimmen and name in audio.toene
-        assert .5 <= audio.stimmen[name].get_length() <= 3.
+        assert name in audio.toene
         assert .5 <= audio.toene[name].get_length() <= 1.5
-        stimmen.append(hashlib.sha256(audio.stimmen[name].get_raw()).digest())
         effekte.append(hashlib.sha256(audio.toene[name].get_raw()).digest())
-    assert len(set(stimmen)) == len(set(effekte)) == 7
+        pfad = pfad_zu_ressource("medien", "stimmen", "standard", name + ".ogg")
+        if name == "ultimate_4":
+            # Rens alte englische Datei bleibt entfernt. Die optionale
+            # bestätigte HeyGen-Besetzung liegt getrennt von Standard.
+            assert not pfad.exists()
+            if (4, "ultimate") in audio.figurenstimmen:
+                assert audio.stimmen[name] is audio.figurenstimmen[4, "ultimate"]
+            else:
+                assert name not in audio.standardstimmen
+            continue
+        assert pfad.is_file() and name in audio.stimmen
+        ton = pygame.mixer.Sound(str(pfad))
+        assert .5 <= ton.get_length() <= 3.
+        stimmen.append(hashlib.sha256(ton.get_raw()).digest())
+    assert len(set(stimmen)) == 6 and len(set(effekte)) == 7
+    assert hashlib.sha256(audio.stimmen["spezial"].get_raw()).digest() not in stimmen
     audio.spiele("ultimate_0")
     kanal = pygame.mixer.Channel(4)
     assert kanal.get_busy() and kanal.get_sound() is audio.toene["ultimate_0"]
@@ -75,9 +88,12 @@ def test_ultimate_rufe_warteschlange_fallback_und_stumm(audio, monkeypatch):
     audio.stimme("ultimate_1")
     monkeypatch.delitem(audio.stimmen, "ultimate_2")
     audio.stimme("ultimate_2")
+    monkeypatch.delitem(audio.stimmen, "ultimate_4", raising=False)
+    audio.stimme("ultimate_4")  # Ren mit fehlendem individuellen Ruf.
     assert list(audio._stimmen_warteschlange) == [
         audio.stimmen["ultimate_0"],
         audio.stimmen["ultimate_1"],
+        audio.stimmen["spezial"],
         audio.stimmen["spezial"],
     ]
     assert not pygame.mixer.Channel(2).get_busy()

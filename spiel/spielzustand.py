@@ -73,6 +73,20 @@ class Spielzustand:
                 and typ not in self.ultimate_verbraucht
                 and self.ultimate_ladung[typ] >= ULTIMATE_MAX_LADUNG)
 
+    def astralsegen_moeglich(self, typ: int) -> bool:
+        """Nur unbenutzte nicht volle Ultimates in einer laufenden Partie."""
+        return (ultimate_typ_gueltig(typ) and self.ultimate_rest > 0
+                and not self.beendet and self.zuege > 0 and self.bindung_lp > 0
+                and typ not in self.ultimate_verbraucht
+                and self.ultimate_ladung[typ] < ULTIMATE_MAX_LADUNG)
+
+    def astralsegen(self, typ: int) -> bool:
+        """Füllt eine Ladung, ohne Angriff, Zug oder Ultimate-Budget zu verbrauchen."""
+        if not self.astralsegen_moeglich(typ):
+            return False
+        self.ultimate_ladung[typ] = ULTIMATE_MAX_LADUNG
+        return True
+
     def ultimate_aktivieren(self, typ: int) -> bool:
         """Löst die Astralkunst zugkostenfrei mit regulärer Trefferwertung aus."""
         if not self.ultimate_bereit(typ):

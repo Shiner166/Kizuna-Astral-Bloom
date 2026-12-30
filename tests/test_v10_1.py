@@ -30,6 +30,7 @@ def app(tmp_path, monkeypatch):
         a.startbild_zeit = 0.0
         a.name_eingabe = "Daniel"
         a._profil_bestaetigen()
+        a.speicherung.einstieg_abschliessen()
         assert a.screen == "menue"
         a.speicherung.daten["freigeschaltet"] = 20
         yield a

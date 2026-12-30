@@ -26,6 +26,7 @@ def app(tmp_path, monkeypatch):
         a.name_eingabe = "Daniel"
         a._tastendruck(pygame.K_RETURN)
         assert a.screen == "menue"
+        a.speicherung.einstieg_abschliessen()
         yield a
     finally:
         pygame.quit()
@@ -48,19 +49,20 @@ def _rechtecke_getrennt(*rechtecke):
         assert not a.colliderect(b), (a,b,a.clip(b))
 
 
-def test_haven_alle_zwoelf_menueaktionen_und_keine_stummen_tasten(app):
+def test_haven_alle_menueaktionen_und_keine_stummen_tasten(app):
     from spiel.havenoberflaeche import MENUE_TASTEN
     from spiel.weltoberflaeche import MENUE_TASTEN as KOMPAT_TASTEN
     assert tuple(MENUE_TASTEN) == tuple(KOMPAT_TASTEN)
-    assert len(MENUE_TASTEN) == 12
+    assert len(MENUE_TASTEN) == 14
     erwartungen = {
         0:"narrativ", 1:"level", 2:"sammlung", 3:"missionen",
         4:"shop", 5:"bestenliste", 6:"einstellungen", 7:"modi",
         8:"menue", 9:"stadt", 10:"akademie", 11:"storyarchiv",
+        12:"expeditionen", 13:"album",
     }
     # Jeder Menüpunkt muss über den sichtbaren Button sein bisheriges Ziel
     # erreichen. Auch echte Rücknavigation und Abbruchdialog verwenden.
-    for index in range(1,12):
+    for index in range(1,14):
         assert app.screen == "menue"
         _klick(app, MENUE_TASTEN[index])
         assert app.screen == erwartungen[index], index
@@ -69,12 +71,12 @@ def test_haven_alle_zwoelf_menueaktionen_und_keine_stummen_tasten(app):
         _sichtbare_frame(app)
         app._tastendruck(pygame.K_ESCAPE)
         assert app.screen == "menue" and not app.abbruch_bestaetigen, index
-    # Keyboard-Fokus auf jeden der zwölf bisherigen Buttons erreichbar.
+    # Keyboard-Fokus auf jeden Menüpunkt erreichbar.
     fokus = set()
-    for _ in range(12):
+    for _ in range(14):
         fokus.add(app.fokus)
         app._tastendruck(pygame.K_DOWN)
-    assert fokus == set(range(12))
+    assert fokus == set(range(14))
     app.fokus = 10
     app._tastendruck(pygame.K_RETURN)
     assert app.screen == "akademie"
@@ -127,9 +129,16 @@ def test_haven_profil_und_sprachen_bleiben_echt_und_persistent(app):
     _klick(app, PROFIL_OK)
     assert app.screen == "menue"
     assert Speicherung(app.speicherung.pfad).daten["spielername"] == "Ren Fan"
-    app._tastendruck(pygame.K_TAB)
+    # Ein neuer Name startet unabhängig in Englisch. Der Sprachwechsel
+    # wird nur auf seinem Profil gespeichert, nicht auf Daniel.
     assert app.sprache.sprache == "en"
-    assert Speicherung(app.speicherung.pfad).daten["sprache"] == "en"
+    app._tastendruck(pygame.K_TAB)
+    assert app.sprache.sprache == "de"
+    assert Speicherung(app.speicherung.pfad).daten["sprache"] == "de"
+    _klick(app, HAVEN_PROFIL_TASTE)
+    app.name_eingabe = "Daniel"
+    _klick(app, PROFIL_OK)
+    assert app.sprache.sprache == "de"
 
 
 def test_atlas_auswaehlen_ist_keine_partie_und_sperre_bleibt_gueltig(app):
@@ -449,8 +458,8 @@ def test_haven_anzeige_stammt_aus_echtem_profil_und_baufortschritt(app,monkeypat
             _sichtbare_frame(app)
             stufe,stand,ziel=rang(spieler_xp(daten))
             assert daten["spielername"] in texte
-            assert app.uebersetzung("profil.rang",stufe=stufe) in texte
-            assert f"{stand}/{ziel} XP" in texte
+            assert app.uebersetzung("profil.spielerrang",stufe=stufe) in texte
+            assert f"{stand}/{ziel} "+("EP" if sprache=="de" else "XP") in texte
             assert str(daten["muenzen"]) in texte
             assert f"{statis(daten)['sterne']}/60" in texte
             assert all(str(daten["stadt"]["ressourcen"][k]) in texte for k in RESSOURCEN)

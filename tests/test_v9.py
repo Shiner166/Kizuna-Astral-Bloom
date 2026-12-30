@@ -31,6 +31,7 @@ def app(tmp_path, monkeypatch):
     try:
         anwendung.name_eingabe = "Daniel"
         anwendung._profil_bestaetigen()
+        anwendung.speicherung.einstieg_abschliessen()
         assert anwendung.screen == "menue"
         yield anwendung
     finally:

@@ -8,10 +8,15 @@ from pathlib import Path
 import pygame
 
 from spiel.audio import Audio, STARTWELT
+from spiel.einstiegsoberflaeche import einstieg_oeffnen, einstieg_taste, einstieg_klick, einstieg_aktualisieren, zeichne_einstieg
+from spiel.expeditionsoberflaeche import expedition_oeffnen, expedition_taste, expedition_klick, zeichne_expeditionen
+from spiel.erinnerungsalbum import album_oeffnen, album_taste, album_klick, zeichne_album
 from spiel.weltoberflaeche import (MENUE_TASTEN, LEVEL_TASTEN, SAMMEL_TASTEN, SAMMLUNG_AVATAR, ZURUECK, INTRO_OK, MUSIK_TASTE, MUSIK_ZEILEN, MUSIK_WELTEN, WELTTHEMEN, zeichne_soundtrack, zeichne_hauptmenue, zeichne_weltkarte, zeichne_sammlung, zeichne_missionen, zeichne_intro)
 from spiel.effekte import Bildschirmeffekte, PRIORITAET, spezialteilnehmer
 from spiel.ultimateoberflaeche import (ULTIMATE_CUTIN_DAUER, ULTIMATE_TASTATUR, ULTIMATE_AKADEMIE,
-    ultimate_tasten, zeichne_ultimate_cutin, zeichne_ultimate_banner, UltimateTraining)
+    ultimate_tasten, zeichne_ultimate_cutin, zeichne_ultimate_banner, UltimateTraining,
+    ultimate_cutin_dauer, ultimate_cutin_sprachzeit, KINOSKIP_TASTE,
+    ist_kinosequenz, kino_deckt_brett, kino_ton_start)
 from spiel.animationen import Animationsschritt, stand, hindernisse_kopieren
 from spiel.konfiguration import FORTSETZEN_AKTIV
 from spiel.darstellung import (
@@ -29,7 +34,7 @@ from spiel.darstellung import (
 from spiel.level import Level, lade_kampagne
 from spiel.fortschritt import spieler_xp
 from spiel.siegesoberflaeche import (ErgebnisFortschritt, zeichne_ergebnis, ergebnis_tasten,
-    naechstes_level, wiederholen_angeboten, sichtbare_sterne)
+    naechstes_level, wiederholen_angeboten, sichtbare_sterne, waehle_siegesbild)
 from spiel.heldenoberflaeche import (garderobe_oeffnen, garderobe_taste, garderobe_klick, zeichne_garderobe)
 from spiel.kampfoberflaeche import NORMAL_ABSCHLUSS, NORMAL_POWERUP_TASTEN, NORMAL_PAUSE, zeichne_kampf
 from spiel.bossarena import (BOSS_BRETT, BOSS_PAUSE, BOSS_POWERUP_TASTEN,
@@ -55,6 +60,12 @@ STANDARD_FENSTER = (1536, 864)
 SPRACHE_TASTE = pygame.Rect(1110, 30, 124, 42)
 PROFIL_TASTE = pygame.Rect(765, 30, 320, 42)
 PROFIL_OK = pygame.Rect(450, 450, 380, 60)
+# Vorhandene Namen auswählbar machen, damit kein Tippfehler versehentlich
+# ein weiteres Profil mit neuem Abenteuer erzeugt.
+PROFIL_ZURUECK = pygame.Rect(285, 565, 53, 38)
+PROFIL_VOR = pygame.Rect(942, 565, 53, 38)
+PROFIL_NAMEN = tuple(pygame.Rect(348 + i * 198, 565, 188, 38) for i in range(3))
+PROFIL_NEUER_NAME = pygame.Rect(906, 326, 90, 63)
 LEVEL_ABSCHLUSS = NORMAL_ABSCHLUSS
 STARTBILD_DAUER = 2.0
 PAUSEN_TASTEN = tuple(pygame.Rect(452, 205+i*65, 376, 51) for i in range(6))
@@ -63,16 +74,33 @@ TUTORIAL_AKADEMIE = pygame.Rect(515, 515, 250, 58)
 TUTORIAL_OK = pygame.Rect(785, 515, 240, 58)
 BRETT_X = 363
 BRETT_Y = 108
-POWERUP_PREISE = {"hammer": 50, "zeitkristall": 90, "sternenwirbel": 120}
+POWERUP_PREISE = {"hammer": 50, "zeitkristall": 150, "sternenwirbel": 100, "astralsegen": 250}
+SHOP_KARTEN = tuple(pygame.Rect(26+i*246, 174, 236, 388) for i in range(4))
+SHOP_KAUF_TASTEN = tuple(pygame.Rect(r.x+15,478,r.w-30,52) for r in SHOP_KARTEN)
+EINSTELLUNG_ZEILEN = tuple(pygame.Rect(45,133+i*58,748,49) for i in range(8))
+KINOMODI = ("voll", "kurz", "sofort")
+EINSTELLUNG_REGLER = {"musik":pygame.Rect(590,203,180,25),"effekte":pygame.Rect(590,261,180,25)}
+STIMM_VARIANTEN = ("standard","a","b")
+STIMM_TASTEN = {typ: tuple(pygame.Rect(851+i*122, y,116,43) for i in range(3))
+                for typ,y in ((0,207),(2,314))}
+FINALE_STIMM_TASTEN = tuple(pygame.Rect(850+(i%2)*185,180+(i//2)*47,176,39)
+                            for i in range(7))
+KOMBO_PROBE = pygame.Rect(850,529,177,43)
+REN_PROBE = pygame.Rect(1034,529,178,43)
+CREDITS_TASTE = pygame.Rect(826,632,190,48)
+CREDITS_ZURUECK = pygame.Rect(1030,632,205,48)
+
 POWERUP_NAMEN = {
     "hammer": "shop.hammer",
     "zeitkristall": "shop.zeitkristall",
     "sternenwirbel": "shop.wirbel",
+    "astralsegen": "shop.segen",
 }
 POWERUP_WIRKUNGEN = {
     "hammer": "shop.hammer_wirkung",
     "zeitkristall": "shop.zeit_wirkung",
     "sternenwirbel": "shop.wirbel_wirkung",
+    "astralsegen": "shop.segen_wirkung",
 }
 
 
@@ -82,7 +110,7 @@ class Anwendung:
     def __init__(self) -> None:
         pygame.mixer.pre_init(44100,-16,2,512)
         pygame.init()
-        pygame.display.set_caption("KIZUNA: Astral Bloom – Astral Ascension")
+        pygame.display.set_caption("KIZUNA: Astral Bloom – Living Astral World")
         self.speicherung = Speicherung()
         self.vollbild = bool(self.speicherung.daten["einstellungen"]["vollbild"])
         self.fenster = pygame.display.set_mode(
@@ -101,6 +129,8 @@ class Anwendung:
             pfad_zu_ressource("daten", "level", "level.json")
         )
         self.screen = "profil"
+        from spiel.entwickleroberflaeche import EntwicklerOberflaeche
+        self.entwickler = EntwicklerOberflaeche(self)
         # Das alte Titelmotiv ist nur beim tatsächlichen Spielstart sichtbar.
         self.startbild_zeit = STARTBILD_DAUER
         self.narrativ = NarrativOberflaeche(self)
@@ -109,6 +139,9 @@ class Anwendung:
         self.bindungsoberflaeche = None
         self.name_eingabe = self.speicherung.daten.get("spielername","")
         self.name_fehler = False
+        self.profil_sprache_wahl = None
+        self.profil_seite = 0
+        self.einstieg = None
         pygame.key.stop_text_input()
         self.popup_schritt = None
         self.popup_zeit = 0.0
@@ -155,6 +188,8 @@ class Anwendung:
         self.cutin_teilnehmer: tuple[tuple[int,str], ...] = ()
         self.cutin_team = ""
         self.cutin_ultimate_typ = -1
+        self.cutin_dauer = 0.
+        self.cutin_stimme_gespielt = False
         self.wandel_zeit=0.
         self.boss_auftritt_zeit = 0.0
         self.boss_sieg_zeit = 0.0
@@ -168,6 +203,7 @@ class Anwendung:
         self.spiel: Spielzustand | None = None
         self.auswahl: tuple[int, int] | None = None
         self.hammer_zielauswahl = False
+        self.astralsegen_zielauswahl = False
         self.tutorial_sichtbar = False
         self.tutorial_gesehen = False
         self.abschluss_verarbeitet = False
@@ -214,6 +250,7 @@ class Anwendung:
             bool(einstellungen["stummschaltung"]),
             bool(einstellungen.get("stimmen",True)),
         )
+        self.audio.setze_ultimate_varianten({str(typ): einstellungen.get(f"stimme_{typ}","standard") for typ in (0,2)})
 
     @property
     def bossarena(self):
@@ -268,6 +305,11 @@ class Anwendung:
 
     def _sprache_wechseln(self, sprache: str) -> None:
         self.sprache.setze(sprache)
+        # Die Sprachauswahl vor der Namensbestätigung ist nur ein Entwurf,
+        # damit das bisher aktive Profil nicht verändert wird.
+        if self.screen == "profil":
+            self.profil_sprache_wahl = sprache
+            return
         try:
             self.speicherung.speichere_sprache(sprache)
         except OSError:
@@ -279,21 +321,75 @@ class Anwendung:
             self.name_fehler=True
             return
         try:
-            self.speicherung.speichere_spielername(self.name_eingabe)
-        except OSError:
+            vorhanden = self.speicherung.profil_laden(self.name_eingabe,self.profil_sprache_wahl)
+        except (OSError,ValueError):
+            LOGGER.exception("Profil konnte nicht geladen werden.")
             self.meldung("status.speicherfehler")
             return
+        # Kein temporärer Kampf, Dialog, Auswahl- oder Audiostatus wird
+        # von einem Spieler auf einen anderen übertragen.
+        self.audio.stimmen_zuruecksetzen()
+        self._animationsfolge_zuruecksetzen()
+        self.bildschirmeffekte.zuruecksetzen()
+        self._bosskino_zuruecksetzen()
+        self.spiel = None
+        self.narrativ = NarrativOberflaeche(self)
+        self.akademie = self.ultimate_training = self.bindungsoberflaeche = self.einstieg = None
+        self.gesehene_kapitel.clear()
+        self.gesehene_hueter.clear()
+        self.kapitel_intro = self.boss_tutorial_sichtbar = self.tutorial_sichtbar = False
+        self.hammer_zielauswahl = self.astralsegen_zielauswahl = False
+        self.kauf_auswahl = self.auswahl = self.hinweis_zug = self.wisch_start = None
+        if hasattr(self,"_keyboard_first"): del self._keyboard_first
+        self.abschluss_verarbeitet = False
+        self.abbruch_bestaetigen = False
+        self.popup_schritt = None
+        self.fokus = self.stadt_fokus = self.talent_fokus = self.fest_fokus = 0
+        self.sammlung_fokus = self.speicherung.daten["avatar"]
+        self.level_fokus = min(19,self.speicherung.daten["freigeschaltet"]-1)
+        self.atelier_daten = deepcopy(self.speicherung.daten["atelier"])
+        self.sprache.setze(self.speicherung.daten["sprache"])
+        self.audio_einstellungen_aktualisieren()
+        vollbild = bool(self.speicherung.daten["einstellungen"]["vollbild"])
+        if self.vollbild != vollbild:
+            self.vollbild = vollbild
+            self.fenster = (pygame.display.set_mode((0,0),pygame.FULLSCREEN) if vollbild
+                            else pygame.display.set_mode(self._standard_fenstergroesse(),pygame.RESIZABLE))
         pygame.key.stop_text_input()
         self.startbild_zeit = 0.0
         self.name_fehler=False
+        self.profil_sprache_wahl=None
+        self.name_eingabe=self.speicherung.daten["spielername"]
+        self.status_zeit=0.
+        self.status_schluessel=None
         self.screen="menue"
+        self._charakter_ruf(self.sammlung_fokus, "gruss")
+
+    def _charakter_ruf(self, typ, ereignis):
+        self.audio.stimmen_kontext("figur")
+        self.audio.figurenstimme(typ, ereignis, vorschau=True)
 
     def _profil_oeffnen(self) -> None:
         self.name_eingabe=self.speicherung.daten.get("spielername","")
         self.name_fehler=False
+        self.profil_sprache_wahl=None
+        self.profil_seite = 0
         self.screen="profil"
         self.startbild_zeit = 0.0  # Ein Profilwechsel ist kein Neustart.
         pygame.key.start_text_input()
+
+    def _profil_namen_seite(self):
+        namen = self.speicherung.profil_namen()
+        letzte = max(0, (len(namen) - 1) // len(PROFIL_NAMEN))
+        self.profil_seite = max(0, min(letzte, self.profil_seite))
+        anfang = self.profil_seite * len(PROFIL_NAMEN)
+        return namen[anfang:anfang + len(PROFIL_NAMEN)], letzte
+
+    def _profil_name_waehlen(self, name):
+        # Auswahl füllt nur das Namensfeld. Erst "Spielstand laden" schaltet
+        # das Profil; man kann vorher unverändert eine andere Wahl treffen.
+        self.name_eingabe = name
+        self.name_fehler = False
 
     def _bindung_oeffnen(self, typ: int, rueckkehr: str = "sammlung") -> None:
         """Begegnungen aus Stadt und Heldenportal nutzen dieselbe Oberfläche."""
@@ -309,6 +405,7 @@ class Anwendung:
 
     def _abbruch_bestaetigt(self) -> None:
         self.abbruch_bestaetigen=False
+        self.audio.kino_aoi_stop()
         self.audio.stimmen_zuruecksetzen()
         if self.abbruch_ziel=="menue":
             self._animationsfolge_zuruecksetzen()
@@ -320,6 +417,7 @@ class Anwendung:
             self.boss_tutorial_sichtbar=False
             self.tutorial_sichtbar=False
             self.hammer_zielauswahl=False
+            self.astralsegen_zielauswahl=False
             self.screen="menue"
             self.fokus=0
         else:
@@ -341,6 +439,9 @@ class Anwendung:
             raise ValueError(f"Ungueltige Levelnummer: {nummer}")
         if nummer > self.speicherung.daten["freigeschaltet"]:
             self.meldung("level.gesperrt")
+            return
+        if nummer == 1 and not self.speicherung.daten.get("einstieg_abgeschlossen",False):
+            einstieg_oeffnen(self)
             return
         self._starte_konfiguration(self._level(nummer))
 
@@ -384,6 +485,7 @@ class Anwendung:
         self.punkte_animation = 1.0
         self.auswahl = None
         self.hammer_zielauswahl = False
+        self.astralsegen_zielauswahl = False
         if hasattr(self, "_keyboard_first"):
             del self._keyboard_first
         self.abschluss_verarbeitet = False
@@ -398,6 +500,13 @@ class Anwendung:
             self.hinweis_zug = legale_zuege[0] if legale_zuege else None
         if level.modus=="kampagne":
             self.narrativ.oeffne_fuer(nummer,"vor","spiel")
+
+    def _ergebnis_stimme(self):
+        if self.spiel is None:
+            return
+        werte = self.spiel.figuren_treffer
+        typ = max(werte, key=werte.get) if any(werte.values()) else self.reaktion_typ
+        self.audio.stimme("sieg" if self.spiel.gewonnen else "niederlage", typ=typ)
 
     def _verarbeite_abschluss(self) -> None:
         if (
@@ -428,7 +537,7 @@ class Anwendung:
                 gespeichert = False
                 self.meldung("status.speicherfehler")
             self.audio.spiele("sieg" if self.spiel.gewonnen else "niederlage")
-            if self.spiel.gewonnen:self.audio.stimme("sieg")
+            self._ergebnis_stimme()
         elif self.spiel.gewonnen:
             sterne = self._starzahl(self.spiel.level, self.spiel.punkte)
             try:
@@ -442,11 +551,13 @@ class Anwendung:
                 self.meldung("status.speicherfehler")
         else:
             self.audio.spiele("niederlage")
+            self._ergebnis_stimme()
         daten_nach = self.speicherung.daten
         best_nach = daten_nach[bereich].get(key,0)
         self.ergebnis_fortschritt = ErgebnisFortschritt(
             xp_vor, spieler_xp(daten_nach), best_nach,
-            gespeichert and best_nach > best_vor, gespeichert
+            gespeichert and best_nach > best_vor, gespeichert,
+            bilddatei=waehle_siegesbild(self)
         )
         self.abschluss_belohnung = max(0, daten_nach["muenzen"]-muenzen_vor) if gespeichert else 0
         self.ressourcen_belohnung = {k:max(0,v-ressourcen_vor[k])
@@ -458,7 +569,7 @@ class Anwendung:
         if self.spiel.level.modus=="kampagne" and self.spiel.gewonnen:
             if not gespeichert or not self.narrativ.oeffne_fuer(self.level_nummer,"nach","ergebnis"):
                 self.audio.spiele("sieg")
-                self.audio.stimme("sieg")
+                self._ergebnis_stimme()
 
     def _setze_treffer_effekt(self) -> None:
         self.letzter_treffer_timer = 0.4
@@ -520,6 +631,7 @@ class Anwendung:
             self._boss_auftritt_offen = False
             if self.spiel.anzahl_zuege == 0 and not self.spiel.beendet and self.spiel.hueter_lp > 0:
                 self.boss_auftritt_zeit = BOSS_AUFTRITT_DAUER
+                self.audio.figurenstimme(self.speicherung.daten["avatar"], "boss")
                 return
         if self._boss_sieg_offen and self.spiel.hueter_lp <= 0:
             self._boss_sieg_offen = False
@@ -529,6 +641,8 @@ class Anwendung:
             self.hinweis_zug = None
 
     def _animationsfolge_zuruecksetzen(self) -> None:
+        # Filmton darf bei einem Neustart, Profilwechsel oder Abbruch nie weiterlaufen.
+        self.audio.kino_aoi_stop()
         self.animationsschritte.clear()
         self.animationszeit = 0.0
         self._animationschritt_gestartet = False
@@ -537,6 +651,8 @@ class Anwendung:
         self.cutin_teilnehmer = ()
         self.cutin_team = ""
         self.cutin_ultimate_typ = -1
+        self.cutin_dauer = 0.
+        self.cutin_stimme_gespielt = False
 
     def _spezialmotiv(self, schritt: Animationsschritt) -> tuple[str, int]:
         """Wählt dieselbe wichtigste Kraft wie die Bildschirm-VFX."""
@@ -573,7 +689,9 @@ class Anwendung:
         if schritt.ultimate_typ >= 0:
             self.reaktion_typ = schritt.ultimate_typ
             self.audio.spiele(f"ultimate_{schritt.ultimate_typ}")
-            self.audio.stimme(f"ultimate_{schritt.ultimate_typ}")
+            if not self.cutin_stimme_gespielt:
+                self.audio.stimme(f"ultimate_{schritt.ultimate_typ}", synchron=True)
+            self.cutin_stimme_gespielt = False
             return
         if spezial:
             art, self.reaktion_typ = self._spezialmotiv(schritt)
@@ -598,7 +716,7 @@ class Anwendung:
         # nachfolgende Kaskaden aus, ohne den aktuellen Ruf zu unterbrechen.
         stimme = self._stimme_fuer_treffer(schritt)
         if stimme:
-            self.audio.stimme(stimme)
+            self.audio.stimme(stimme, typ=self.reaktion_typ)
 
     def _boss_feedback(self, schritt):
         self.boss_info=schritt
@@ -618,10 +736,15 @@ class Anwendung:
         self._animationschritt_gestartet = True
         if ultimate:
             self.cutin_ultimate_typ = schritt.ultimate_typ
-            self.cutin_zeit = ULTIMATE_CUTIN_DAUER
+            self.cutin_dauer = self.cutin_zeit = ultimate_cutin_dauer(self, schritt.ultimate_typ)
+            self.cutin_stimme_gespielt = False
             self.cutin_teilnehmer = ()
             self.cutin_team = ""
             self.popup_zeit = self.team_zeit = self.letzter_treffer_timer = 0.
+            kino_ton_start(self.audio, schritt.ultimate_typ, self.cutin_dauer)
+            if not self.cutin_zeit:
+                self._treffer_feedback(schritt)
+                self.cutin_ultimate_typ = -1
         elif spezial:
             self.cutin_ultimate_typ = -1
             self.cutin_art, self.cutin_typ = self._spezialmotiv(schritt)
@@ -652,6 +775,7 @@ class Anwendung:
         rest = self.animationsschritte
         if self._animationschritt_gestartet and not self.cutin_zeit:
             rest = rest[1:]
+        bereits_gesprochen = rest[0] if rest and self.cutin_stimme_gespielt else None
         treffer = [s for s in rest if s.art == "treffer"]
         angriffe = [s for s in rest if s.art == "bossangriff"]
         self._animationsfolge_zuruecksetzen()
@@ -662,8 +786,11 @@ class Anwendung:
             for schritt in treffer[:-1]:
                 if schritt.ultimate_typ >= 0:self.audio.spiele(f"ultimate_{schritt.ultimate_typ}")
                 stimme = self._stimme_fuer_treffer(schritt)
-                if stimme:
-                    self.audio.stimme(stimme)
+                if stimme and schritt is not bereits_gesprochen:
+                    figur = next((f for f in schritt.figuren if f.ziel in schritt.treffer), None)
+                    typ = schritt.ultimate_typ if schritt.ultimate_typ >= 0 else figur.typ if figur else self.reaktion_typ
+                    self.audio.stimme(stimme, typ=typ)
+            self.cutin_stimme_gespielt = treffer[-1] is bereits_gesprochen
             self._treffer_feedback(treffer[-1])
             # Im bewegungsarmen Modus bleibt das bewusst aktivierte Paar
             # als ruhiger Hinweis sichtbar, auch nach einer Folgekaskade.
@@ -710,8 +837,17 @@ class Anwendung:
                 self._verstreiche_feedback_zeit(dauer)
                 self.cutin_zeit = max(0.0, self.cutin_zeit - dauer)
                 rest = max(0.0, rest - dauer)
+                # Der Charakterruf erklingt während des Films, nicht erneut beim Treffer.
+                if self.cutin_ultimate_typ >= 0 and not self.cutin_stimme_gespielt:
+                    sprachzeit = ultimate_cutin_sprachzeit(self.cutin_ultimate_typ, self.cutin_dauer, self.audio)
+                    if sprachzeit is not None and self.cutin_dauer-self.cutin_zeit >= sprachzeit:
+                        self.audio.stimme(f"ultimate_{self.cutin_ultimate_typ}", synchron=True)
+                        self.cutin_stimme_gespielt = True
                 if self.cutin_zeit > 0:
                     return
+                # Der Kinoton endet vor dem echten (separat vertonten) Bretttreffer.
+                if ist_kinosequenz(self.cutin_ultimate_typ,self.cutin_dauer):
+                    self.audio.kino_aoi_stop()
                 # Exakt hier wird der zuvor eingefrorene Treffer freigegeben.
                 if self.animationsschritte and self._animationschritt_gestartet:
                     self._treffer_feedback(self.animationsschritte[0])
@@ -770,7 +906,7 @@ class Anwendung:
                 self._wandel_ausstehend = True
 
     def _spielzug(self, erste: tuple[int, int], zweite: tuple[int, int]) -> None:
-        if self.spiel is None or self.tutorial_sichtbar or self.boss_tutorial_sichtbar or self.kapitel_intro or self.hammer_zielauswahl or self.animation_laeuft:
+        if self.spiel is None or self.tutorial_sichtbar or self.boss_tutorial_sichtbar or self.kapitel_intro or self.hammer_zielauswahl or self.astralsegen_zielauswahl or self.animation_laeuft:
             return
         if {erste,zweite}&self.spiel.hueter_felder:
             self.meldung("boss.fluch_hilfe")
@@ -799,6 +935,8 @@ class Anwendung:
                 or self.tutorial_sichtbar or self.boss_tutorial_sichtbar or self.kapitel_intro
                 or self.hammer_zielauswahl or self.abbruch_bestaetigen):
             return False
+        if self.astralsegen_zielauswahl:
+            return self._astralsegen_aufladen(typ)
         vorher = self.spiel.punkte
         if not self.spiel.ultimate_aktivieren(typ):
             self.meldung("ultimate.nicht_bereit")
@@ -817,7 +955,7 @@ class Anwendung:
         self.screen="ultimate_training"
 
     def _klicke_spielfeld(self, maus: tuple[int, int]) -> None:
-        if self.spiel is None or self.animation_laeuft or self.boss_tutorial_sichtbar:
+        if self.spiel is None or self.animation_laeuft or self.boss_tutorial_sichtbar or self.astralsegen_zielauswahl:
             return
         x, y = maus
         spalte = (x - self.brett_x) // TILE
@@ -882,7 +1020,7 @@ class Anwendung:
     def _wischzug(self, start:tuple[int,int], ende:tuple[int,int]) -> None:
         """Mausziehen / Touch-Wischgeste tauscht nur eine Nachbarfigur."""
         if (self.screen!="spiel" or self.spiel is None or self.animation_laeuft or self.abbruch_bestaetigen
-            or self.tutorial_sichtbar or self.boss_tutorial_sichtbar or self.kapitel_intro or self.hammer_zielauswahl):
+            or self.tutorial_sichtbar or self.boss_tutorial_sichtbar or self.kapitel_intro or self.hammer_zielauswahl or self.astralsegen_zielauswahl):
             return
         dx,dy=ende[0]-start[0],ende[1]-start[1]
         if max(abs(dx),abs(dy))<TILE*.35:
@@ -894,6 +1032,26 @@ class Anwendung:
         if all(0<=wert<8 for wert in ziel):
             self._spielzug((z,s),ziel)
 
+    def _astralsegen_aufladen(self, typ: int) -> bool:
+        if not self.astralsegen_zielauswahl or self.spiel is None:
+            return False
+        if not self.spiel.astralsegen_moeglich(typ):
+            self.meldung("spiel.segen_unmoeglich")
+            return False
+        try:
+            if not self.speicherung.verbrauche("astralsegen"):
+                self.astralsegen_zielauswahl=False
+                self.meldung("spiel.powerup_fehlend")
+                return False
+        except OSError:
+            self.meldung("status.speicherfehler")
+            return False
+        self.spiel.astralsegen(typ)
+        self.astralsegen_zielauswahl=False
+        self.audio.spiele("spezial")
+        self.meldung("spiel.segen_geladen",name=self.uebersetzung(f"figur.{typ}"))
+        return True
+
     def _powerup_aktivieren(self, produkt: str) -> None:
         if self.boss_tutorial_sichtbar or self.animation_laeuft:return
         if self.spiel and self.spiel.level.modus in ("atelier","endlos"):
@@ -901,8 +1059,24 @@ class Anwendung:
         if self.spiel is None or self.spiel.beendet:
             self.meldung("spiel.keine_aktion")
             return
+        if produkt == "astralsegen" and self.astralsegen_zielauswahl:
+            self.astralsegen_zielauswahl=False
+            self.meldung("spiel.segen_abbruch")
+            return
         if self.speicherung.daten["inventar"][produkt] <= 0:
             self.meldung("spiel.powerup_fehlend")
+            return
+        # Beim Wechsel einer Werkzeugauswahl wird noch nichts verbraucht.
+        self.astralsegen_zielauswahl=False
+        self.hammer_zielauswahl=False
+        if produkt == "astralsegen":
+            if not any(self.spiel.astralsegen_moeglich(i) for i in range(7)):
+                self.meldung("spiel.segen_unmoeglich")
+                return
+            self.astralsegen_zielauswahl=True
+            self.auswahl=self.hinweis_zug=None
+            self.inaktivitaet=0.
+            self.meldung("spiel.segen_ziel")
             return
         if produkt == "hammer":
             self.hammer_zielauswahl = True
@@ -1046,7 +1220,7 @@ class Anwendung:
                 # Ein normaler Klick bleibt möglich; Ziehen wählt direkt das Nachbarfeld.
                 frei=(self.screen=="spiel" and self.spiel is not None and not self.animation_laeuft
                       and not self.tutorial_sichtbar and not self.boss_tutorial_sichtbar and not self.kapitel_intro and not self.hammer_zielauswahl
-                      and not self.abbruch_bestaetigen)
+                      and not self.abbruch_bestaetigen and not self.astralsegen_zielauswahl)
                 self._mausklick(self.maus)
                 if frei and self.screen=="spiel" and not self.animation_laeuft and self.auswahl is not None:
                     if pygame.Rect(self.brett_x,self.brett_y,TILE*8,TILE*8).collidepoint(self.maus):
@@ -1058,17 +1232,27 @@ class Anwendung:
             elif ereignis.type == pygame.MOUSEWHEEL:
                 if self.screen=="akademie" and self.akademie is not None:self.akademie.scrollen(ereignis.y)
                 elif self.screen in ("storyarchiv","begegnungen"):self.narrativ.scrollen(ereignis.y)
+            elif ereignis.type == pygame.TEXTINPUT and self.screen == "entwickler":
+                self.entwickler.text(ereignis.text)
             elif ereignis.type == pygame.TEXTINPUT and self.screen == "profil":
                 text = "".join(c for c in ereignis.text if c.isalnum() or c in " _-")
                 self.name_eingabe = (self.name_eingabe + text)[:20]
                 self.name_fehler=False
             elif ereignis.type == pygame.KEYDOWN:
+                if (ereignis.key == pygame.K_F12 and ereignis.mod & pygame.KMOD_CTRL
+                        and self.screen == "menue" and not self.abbruch_bestaetigen
+                        and self.kauf_auswahl is None):
+                    self.entwickler.oeffnen()
+                    continue
                 if self.screen=="profil" and ereignis.key==pygame.K_a and ereignis.mod & pygame.KMOD_CTRL:
                     self.name_eingabe=""
                 else:
                     self._tastendruck(ereignis.key)
 
     def _tastendruck(self, taste: int) -> None:
+        if self.screen == "entwickler":
+            self.entwickler.taste(taste)
+            return
         if taste == pygame.K_F11:
             self._umschalten_vollbild()
             return
@@ -1084,6 +1268,15 @@ class Anwendung:
             elif taste in (pygame.K_n, pygame.K_ESCAPE):
                 self.abbruch_bestaetigen = False
                 self.abbruch_ziel="beenden"
+            return
+        if self.screen == "einstieg":
+            einstieg_taste(self,taste)
+            return
+        if self.screen == "expeditionen":
+            expedition_taste(self,taste)
+            return
+        if self.screen == "album":
+            album_taste(self,taste)
             return
         if self.screen in ("festival","festival_detail"):
             festival_taste(self,taste)
@@ -1127,6 +1320,17 @@ class Anwendung:
                 self.name_fehler=False
             elif taste==pygame.K_TAB:
                 self._sprache_wechseln("en" if self.sprache.sprache=="de" else "de")
+            elif taste in (pygame.K_UP, pygame.K_DOWN):
+                # Die Tastatur kann die vorhandenen Namen ebenfalls wählen.
+                namen = self.speicherung.profil_namen()
+                if namen:
+                    aktuell = next((i for i,n in enumerate(namen)
+                                    if n.casefold() == self.name_eingabe.strip().casefold()), None)
+                    schritt = 1 if taste == pygame.K_DOWN else -1
+                    index = ((-1 if schritt > 0 else 0) if aktuell is None else aktuell)
+                    index = (index + schritt) % len(namen)
+                    self.profil_seite = index // len(PROFIL_NAMEN)
+                    self._profil_name_waehlen(namen[index])
             return
         if self.screen=="spiel" and self.kapitel_intro:
             if taste in (pygame.K_ESCAPE,pygame.K_RETURN,pygame.K_SPACE):
@@ -1141,6 +1345,9 @@ class Anwendung:
         if taste == pygame.K_ESCAPE:
             if self.tutorial_sichtbar:
                 self.tutorial_sichtbar = False
+            elif self.astralsegen_zielauswahl:
+                self.astralsegen_zielauswahl=False
+                self.meldung("spiel.segen_abbruch")
             elif self.hammer_zielauswahl:
                 self.hammer_zielauswahl = False
                 self.meldung("spiel.hammer_abbruch")
@@ -1148,6 +1355,8 @@ class Anwendung:
                 self.screen = "pause"
             elif self.screen == "pause":
                 self.screen = "spiel"
+            elif self.screen == "credits":
+                self.screen = "einstellungen"
             elif self.screen == "shop":
                 self.screen = self.shop_rueckkehr
             elif self.screen == "soundtrack":
@@ -1176,8 +1385,8 @@ class Anwendung:
             return
         if self.screen == "menue":
             if taste in (pygame.K_UP, pygame.K_DOWN):
-                anzahl = len(MENUE_TASTEN)
-                self.fokus = (self.fokus + (1 if taste == pygame.K_DOWN else -1)) % anzahl
+                reihenfolge = (0,1,2,10,4,11,3,7,5,6,12,13,9,8)
+                self.fokus = reihenfolge[(reihenfolge.index(self.fokus) + (1 if taste == pygame.K_DOWN else -1)) % len(reihenfolge)]
             elif taste in (pygame.K_RETURN, pygame.K_SPACE):
                 self._menue_aktion(self.fokus)
             elif taste == pygame.K_TAB:
@@ -1188,6 +1397,10 @@ class Anwendung:
                 self._menue_aktion(9)
             elif taste==pygame.K_a:
                 self._menue_aktion(10)
+            elif taste==pygame.K_e:
+                self._menue_aktion(12)
+            elif taste==pygame.K_m:
+                self._menue_aktion(13)
             elif taste==pygame.K_b:
                 from spiel.havenoberflaeche import begegnung_typ
                 self._bindung_oeffnen(begegnung_typ(self), "menue")
@@ -1238,6 +1451,7 @@ class Anwendung:
                 self._sprache_wechseln("en" if self.sprache.sprache=="de" else "de")
             elif taste in (pygame.K_LEFT,pygame.K_RIGHT):
                 self.sammlung_fokus=(self.sammlung_fokus+(1 if taste==pygame.K_RIGHT else -1))%7
+                self._charakter_ruf(self.sammlung_fokus,"auswahl")
             elif taste in (pygame.K_RETURN,pygame.K_SPACE):
                 self._avatar_waehlen()
         elif self.screen == "spiel":
@@ -1248,14 +1462,18 @@ class Anwendung:
                     self.tutorial_gesehen = True
                 return
             if self.animation_laeuft:
+                if self.cutin_zeit and ist_kinosequenz(self.cutin_ultimate_typ,self.cutin_dauer) and taste in (pygame.K_SPACE, pygame.K_RETURN, pygame.K_KP_ENTER):
+                    self._verarbeite_animationen(self.cutin_zeit)
                 return
             if taste in ULTIMATE_TASTATUR and ultimate_tasten(self):
                 self._ultimate_aktivieren(ULTIMATE_TASTATUR.index(taste))
-            elif taste == pygame.K_f:
+            elif taste == pygame.K_f and not self.astralsegen_zielauswahl:
                 self._level_abschliessen()
-            elif taste in (pygame.K_1, pygame.K_2, pygame.K_3):
+            elif taste in (pygame.K_1, pygame.K_2, pygame.K_3, pygame.K_4):
                 produkt = POWERUPS[taste - pygame.K_1]
                 self._powerup_aktivieren(produkt)
+            elif self.astralsegen_zielauswahl:
+                return
             elif taste in (pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT):
                 self._spielfeld_tastatur(taste)
             elif taste in (pygame.K_RETURN, pygame.K_SPACE):
@@ -1266,15 +1484,24 @@ class Anwendung:
             elif taste in (pygame.K_RETURN, pygame.K_SPACE):
                 self._pausen_aktion(self.fokus)
         elif self.screen == "einstellungen":
-            if taste in (pygame.K_UP, pygame.K_DOWN):
+            if taste == pygame.K_c:
+                self.screen = "credits"
+            elif taste in (pygame.K_a,pygame.K_h):
+                typ=0 if taste==pygame.K_a else 2
+                aktuell=self.speicherung.daten["einstellungen"].get(f"stimme_{typ}","standard")
+                if self._finale_stimmen_vollstaendig():
+                    self._finale_stimmprobe(typ)
+                else:
+                    self._stimmvariante_waehlen(typ,STIMM_VARIANTEN[(STIMM_VARIANTEN.index(aktuell)+1)%3])
+            elif taste in (pygame.K_UP, pygame.K_DOWN):
                 self.settings_fokus = (
                     self.settings_fokus + (1 if taste == pygame.K_DOWN else -1)
-                ) % 7
+                ) % len(EINSTELLUNG_ZEILEN)
             elif taste in (pygame.K_LEFT, pygame.K_RIGHT, pygame.K_RETURN):
                 self._einstellungs_aktion(self.settings_fokus, taste)
         elif self.screen == "shop":
             if taste in (pygame.K_LEFT, pygame.K_RIGHT):
-                self.shop_auswahl = (self.shop_auswahl + (1 if taste == pygame.K_RIGHT else -1)) % 3
+                self.shop_auswahl = (self.shop_auswahl + (1 if taste == pygame.K_RIGHT else -1)) % len(POWERUPS)
             elif taste in (pygame.K_RETURN, pygame.K_SPACE):
                 produkt = POWERUPS[self.shop_auswahl]
                 preis = POWERUP_PREISE[produkt]
@@ -1332,6 +1559,9 @@ class Anwendung:
                 self._spielzug(erste, zweite)
 
     def _mausklick(self, maus: tuple[int, int]) -> None:
+        if self.screen == "entwickler":
+            self.entwickler.klick(maus)
+            return
         if not self.reduziert and 0 <= maus[0] < BREITE and 0 <= maus[1] < HOEHE:
             self.klickpartikel.append((maus[0], maus[1], self.zeit))
             self.klickpartikel = self.klickpartikel[-8:]
@@ -1347,6 +1577,15 @@ class Anwendung:
                 self._kauf_bestaetigen()
             elif self._taste_bei(maus, pygame.Rect(647, 410, 195, 55)):
                 self.kauf_auswahl = None
+            return
+        if self.screen == "einstieg":
+            einstieg_klick(self,maus)
+            return
+        if self.screen == "expeditionen":
+            expedition_klick(self,maus)
+            return
+        if self.screen == "album":
+            album_klick(self,maus)
             return
         if self.screen in ("festival","festival_detail"):
             festival_klick(self,maus)
@@ -1374,6 +1613,19 @@ class Anwendung:
                 self._profil_bestaetigen()
             elif self._taste_bei(maus,SPRACHE_TASTE):
                 self._sprache_wechseln("en" if self.sprache.sprache=="de" else "de")
+            elif self._taste_bei(maus,PROFIL_NEUER_NAME):
+                self._profil_name_waehlen("")
+            else:
+                namen, letzte = self._profil_namen_seite()
+                if self.profil_seite > 0 and self._taste_bei(maus, PROFIL_ZURUECK):
+                    self.profil_seite -= 1
+                elif self.profil_seite < letzte and self._taste_bei(maus, PROFIL_VOR):
+                    self.profil_seite += 1
+                else:
+                    for taste, name in zip(PROFIL_NAMEN, namen):
+                        if self._taste_bei(maus, taste):
+                            self._profil_name_waehlen(name)
+                            break
             return
         if self.screen == "sprache":
             if self._taste_bei(maus, pygame.Rect(360, 376, 230, 72)):
@@ -1404,6 +1656,7 @@ class Anwendung:
                 if rechteck.collidepoint(maus):
                     self._menue_aktion(2)
                     self.sammlung_fokus = typ
+                    self._charakter_ruf(typ,"auswahl")
                     return
             for rechteck, index in HAVEN_EXTRA:
                 if rechteck.collidepoint(maus):
@@ -1496,7 +1749,9 @@ class Anwendung:
             else:
                 for i,rect in enumerate(SAMMEL_TASTEN):
                     if rect.collidepoint(maus):
-                        self.sammlung_fokus=i
+                        if self.sammlung_fokus != i:
+                            self.sammlung_fokus=i
+                            self._charakter_ruf(i,"auswahl")
                         break
         elif self.screen=="missionen":
             if ZURUECK.collidepoint(maus):self.screen="menue"
@@ -1523,6 +1778,10 @@ class Anwendung:
                     self.tutorial_sichtbar = False
                     self.tutorial_gesehen = True
                 return
+            if self.cutin_zeit and ist_kinosequenz(self.cutin_ultimate_typ,self.cutin_dauer):
+                if KINOSKIP_TASTE.collidepoint(maus):
+                    self._verarbeite_animationen(self.cutin_zeit)
+                return
             if self._taste_bei(maus, BOSS_PAUSE if self.bossarena else NORMAL_PAUSE):
                 self.screen = "pause"
                 return
@@ -1538,13 +1797,17 @@ class Anwendung:
                 if rechteck.collidepoint(maus):
                     self._powerup_aktivieren(produkt)
                     return
-            self._klicke_spielfeld(maus)
+            if not self.astralsegen_zielauswahl:
+                self._klicke_spielfeld(maus)
         elif self.screen == "pause":
             self._pausen_klick(maus)
         elif self.screen == "shop":
             self._shop_klick(maus)
         elif self.screen == "einstellungen":
             self._einstellungen_klick(maus)
+        elif self.screen == "credits":
+            if self._taste_bei(maus, CREDITS_ZURUECK):
+                self.screen = "einstellungen"
         elif self.screen == "bestenliste":
             if self._taste_bei(maus, pygame.Rect(1020, 640, 200, 48)):
                 self.screen = "menue"
@@ -1620,6 +1883,10 @@ class Anwendung:
             self._akademie_oeffnen()
         elif index == 11:
             self.narrativ.archiv_oeffnen()
+        elif index == 12:
+            expedition_oeffnen(self)
+        elif index == 13:
+            album_oeffnen(self)
         elif index == 8:
             self.abbruch_ziel="beenden"
             self.abbruch_bestaetigen=True
@@ -1712,8 +1979,7 @@ class Anwendung:
                 self.kauf_auswahl = None
             return
         for index, produkt in enumerate(POWERUPS):
-            x = 45 + index * 292
-            if pygame.Rect(x + 24, 478, 222, 52).collidepoint(maus):
+            if SHOP_KAUF_TASTEN[index].collidepoint(maus):
                 self.shop_auswahl = index
                 if (
                     self.speicherung.daten["muenzen"] < POWERUP_PREISE[produkt]
@@ -1755,25 +2021,67 @@ class Anwendung:
 
         elif index == 6:
             self._speichere_einstellung("stimmen", not werte.get("stimmen",True))
+        elif index == 7:
+            modus = werte.get("cinematic_ultimate", "voll")
+            self._speichere_einstellung("cinematic_ultimate", KINOMODI[(KINOMODI.index(modus)+(1 if taste != pygame.K_LEFT else -1))%len(KINOMODI)])
+
+    def _stimmvariante_waehlen(self,typ:int,variante:str) -> None:
+        """Profilbezogene Auswahl und sofortige Vorschau des japanischen Rufs."""
+        if (typ,"ultimate") in self.audio.finale_stimmen:
+            # Historische Varianten sind lediglich Hörproben, nicht länger
+            # die verbindliche Spielstimme nach Freigabe des finalen Casts.
+            self.audio.stimmen_kontext("vorschau")
+            self.audio.ultimate_stimmprobe(typ,variante)
+            return
+        try:
+            self.speicherung.speichere_einstellung(f"stimme_{typ}",variante)
+        except (OSError,ValueError):
+            self.meldung("status.speicherfehler")
+            return
+        self.audio_einstellungen_aktualisieren()
+        self.audio.stimmen_kontext("vorschau")
+        self.audio.ultimate_stimmprobe(typ,variante)
+
+    def _finale_stimmen_vollstaendig(self) -> bool:
+        return all((typ,"ultimate") in self.audio.finale_stimmen for typ in range(7))
+
+    def _finale_stimmprobe(self,typ:int) -> None:
+        self.audio.stimmen_kontext("vorschau")
+        self.audio.stimme(f"ultimate_{typ}",vorschau=True)
 
     def _einstellungen_klick(self, maus: tuple[int, int]) -> None:
-        for index in range(7):
-            rechteck = pygame.Rect(140, 146 + index * 66, 790, 54)
-            if rechteck.collidepoint(maus):
-                self._einstellungs_aktion(index, pygame.K_RIGHT)
+        for schluessel,r in EINSTELLUNG_REGLER.items():
+            if r.collidepoint(maus):
+                wert=(maus[0]-r.x)/r.w
+                self._speichere_einstellung(schluessel,round(max(0,min(1,wert)),2))
                 return
-        if pygame.Rect(935, 226, 150, 26).collidepoint(maus):
-            wert = (maus[0] - 935) / 150
-            self._speichere_einstellung("musik", round(max(0, min(1, wert)), 2))
-        elif pygame.Rect(935, 292, 150, 26).collidepoint(maus):
-            wert = (maus[0] - 935) / 150
-            self._speichere_einstellung("effekte", round(max(0, min(1, wert)), 2))
-        elif pygame.Rect(950, 510, 250, 48).collidepoint(maus):
+        if self._finale_stimmen_vollstaendig():
+            for typ,r in enumerate(FINALE_STIMM_TASTEN):
+                if r.collidepoint(maus):
+                    self._finale_stimmprobe(typ)
+                    return
+        else:
+            for typ,tasten in STIMM_TASTEN.items():
+                for i,r in enumerate(tasten):
+                    if r.collidepoint(maus):
+                        self._stimmvariante_waehlen(typ,STIMM_VARIANTEN[i])
+                        return
+        for index,rechteck in enumerate(EINSTELLUNG_ZEILEN):
+            if rechteck.collidepoint(maus):
+                self.settings_fokus=index
+                self._einstellungs_aktion(index,pygame.K_RIGHT)
+                return
+        if KOMBO_PROBE.collidepoint(maus):
             self.audio.stimmen_kontext("vorschau")
             self.audio.stimme(("combo2","combo3","combo4","spezial","sieg")[self.stimmenprobe],vorschau=True)
             self.stimmenprobe=(self.stimmenprobe+1)%5
-        elif pygame.Rect(1030, 632, 205, 48).collidepoint(maus):
-            self.screen = "menue"
+        elif REN_PROBE.collidepoint(maus):
+            self.audio.stimmen_kontext("vorschau")
+            self.audio.stimme("ultimate_4",vorschau=True)
+        elif CREDITS_TASTE.collidepoint(maus):
+            self.screen = "credits"
+        elif pygame.Rect(1030,632,205,48).collidepoint(maus):
+            self.screen="menue"
 
     def _zusatz_rueckkehr(self):
         if self.spiel and self.spiel.level.modus=="festival":
@@ -1814,23 +2122,63 @@ class Anwendung:
         if self.spiel and self.spiel.level.modus=="festival":return "festival_"+self.spiel.level.saison
         return self.spiel.level.hintergrund if self.spiel else STARTWELT
 
-    def _update(self) -> None:
+    def _aktive_kinouebung(self):
+        if self.screen == "ultimate_training":
+            return self.ultimate_training
+        if self.screen == "einstieg" and self.einstieg is not None:
+            return self.einstieg.ultimate
+        return None
+
+    def _kino_delta(self, echte_zeit: float) -> float | None:
+        """Filme und Mixer nutzen dieselbe reale Zeit, auch bei langsamen Frames.
+
+        Nur während eines bereits laufenden Films aufrufen. Normale
+        Brettanimationen behalten ihre bisherige 50-ms-Begrenzung.
+        Nach Filmende gelangen höchstens 50 ms Restzeit zum Bretttreffer.
+        """
+        if self.reduziert or self.abbruch_bestaetigen:
+            return None
+        if self.screen == "spiel" and ist_kinosequenz(self.cutin_ultimate_typ,self.cutin_dauer) and self.cutin_zeit > 0:
+            rest = self.cutin_zeit
+        else:
+            labor = self._aktive_kinouebung()
+            if labor is None or not ist_kinosequenz(labor.typ,labor.cutin_dauer) or labor.cutin_zeit <= 0:
+                return None
+            rest = labor.cutin_zeit
+        return min(max(0., echte_zeit), rest + .05)
+
+    def _update(self, kino_delta: float | None = None) -> None:
         self.zeit += self.delta
         in_welt=self.screen in ("spiel","pause","ergebnis") or (self.screen=="shop" and self.shop_rueckkehr=="pause")
         musik_welt = MUSIK_WELTEN[self.musik_vorschau] if self.screen=="soundtrack" else self._kampfmusik() if self.spiel and in_welt else STARTWELT
         if self.screen=="narrativ":musik_welt=self.narrativ.musik_welt
-        elif self.screen in ("storyarchiv","begegnungen","bindung"):musik_welt="story_romantik"
-        elif self.screen in ("akademie","ultimate_training"):musik_welt="akademie"
+        elif self.screen in ("storyarchiv","begegnungen","bindung","album"):musik_welt="story_romantik"
+        elif self.screen=="expeditionen":musik_welt="wald"
+        elif self.screen in ("akademie","ultimate_training","einstieg"):musik_welt="akademie"
         elif self.screen in ("festival","festival_detail"):musik_welt="festival_"+SAISONEN[self.fest_fokus]
         self.audio.setze_welt(musik_welt)
         # Musik läuft wie zuvor. Der Sprachkanal folgt hingegen dem Spiel:
         # beim Pausieren anhalten, in Menüs keine alten Kaskaden ausgeben.
-        stimmenkontext = "spiel" if in_welt or self.screen in ("akademie","ultimate_training") else "vorschau" if self.screen == "einstellungen" else "aus"
+        stimmenkontext = "spiel" if in_welt or self.screen in ("akademie","ultimate_training","einstieg") else "vorschau" if self.screen == "einstellungen" else "figur" if self.screen in ("menue","sammlung","bindung") else "aus"
         stimmenpause = self.abbruch_bestaetigen or self.screen == "pause" or (self.screen == "shop" and self.shop_rueckkehr == "pause")
         self.audio.stimmen_kontext(stimmenkontext, pausiert=stimmenpause)
+        # Der dedizierte Kinotonkanal folgt ausschließlich der aktiven
+        # Sequenz, einschließlich Rens Einstiegstraining.
+        kampfkino = (ist_kinosequenz(self.cutin_ultimate_typ,self.cutin_dauer) and self.cutin_zeit > 0
+                     and (self.screen in ("spiel", "pause")
+                          or (self.screen == "shop" and self.shop_rueckkehr == "pause")))
+        labor = self._aktive_kinouebung()
+        laborkino = labor is not None and ist_kinosequenz(labor.typ,labor.cutin_dauer) and labor.cutin_zeit > 0
+        if not self.reduziert and (kampfkino or laborkino):
+            self.audio.kino_aoi_sync(pausiert=stimmenpause)
+        else:
+            self.audio.kino_aoi_stop()
         self.audio.update(self.delta)
-        if self.screen=="akademie" and self.akademie is not None:self.akademie.update(self.delta)
-        elif self.screen=="ultimate_training" and self.ultimate_training is not None:self.ultimate_training.update(self.delta)
+        if self.screen=="einstieg" and not self.abbruch_bestaetigen:
+            einstieg_aktualisieren(self,kino_delta if laborkino and kino_delta is not None else self.delta)
+        elif self.screen=="akademie" and self.akademie is not None:self.akademie.update(self.delta)
+        elif self.screen=="ultimate_training" and self.ultimate_training is not None and not self.abbruch_bestaetigen:
+            self.ultimate_training.update(kino_delta if laborkino and kino_delta is not None else self.delta)
         elif self.screen=="narrativ":self.narrativ.update(self.delta)
         self.klickpartikel = [p for p in self.klickpartikel if self.zeit-p[2] < .32]
         if self.screen != self.letzter_bildschirm:
@@ -1838,7 +2186,7 @@ class Anwendung:
             self.uebergangszeit = 0.22
         self.uebergangszeit = max(0.0, self.uebergangszeit - self.delta)
         if self.screen == "spiel" and not self.abbruch_bestaetigen:
-            self._verarbeite_animationen(self.delta)
+            self._verarbeite_animationen(kino_delta if kampfkino and kino_delta is not None else self.delta)
             self._bosskino_aktualisieren(self.delta)
             if self.spiel and self.spiel.beendet and not self.animation_laeuft:
                 self._verarbeite_abschluss()
@@ -1856,7 +2204,7 @@ class Anwendung:
         self.letzter_treffer_timer = max(0.0, self.letzter_treffer_timer - self.delta)
         if self.reduziert:
             self.punkte_animation = 1.0
-        if self.screen == "spiel" and self.spiel is not None and not self.tutorial_sichtbar and not self.boss_tutorial_sichtbar and not self.kapitel_intro and not self.animation_laeuft:
+        if self.screen == "spiel" and self.spiel is not None and not self.tutorial_sichtbar and not self.boss_tutorial_sichtbar and not self.kapitel_intro and not self.animation_laeuft and not self.astralsegen_zielauswahl:
             self.inaktivitaet += self.delta
             if self.inaktivitaet >= 8.0 and self.hinweis_zug is None:
                 zuege = self.spiel.legale_zuege()
@@ -1886,7 +2234,7 @@ class Anwendung:
     def _zeichne_profil(self) -> None:
         self.darstellung.hintergrund(self.zeichenflaeche,self.zeit,self.reduziert,"kosmos")
         self.darstellung.bild(self.zeichenflaeche,"kizuna_cover.png",pygame.Rect(440,12,400,170))
-        self.darstellung.panel(self.zeichenflaeche,pygame.Rect(260,198,760,363),(10,32,63),CYAN,23)
+        self.darstellung.panel(self.zeichenflaeche,pygame.Rect(260,198,760,430),(10,32,63),CYAN,23)
         self.darstellung.text(self.zeichenflaeche,self.uebersetzung("profil.titel"),(640,245),31,GOLD,True)
         self.darstellung.text(self.zeichenflaeche,self.uebersetzung("profil.untertitel"),(640,291),19,WEISS,True)
         feld=pygame.Rect(385,326,510,63)
@@ -1901,12 +2249,27 @@ class Anwendung:
         if not self.reduziert and int(self.zeit*2)%2==0:
             x=min(feld.right-12,rechteck.right+4) if self.name_eingabe else feld.x+12
             pygame.draw.line(self.zeichenflaeche,CYAN,(x,feld.y+13),(x,feld.bottom-13),2)
-        meldung="profil.fehler" if self.name_fehler else "profil.hinweis"
+        vorhanden=self.speicherung.profil_vorhanden(self.name_eingabe) if gueltiger_name(self.name_eingabe) else False
+        meldung=("profil.fehler" if self.name_fehler else
+                 ("profil.gefunden" if vorhanden else "profil.neu") if gueltiger_name(self.name_eingabe) else "profil.hinweis")
         self.darstellung.text(self.zeichenflaeche,self.uebersetzung(meldung),(640,418),17,GOLD if self.name_fehler else (167,207,230),True)
-        self.darstellung.taste(self.zeichenflaeche,PROFIL_OK,self.uebersetzung("profil.weiter"),True,not gueltiger_name(self.name_eingabe),groesse=22)
+        self.darstellung.taste(self.zeichenflaeche,PROFIL_OK,self.uebersetzung("profil.laden" if vorhanden else "profil.weiter"),True,not gueltiger_name(self.name_eingabe),groesse=22)
+        d,b = self.darstellung,self.zeichenflaeche
+        d.taste(b,PROFIL_NEUER_NAME,self.uebersetzung("profil.neuer_name"),self._hover(PROFIL_NEUER_NAME),groesse=17)
+        namen, letzte = self._profil_namen_seite()
+        if namen:
+            d.text(b, self.uebersetzung("profil.gespeichert",seite=self.profil_seite+1,seiten=letzte+1),
+                   (640,543),17,GOLD,True)
+            d.taste(b,PROFIL_ZURUECK,"‹",self._hover(PROFIL_ZURUECK),self.profil_seite==0)
+            d.taste(b,PROFIL_VOR,"›",self._hover(PROFIL_VOR),self.profil_seite==letzte)
+            for taste,name in zip(PROFIL_NAMEN,namen):
+                ausgewaehlt = name.casefold() == self.name_eingabe.strip().casefold()
+                d.taste(b,taste,name,ausgewaehlt or self._hover(taste),groesse=17)
+        else:
+            d.text(b,self.uebersetzung("profil.keine"),(640,566),17,(167,207,230),True)
         self._sprache_taste()
         if self.status_zeit>0 and self.status_schluessel:
-            self.darstellung.text(self.zeichenflaeche,self.uebersetzung(self.status_schluessel,**self.status_werte),(640,594),17,GOLD,True)
+            d.text(b,self.uebersetzung(self.status_schluessel,**self.status_werte),(640,655),17,GOLD,True)
 
     def _zeichne_sprachauswahl(self) -> None:
         self.darstellung.hintergrund(self.zeichenflaeche, self.zeit, self.reduziert)
@@ -2243,83 +2606,28 @@ class Anwendung:
                 "shop.guthaben", muenzen=self.speicherung.daten["muenzen"]
             ),
         )
+        d,b,t=self.darstellung,self.zeichenflaeche,self.uebersetzung
+        from spiel.heldenoberflaeche import _fit, _rahmen
         for index, produkt in enumerate(POWERUPS):
-            x = 45 + index * 292
-            karte = pygame.Rect(x, 174, 270, 388)
-            self.darstellung.panel(
-                self.zeichenflaeche,
-                karte,
-                (14, 58, 96),
-                GOLD if self.shop_auswahl == index else (67, 154, 187),
-            )
-            if self.shop_licht and self.shop_auswahl == index:
-                pygame.draw.rect(
-                    self.zeichenflaeche,
-                    (255, 227, 155),
-                    karte,
-                    3,
-                    border_radius=18,
-                )
-            symbol = pygame.Rect(x + 70, 190, 130, 130)
-            self.darstellung.panel(
-                self.zeichenflaeche, symbol, (10, 40, 76), GOLD, 15
-            )
-            self.darstellung.powerup_symbol(
-                self.zeichenflaeche, symbol.inflate(-12, -12), produkt
-            )
-            self.darstellung.text(
-                self.zeichenflaeche,
-                self.uebersetzung(POWERUP_NAMEN[produkt]),
-                (x + 135, 338),
-                18,
-                WEISS,
-                True,
-            )
-            self.darstellung.text_umgebrochen(
-                self.zeichenflaeche, self.uebersetzung(POWERUP_WIRKUNGEN[produkt]),
-                (x+18, 360), 234, 16, (198,225,238)
-            )
-            self.darstellung.text(
-                self.zeichenflaeche,
-                self.uebersetzung("shop.preis", preis=POWERUP_PREISE[produkt]),
-                (x + 135, 420),
-                16,
-                GOLD,
-                True,
-            )
-            self.darstellung.text(
-                self.zeichenflaeche,
-                self.uebersetzung(
-                    "shop.bestand",
-                    anzahl=self.speicherung.daten["inventar"][produkt],
-                ),
-                (x + 135, 450),
-                15,
-                WEISS,
-                True,
-            )
-            taste = pygame.Rect(x + 24, 478, 222, 52)
-            self.darstellung.taste(
-                self.zeichenflaeche,
-                taste,
-                self.uebersetzung("shop.kaufen"),
-                self._hover(taste) or self.shop_auswahl == index,
-            )
-        self.darstellung.panel(
-            self.zeichenflaeche,
-            pygame.Rect(928, 174, 305, 388),
-            (13, 53, 89),
-        )
-        self._zeichne_shopkeeper(pygame.Rect(1000, 203, 160, 181))
-        self.darstellung.text(
-            self.zeichenflaeche,
-            self.uebersetzung("laden.shopkeeper"),
-            (1080, 403),
-            18,
-            CYAN,
-            True,
-        )
-        self.darstellung.text_umgebrochen(self.zeichenflaeche,self.uebersetzung(self.shopkeeper_text),(948,439),268,16,WEISS)
+            karte=SHOP_KARTEN[index]
+            aktiv=self.shop_auswahl==index
+            farbe=GOLD if produkt=="astralsegen" or aktiv else CYAN
+            _rahmen(b,karte,farbe,aktiv)
+            if self.shop_licht and aktiv:
+                pygame.draw.rect(b,(255,227,155),karte,3,border_radius=10)
+            symbol=pygame.Rect(karte.centerx-65,190,130,130)
+            d.powerup_symbol(b,symbol,produkt)
+            _fit(d,b,t(POWERUP_NAMEN[produkt]),(karte.centerx,338),karte.w-18,21,GOLD if produkt=="astralsegen" else WEISS,True)
+            d.text_umgebrochen(b,t(POWERUP_WIRKUNGEN[produkt]),(karte.x+13,358),karte.w-26,15,(198,225,238))
+            _fit(d,b,t("shop.preis",preis=POWERUP_PREISE[produkt]),(karte.centerx,430),karte.w-20,20,GOLD,True)
+            _fit(d,b,t("shop.bestand",anzahl=self.speicherung.daten["inventar"][produkt]),(karte.centerx,455),karte.w-20,15,WEISS,True)
+            taste=SHOP_KAUF_TASTEN[index]
+            d.taste(b,taste,t("shop.kaufen"),self._hover(taste) or aktiv,groesse=18)
+        haendler=pygame.Rect(1020,174,234,388)
+        _rahmen(b,haendler,CYAN)
+        self._zeichne_shopkeeper(pygame.Rect(haendler.centerx-76,202,152,180))
+        _fit(d,b,t("laden.shopkeeper"),(haendler.centerx,390),haendler.w-18,18,CYAN,True)
+        d.text_umgebrochen(b,t(self.shopkeeper_text),(haendler.x+14,418),haendler.w-28,16,WEISS)
         zurueck = pygame.Rect(1080, 632, 155, 50)
         self.darstellung.taste(
             self.zeichenflaeche,
@@ -2403,37 +2711,51 @@ class Anwendung:
                 ),
             ),
             self.uebersetzung("einstellung.stimmen",status=self.uebersetzung("einstellung.an" if werte.get("stimmen",True) else "einstellung.aus")),
+            self.uebersetzung("einstellung.kinomodus",modus=self.uebersetzung("einstellung.kino_"+werte.get("cinematic_ultimate","voll"))),
         )
-        for index, inhalt in enumerate(zeilen):
-            rechteck = pygame.Rect(140, 146 + index * 66, 790, 54)
-            self.darstellung.panel(
-                self.zeichenflaeche,
-                rechteck,
-                (15, 55, 92),
-                CYAN if index == self.settings_fokus else (63, 141, 174),
-                12,
-            )
-            self.darstellung.text(
-                self.zeichenflaeche, inhalt, (rechteck.x + 21, rechteck.y + 17), 18, WEISS
-            )
-        for index, schluessel in ((1, "musik"), (2, "effekte")):
-            y = 226 if index == 1 else 292
-            pygame.draw.rect(
-                self.zeichenflaeche, (45, 92, 130), pygame.Rect(935, y, 150, 26), border_radius=12
-            )
-            pygame.draw.rect(
-                self.zeichenflaeche,
-                CYAN,
-                pygame.Rect(935, y, int(150 * werte[schluessel]), 26),
-                border_radius=12,
-            )
-        self.darstellung.panel(self.zeichenflaeche,pygame.Rect(945,376,265,195),(15,39,78),CYAN,14)
-        self.darstellung.text(self.zeichenflaeche,self.uebersetzung("einstellung.voicepaket"),(1077,398),17,CYAN,True)
-        status="einstellung.stimmen_standard" if self.audio.standardstimmen else "einstellung.stimmen_geladen" if self.audio.stimmen else "einstellung.stimmen_fehlen"
-        self.darstellung.text_umgebrochen(self.zeichenflaeche,self.uebersetzung(status),(962,430),233,15,WEISS)
-        probe=pygame.Rect(950,510,250,48)
-        self.darstellung.taste(self.zeichenflaeche,probe,self.uebersetzung("einstellung.stimmprobe")+" · "+str(self.stimmenprobe+1)+"/5",self._hover(probe),
-            not self.audio.stimmen or not werte.get("stimmen",True) or werte["stummschaltung"],groesse=16)
+        d,b,t=self.darstellung,self.zeichenflaeche,self.uebersetzung
+        from spiel.heldenoberflaeche import _fit,_rahmen
+        for index,inhalt in enumerate(zeilen):
+            r=EINSTELLUNG_ZEILEN[index]
+            _rahmen(b,r,CYAN if index==self.settings_fokus else (63,141,174),index==self.settings_fokus)
+            _fit(d,b,inhalt,(r.x+20,r.y+14),r.w-230 if index in (1,2) else r.w-40,20,WEISS)
+        for schluessel,r in EINSTELLUNG_REGLER.items():
+            d.fortschrittsbalken(b,r,werte[schluessel],CYAN)
+        _rahmen(b,pygame.Rect(826,133,410,269),GOLD)
+        _fit(d,b,t("einstellung.ultimate_stimmen"),(1031,154),380,23,GOLD,True)
+        if self._finale_stimmen_vollstaendig():
+            for typ,r in enumerate(FINALE_STIMM_TASTEN):
+                d.taste(b,r,t(f"figur.{typ}"),self._hover(r),groesse=17)
+                pygame.draw.polygon(b,CYAN,[(r.right-25,r.centery-6),
+                                          (r.right-25,r.centery+6),(r.right-15,r.centery)])
+            hilfe=("Finale Stimmen aktiv · Antippen zum Anhören" if self.sprache.sprache=="de"
+                   else "Final cast active · Click to preview")
+            _fit(d,b,hilfe,(1031,383),380,14,(181,214,238),True)
+        else:
+            for typ,y,key in ((0,177,"aoi"),(2,284,"hana")):
+                _fit(d,b,t(f"figur.{typ}")+" · "+t(f"einstellung.stimme_{key}"),(850,y),368,17,WEISS)
+                for i,r in enumerate(STIMM_TASTEN[typ]):
+                    v=STIMM_VARIANTEN[i]
+                    final=(typ,"ultimate") in self.audio.finale_stimmen
+                    aktiv=(v=="standard" if final else werte.get(f"stimme_{typ}","standard")==v)
+                    standard = "einstellung.bestaetigt" if (typ,"ultimate") in self.audio.figurenstimmen else "einstellung.original"
+                    d.taste(b,r,t(standard) if i==0 else v.upper(),aktiv or self._hover(r),groesse=17)
+                    if aktiv:pygame.draw.rect(b,GOLD,r,2,border_radius=9)
+            _fit(d,b,t("einstellung.stimmenwahl_hilfe"),(1031,383),380,14,(181,214,238),True)
+        _rahmen(b,pygame.Rect(826,413,410,181),CYAN)
+        _fit(d,b,t("einstellung.voicepaket"),(1031,441),380,20,CYAN,True)
+        status = ("einstellung.stimmen_bestaetigt" if self.audio.figurenstimmen
+                  else "einstellung.stimmen_standard" if self.audio.standardstimmen
+                  else "einstellung.stimmen_geladen" if self.audio.stimmen
+                  else "einstellung.stimmen_fehlen")
+        status_text=(("21 finale japanische Aufnahmen · 7 individuelle Charakterstimmen" if self.sprache.sprache=="de"
+                      else "21 final Japanese recordings · 7 individual character voices")
+                     if len(self.audio.finale_stimmen)==21 else t(status))
+        d.text_umgebrochen(b,status_text,(850,463),362,16,WEISS)
+        aus = not self.audio.stimmen or not werte.get("stimmen",True) or werte["stummschaltung"]
+        d.taste(b,KOMBO_PROBE,t("einstellung.kombo_probe")+" · "+str(self.stimmenprobe+1)+"/5",self._hover(KOMBO_PROBE),aus,groesse=15)
+        d.taste(b,REN_PROBE,t("einstellung.ren_probe"),self._hover(REN_PROBE),aus,groesse=15)
+        d.taste(b,CREDITS_TASTE,"Credits (C)",self._hover(CREDITS_TASTE))
         taste = pygame.Rect(1030, 632, 205, 48)
         self.darstellung.taste(
             self.zeichenflaeche,
@@ -2441,6 +2763,55 @@ class Anwendung:
             self.uebersetzung("menue.zurueck"),
             self._hover(taste),
         )
+
+    def _zeichne_credits(self) -> None:
+        """Sichtbare, zweisprachige Modell-Credits; Namen nie durch KIZUNA-Aliase ersetzen."""
+        from spiel.heldenoberflaeche import _fit, _rahmen
+        d,b=self.darstellung,self.zeichenflaeche
+        de=self.sprache.sprache=="de"
+        d.hintergrund(b,self.zeit,self.reduziert)
+        self._zeichne_kopfzeile("Credits · Stimmen" if de else "Credits · Voice cast")
+        r=pygame.Rect(45,133,1190,475)
+        _rahmen(b,r,GOLD)
+        _fit(d,b,"Japanische Sprachsynthese · VOICEVOX" if de else "Japanese speech synthesis · VOICEVOX",
+             (75,151),1120,25,GOLD)
+        _fit(d,b,"KIZUNA", (75,190),250,15,CYAN)
+        _fit(d,b,"VOICEVOX · Originalmodell" if de else "VOICEVOX · Source model",
+             (330,190),655,15,CYAN)
+        _fit(d,b,"Style-ID", (1075,190),120,15,CYAN)
+        # Die Zuordnung stammt aus den archivierten IDs und der offiziellen
+        # VOICEVOX-Tabelle, nicht aus einer verifizierten ursprünglichen Engine.
+        stimmen=(
+            ("Aoi","東北きりたん","Tohoku Kiritan","108"),
+            ("Yuki","四国めたん","Shikoku Metan","2 / 6"),
+            ("Hana","雨晴はう","Amehare Hau","10"),
+            ("Luna","冥鳴ひまり","Meimei Himari","14"),
+            ("Ren","青山龍星","Aoyama Ryusei","81"),
+            ("Kai","白上虎太郎","Shirakami Kotaro","12"),
+            ("Akio","玄野武宏","Kurono Takehiro","40"),
+        )
+        try:
+            if not getattr(self,"_credits_schrift",None):
+                self._credits_schrift=pygame.font.Font(str(pfad_zu_ressource("medien","schriften","Kizuna-VoiceCredits.otf")),23)
+            japanisch=self._credits_schrift
+        except (OSError, pygame.error):
+            japanisch=None
+        for i,(figur,kanji,latin,kennung) in enumerate(stimmen):
+            y=213+i*45
+            pygame.draw.rect(b,(12,36,64),pygame.Rect(65,y,1150,40),border_radius=7)
+            d.text(b,figur,(80,y+8),21,FARBEN_FIGUREN[i])
+            if japanisch:
+                b.blit(japanisch.render("VOICEVOX: "+kanji,True,WEISS),(330,y+3))
+                d.text(b,latin,(690,y+10),18,(184,212,232))
+            else:
+                d.text(b,"VOICEVOX: "+latin,(330,y+8),21,WEISS)
+            d.text(b,kennung,(1075,y+9),18,WEISS)
+        hinweis=("Quellenzuordnung laut archivierten Style-IDs; Original-Engine noch nicht verifiziert. "
+                 "Nutzungsbedingungen und Freigabe zur Weitergabe: CREDITS.md."
+                 if de else "Source mapping follows archived style IDs; original engine not yet verified. "
+                 "Usage terms and redistribution review: CREDITS.md.")
+        d.text_umgebrochen(b,hinweis,(75,545),1130,16,(184,212,232))
+        d.taste(b,CREDITS_ZURUECK,self.uebersetzung("menue.zurueck"),self._hover(CREDITS_ZURUECK))
 
     def _zeichne_bestenliste(self) -> None:
         self.darstellung.hintergrund(self.zeichenflaeche, self.zeit, self.reduziert)
@@ -2500,20 +2871,35 @@ class Anwendung:
             self._zeichne_sprachauswahl()
         elif self.screen == "menue":
             self._zeichne_menue()
+        elif self.screen == "entwickler":
+            self.entwickler.zeichnen()
         elif self.screen == "level":
             self._zeichne_levelauswahl()
         elif self.screen == "spiel":
-            self._zeichne_spielfeld()
+            # Während eines opaken Kinobildes ist das eingefrorene HUD nicht
+            # sichtbar; die beiden Übergänge rendern es dagegen regulär.
+            if kino_deckt_brett(self.cutin_ultimate_typ,self.cutin_zeit,self.cutin_dauer):
+                zeichne_ultimate_cutin(self)
+            else:
+                self._zeichne_spielfeld()
         elif self.screen == "pause":
             self._zeichne_pause()
         elif self.screen == "shop":
             self._zeichne_shop()
         elif self.screen == "einstellungen":
             self._zeichne_einstellungen()
+        elif self.screen == "credits":
+            self._zeichne_credits()
         elif self.screen == "bestenliste":
             self._zeichne_bestenliste()
         elif self.screen == "ergebnis":
             self._zeichne_ergebnis()
+        elif self.screen == "einstieg":
+            zeichne_einstieg(self)
+        elif self.screen == "expeditionen":
+            zeichne_expeditionen(self)
+        elif self.screen == "album":
+            zeichne_album(self)
         elif self.screen == "sammlung":
             zeichne_sammlung(self)
         elif self.screen == "garderobe":
@@ -2575,10 +2961,13 @@ class Anwendung:
         while self.aktiv:
             echte_zeit = self.clock.tick(60) / 1000.0
             self.delta = min(echte_zeit, 0.05)
+            # Vor Eingaben ermitteln: Pausenzeit zählt nicht zum Film und
+            # ein gerade ausgelöstes Ultimate hat noch keine Renderzeit.
+            kino_delta = self._kino_delta(echte_zeit)
             self.fps = self.clock.get_fps()
             self._ereignisse_verarbeiten()
             self._startbild_aktualisieren(echte_zeit)
-            self._update()
+            self._update(kino_delta)
             self._rendern()
         pygame.quit()
 

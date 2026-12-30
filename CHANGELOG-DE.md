@@ -1,3 +1,81 @@
+# Version 10.9 – Living Astral World: Depth Trial
+
+- Räumlicher 2,5D-Hauptmenü-Prototyp mit drei eigenständigen Original-Grafikebenen, sanfter Maus-Parallaxbewegung, sichtbaren schwebenden Inseln sowie Wasser-, Licht- und Wolkeneffekten. Alle sechs Bauplätze, Gefährten, Menüaktionen und die bestehenden Tageszeit-/Wetterzustände bleiben funktionsfähig. Reduzierte Bewegung bietet eine statische Ansicht.
+- Luna: Begrüßung und Kampfruf bei der Wiedergabe gezielt verstärkt, begrenzter Spitzenpegel. Ren: bevorzugter Ultimate-Sprachpegel und gedämpfte Blitz-/Treffereffekte nur während des Rufs. Alle 21 finalen Original-WAV-Dateien unverändert.
+- Bereinigte Ultimates: ausschließlich 2,5D in Voll- und Kurzmodus; Sofort und reduzierte Bewegung ohne Cinematic. Kein klassischer 2D-Vergleichsschalter und keine sichtbare Versionsnummer „4.0“. Akios bestätigte Phönix-Inszenierung, Treffer und Spielmechaniken unverändert.
+- Lokales, verstecktes Entwicklermenü: alle 28 Kostümvarianten (einschließlich der sieben Standards), exakt fehlender Baumaterialbedarf, maximaler regelkonformer Ausbau, optional alle 20 Level. Bestätigung für jede dauerhafte Aktion; nur aktives Profil betroffen. Entwicklerprofile dauerhaft von beiden regulären Ranglisten ausgeschlossen, ohne erfundene Siege oder Story-Abschlüsse.
+- Spielstandmigration berücksichtigt die frühere optionale Kino-Stilwahl und zwei neue lokale Entwicklermerkmale. Das Passwort ist ausschließlich ein Schutz gegen versehentliche Aktivierung, keine Zugriffssicherheit. Nicht mit älteren Versionen gleichzeitig gegen dieselben Spielstände arbeiten.
+- Nächste Ausbaustufe 11.0: individuelle animierte Alltagsaktivitäten, weitere Raumfahrten und Umgebungsgeräusche. Kein vollständiges 3D-System in diesem Prototyp.
+- Nur Quellcode-ZIP. Native Windows- und physische Audio-Prüfung bleiben offen.
+
+---
+
+# Version 10.8 – Astral Harmony
+
+- Akios Phönix fliegt mit vier Original-Keyposes, interpoliertem Flügelschlag und räumlichem Anflug in die Vulkanarena. Bestehende Kamera, Filmzeiten und Trefferregeln bleiben erhalten.
+- 21 unveränderte finale Aufnahmen für sieben Figuren. Individuell gemessene Ultimate-Einsatzzeitpunkte, eigener Sprachkanal, FIFO für normale Komborufe, Pause/Mute/Skip und Vorschau in den Einstellungen.
+- Zweisprachige, sichtbare VOICEVOX-Credits (inklusive Originalnamen und Style-ID) sowie [Nutzungsbedingungen und Freigabeprüfung](CREDITS.md). Private Testausgabe, keine pauschale Freigabe zur öffentlichen Weitergabe.
+- Auswählbare bestehende Spielernamen; separate Profilstände, gemeinsame Bestenlisten, Schreibschutz gegen veraltete Instanzen, atomare Zusatzsicherung und Wiederherstellung aus gültigen Sicherungen. Kein Rekonstruieren verschwundener Fortschritte ohne Kopie.
+- Drei neue Siegesmotive, insgesamt fünf reguläre und vier Bossvarianten mit Wechsel ohne direkte Wiederholung innerhalb der Sitzung, sofern mehrere Motive verfügbar sind.
+- Nur Quellcode-ZIP. Native Windows-Prüfung sowie tatsächliche Hörprüfung bleiben offen.
+
+---
+
+# Version 10.7 – Astral Ascendants
+
+- Alle sieben Charaktere mit filmischen 2,5D-Ultimates; neue eigenständige Inszenierungen für Yuki, Hana, Luna, Ren, Kai und Akio. Aois bestätigte Version 4.0 bleibt unverändert.
+- Zwölf freigestellte Original-Keyposes, sechs eigene Hintergrundkulissen und sechs detaillierte transparente Magietexturen; echte japanische Schrifttitel mit separatem OFL-Schrift-Subset; gemeinsame Echtzeit-Perspektive und gewichtete Texturverformung, individuelle Kamerapfade, Tiefensortierung und räumliche Effekte.
+- Sechs original generierte, nichtmusikalische Klangfolgen, jeweils als Voll- und Kurzfassung. Bestehende japanische Sprachaufnahmen und Musik unverändert.
+- Vollständig 3,60 s, Kurz 0,92 s, überspringbar. Klassischer 2D-Modus, Sofort und reduzierte Bewegung erhalten. Globaler Ultimate-Kinostil auf Basis des bisherigen Profilfeldes; unabhängig im Ultimate-Labor vergleichbar. Rens Einstiegsübung verwendet die reguläre Filmsteuerung.
+- Unveränderte Treffer- und Ladungsregeln, kein neues Spielstandschema. Optimierung der opaken Laborphase (kein unnötiges Zeichnen des verborgenen Übungsbretts).
+- 330 unterschiedliche automatisierte Testfälle erfolgreich (312 Bestand, 18 neue), gezielte finale 18er-Gruppe bestanden. Vollständige visuelle Prüfung der sieben Sequenzen; keine native Windows- oder physische Hörprüfung. Nur Quellcode-ZIP.
+
+---
+
+# Version 10.6.2 – Aoi Cinematic 4.0: Depth Trial
+
+- Separater 2,5D-Prototyp mit räumlicher Kameraführung, perspektivischer Projektion, Tiefenstaffelung, laufzeitbasierter Charakterverformung und räumlichen Wasser-/Lichteffekten. Klassische 2D-Sequenz bleibt vollständig nutzbar.
+- Originale neue Kulissenebenen aus ImageGen; kein Wechsel zu vollständigen 3D-Charaktermodellen. NumPy 2.x als Abhängigkeit für die hochwertige Verformung, fallbackfähiger Pygame-Renderer.
+- Direkter A/B-Vergleich (Maus oder V) in Aois Ultimate-Labor auf identischem Übungsbrett ohne Spielstandänderungen. Separater persistierter Aoi-Kinostil in den Einstellungen; Altstände ergänzen nur diese optionale Präferenz.
+- Augen-Nahaufnahme, Filmzeiten, japanischer Ruf, Ton, Treffer und Spielregeln unverändert. Die anderen sechs Gefährten bleiben wie zuvor.
+- 312 unterschiedliche automatisierte Testfälle erfolgreich, davon 20 neue; 44 Kino-/Integrationstests nach endgültiger Renderer-Integration erneut bestanden. Filmzeit unabhängig von langsameren Renderframes. Nur Quellcode-ZIP; native Windows-Prüfung und physische Hörprüfung offen. 2,5D ist rechenintensiver als 2D, kein garantierter 60-FPS-Betrieb.
+
+---
+
+# Version 10.6.1 – Aoi Cinematic 3.0
+
+- Aois bisherige Augen-Nahaufnahme bleibt erhalten. Separat bewegte 2D-Bühne, drei neue freigestellte Bewegungsposen, sich öffnender Lotus, Wasserstrudel, astrale Wasserkrone und dynamischer Vorwärtsstoß mit Übergang zum echten Spielfeld.
+- Vollbild 3,60 s, Kurzfassung 0,92 s, sofortiger Modus und reduzierte Bewegung wie bisher; Pause und Skip auch für den eigenen Kino-Effektton. Der genehmigte japanische Ruf und der echte Bretttreffer bleiben unabhängig davon.
+- Originale neue ImageGen-Ebenen; echtzeitbasierte 2D-Choreografie statt vorgerendertem Video. Keine neuen Spielregeln, Belohnungen, Speicherfelder, Kostüme oder Änderungen an den anderen sechs Ultimates.
+- Ausschließlich Quellcode-ZIP. 292 unterschiedliche automatisierte Tests bestanden (276 bestehende, 16 neue). Native Windows-Ausführung, tatsächliche Bildwiederholrate auf dem Zielgerät und physische Hörprüfung offen.
+
+---
+
+# Version 10.6 – Starlight Beginnings
+
+- Lokale Mehrspielerprofile mit gemeinsamen Bestenlisten, atomarer Speicherung und Migration; neue Namen starten ohne Münzen bei Level 1.
+- Drei echte, getrennte Einstiegstrainings vor dem ersten Level: Blütenexplosion erzeugen/aktivieren, Blütenexplosion + Seelen-Aura, Rens Dämmerungsklinge. Einmaliger Hinweis auf die Astral-Akademie.
+- Expeditionseinführung je Profil, 21 eigene Begegnungsillustrationen, Beenden-Schaltfläche am unteren Menürand.
+- Sternenwirbel 100, Zeitkristall 150, neuer Astralsegen 250 Münzen (lädt eine verfügbare Ultimate ohne Budgeterhöhung).
+- Zusätzliche Festival-Garderobenbelohnungen mit den drei unveränderten Nutzerbildern: Aoi Sommer, Yuki Halloween, Ren Weihnachten; bisherige Kostüme und Abschlüsse erhalten.
+- Aoi Cinematic Ultimate 2.0 mit filmischer Kamera, Blüten-/Wasser-Lichteffekten, überspringbarer Sequenz, Full/Quick/Instant und reduzierter Bewegung; danach erst tatsächlicher Treffer und Spielfeldanimation.
+- 14 passende Einzelsätze aus drei bereits bestätigten HeyGen-Originalaufnahmen (Aoi 4, Hana 4, Ren 6); Japanisch, passende Handlungsrufe statt neu synthetisierter Ultimate-Namen. Neues Synthesekontingent nicht verfügbar. A/B-Rufe und bisherige andere Stimmen bleiben; bestätigte Aufnahme nur zur privaten Evaluation bis Weitergaberechte geklärt sind.
+- Englische README mit englischsprachigen Spielscreenshots. Ausschließlich Quellcode-ZIP.
+
+---
+
+# Version 10.5 – Echoes of Adventure
+
+- Charakterexpeditionen: fünf nach Kampagne freischaltbare Routen, bis zu zwei verschiedene verfügbare Gefährten gleichzeitig, Fortschritt per gültigem Sieg in Kampagne oder Festival. Ressourcenbelohnungen, sieben einmalige Andenken mit Entdeckungsgeschichten, atomare Abholung. Keine Echtzeitwartezeit.
+- Erinnerungsalbum mit sechs Sammlungen und fünf neuen Originalillustrationen zu den Kapitelabschlüssen sowie sieben eigenen Fundstückbildern (87 Einträge insgesamt), wiederholbare Story- und abgeschlossene Begegnungsszenen, Biografien, Kostüme, Wächter und Andenken. Lesender Zugriff auf bestehenden Fortschritt; Vollbildillustrationen und Freischaltbedingungen.
+- Alle 21 Begegnungen erzählerisch erweitert (15 Abschnitte über neun Seiten pro Handlungsweg, 294 zusätzliche bilinguale Zeilen); bestehende Antworten, Freischaltungen, Bindungen und Outfits bleiben erhalten.
+- Charakter-EP (Englisch: Character XP) einheitlich bezeichnet: Gesamtwert, Fortschritt zum nächsten Rang und erzählerische Bindungsstufe klar getrennt. Unnötiger Hinweis am Festivalbildschirm entfernt.
+- Sechs individuelle japanische Ultimate-Stimmen (Aoi, Yuki, Hana, Luna, Kai, Akio); Rens Profil konnte nicht erzeugt werden, daher bestehender japanischer Spezialruf statt Englisch. Sieben bisherige individuelle Effekte bleiben erhalten; sämtliche Musikdateien und Musikdokumente unverändert. Unabhängige Aussprache-Hörprüfung offen.
+- Designrichtlinie: neue Outfits mit vielfältiger Palette, Schnitten und Körpersprache; bestehende Bilder und kanonische Story-Kleidung unverändert.
+- Abnahme: 239 unterschiedliche automatisierte Tests bestanden (223 vorherige, 16 neue), einschließlich gezielter Wiederholungen nach Abschluss der Oberflächen- und Testanpassungen. Linux/Pygame mit SDL-Dummy; native Windows-Ausführung und physische Audioausgabe nicht geprüft. Nur Quellcode-ZIP.
+
+---
+
 # Version 10.4 – Astral Ascension
 
 - Sieben charaktergebundene Ultimates mit eigener Ladungsleiste, Trefferform, filmischer Illustration, bildschirmweitem Spezialeffekt und individuellem Klang. Aoi: Gezeitenkrone; Yuki: Kristallwalzer; Hana: Blütenheiligtum; Luna: Mondfinsternis; Ren: Dämmerungsklinge; Kai: Smaragdhain; Akio: Phönixaufstieg.

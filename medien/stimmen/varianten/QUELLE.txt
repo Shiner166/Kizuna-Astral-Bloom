@@ -1,0 +1,32 @@
+KIZUNA — Stimmproben für Version 10.6 (Nutzerauswahl)
+
+Die vier A/B-Vergleichsproben wurden mit OpenAI Sound aus vier neuen, vom
+Nutzer genehmigten individuellen privaten japanischen Stimmprofilen
+erzeugt, ohne fremde Anime-Aufnahmen oder reale Stimmen zu imitieren.
+
+Aoi-A: warm-elegante, mittlere Stimmlage, natürlich fließend
+Aoi-B: helle, klare und elegante Stimmlage mit Wärme
+Zielruf Aoi: 潮の王冠！ (しおのおうかん; Tidal Crown)
+
+Hana-A: zart-süße, leichte und sanft hauchige Stimmlage
+Hana-B: süß-hell, sanfter melodischer Ausdruck
+Zielruf Hana: 花の聖域！ (はなのせいいき; Blossom Sanctuary)
+
+Die Angaben bezeichnen die Regievorgabe. Die Originaldaten wurden
+unverändert und zusammen mit den passenden Fortsetzungsdaten gesichert;
+letztere sind nicht für den Export bestimmt. Die Vorschau wurde in
+gleicher Weise gepegelt und von sehr leisen Randpausen bereinigt, ohne
+Tonhöhe oder Tempo zu verändern. Die Spielefassungen wurden aus diesen Proben als Mono Ogg/Vorbis mit 44,1 kHz exportiert.
+Technisch geprüft: Länge, Dekodierbarkeit, Pegel, verschiedene PCM-Daten.
+Eine unabhängige Hörprüfung war nicht möglich.
+
+Die neue gewünschte Yuki-Aufnahme aus Hanas vorherigem Profil wurde
+durch Sound blockiert und nicht erneut angefordert. Keine Standarddatei
+wurde durch die Vergleichsproben ersetzt. Ren behält den japanischen
+Standard-Spezialruf. Keine Musikdatei wurde verändert.
+
+Zuordnung der Spielvarianten:
+ultimate_0_a.ogg — Aoi A
+ultimate_0_b.ogg — Aoi B
+ultimate_2_a.ogg — Hana A
+ultimate_2_b.ogg — Hana B

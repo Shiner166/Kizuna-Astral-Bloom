@@ -8,15 +8,15 @@
   An original anime-inspired desktop puzzle adventure.
 </p>
 
-![Version](https://img.shields.io/badge/version-10.4-8b5cf6)
+![Version](https://img.shields.io/badge/version-10.9-8b5cf6)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB)
 ![Pygame](https://img.shields.io/badge/Pygame-2.6.1-20b8b5)
 ![Platform](https://img.shields.io/badge/platform-Windows%20desktop-2474b5)
 ![Languages](https://img.shields.io/badge/languages-English%20%7C%20Deutsch-f0b45b)
 
-**Version 10.4 — Astral Ascension**
+**Version 10.9 — Living Astral World: Depth Trial**
 
-> Release validation: 223 automated tests passed under Linux/Pygame (188 previous and 35 new). Native Windows execution and physical audio output remain untested. This is a source-only release.
+> This is a source-only update for private evaluation. Automated Linux/Pygame validation is documented in [Integration and QA](docs/qa/integration.md); native Windows execution and physical audio remain untested. Before public distribution, review [the voice-model credits and rights](CREDITS.md).
 
 KIZUNA is a standalone, offline match-3 RPG-inspired puzzle game featuring seven original adult anime fantasy companions, five interconnected worlds, character progression, cinematic magical abilities and a city that grows with your victories. It is an independent Python learning and game-development project, not affiliated with any commercial puzzle game or anime franchise.
 
@@ -25,6 +25,13 @@ KIZUNA is a standalone, offline match-3 RPG-inspired puzzle game featuring seven
 ## Contents
 
 - [Quick start](#quick-start)
+- [Version 10.9 — Living Astral World](#version-109--living-astral-world)
+- [Version 10.8 — Astral Harmony](#version-108--astral-harmony)
+- [Version 10.7 — Astral Ascendants](#version-107--astral-ascendants)
+- [Version 10.6.2 — Aoi Cinematic 4.0: Depth Trial](#version-1062--aoi-cinematic-40-depth-trial)
+- [Version 10.6.1 — Aoi Cinematic 3.0](#version-1061--aoi-cinematic-30)
+- [Version 10.6 — Starlight Beginnings](#version-106--starlight-beginnings)
+- [Version 10.5 — Echoes of Adventure](#version-105--echoes-of-adventure)
 - [Version 10.4 — Astral Ascension](#version-104--astral-ascension)
 - [Version 10.3 — Astral Triumph](#version-103--astral-triumph)
 - [Version 10.2 — Living Bonds](#version-102--living-bonds)
@@ -46,13 +53,13 @@ KIZUNA is a standalone, offline match-3 RPG-inspired puzzle game featuring seven
 
 **Source-only distribution:** from version 10.1 onward, the project is
 provided as source code, without an EXE or bundled Windows runtime. Extract
-**Kizuna-Astral-Bloom-v10.4.zip** into a new folder. Previous Portable
+**Kizuna-Astral-Bloom-v10.9.zip** into a new folder. Previous Portable
 releases remain separate historical builds; no updated Portable version is
 being distributed until it is explicitly requested again.
 
 ### Run from source
 
-Requirements: Python 3.12, Pygame 2.6.1. Open a terminal in the extracted source directory.
+Requirements: Python 3.12, Pygame 2.6.1 and NumPy 2.x (for the new character deformation). Open a terminal in the extracted source directory.
 
 **Windows PowerShell:**
 
@@ -74,6 +81,421 @@ Native Windows execution has not been tested; Linux/Pygame was used for automate
 
 English is the default for new players. The original ensemble title artwork and KIZUNA logo are displayed for two seconds before the player-name screen appears. Enter a player name, then choose English or German using the flag button or settings. Existing language preferences are preserved.
 
+## Version 10.9 — Living Astral World
+
+This update begins the next visual milestone: a real-time 2.5D prototype
+of Astral Haven, integrated into the existing interactive main menu. The
+six building plots, seven companions, progression, navigation, weather and
+local player profiles remain connected to the existing game state. The
+layered scene gives a sense of depth without switching to a 3D engine.
+Reduced motion keeps the environment still.
+
+![Astral Haven in daylight](docs/screenshots/haven-depth-day.jpg)
+
+| Dusk | Night |
+| --- | --- |
+| ![Haven at dusk](docs/screenshots/haven-depth-dusk.jpg) | ![Haven at night](docs/screenshots/haven-depth-night.jpg) |
+
+New daily character activities,
+a simulated 3D city exploration mode, animated menu travels and additional
+ambient audio belong to subsequent milestones rather than this prototype.
+
+### Ultimate and voice polish
+
+The current Ultimate presentation uses the approved depth cinematics
+only; Full, Quick and Instant remain available, and reduced motion avoids
+the long films. The experimental Classic comparison selector and version
+number in cinematic titles have been retired. Old saved style preferences
+are safely migrated; actual attacks, charge limits and board effects are
+unchanged. Luna's greeting and battle cry receive a gain correction,
+and Ren's voice is brought forward during his lightning sequence. The
+approved final voice recordings are not replaced or regenerated. The
+[voice credits and conditions](CREDITS.md) continue to apply.
+
+### Private developer tools
+
+A hidden main-menu shortcut opens a password-gated local developer screen
+for private development and testing. The password is not a security boundary
+in a source-distributed offline application.
+Its commands unlock the current profile's wardrobe, provide enough
+resources to upgrade buildings, allow maximum building upgrades, and
+optionally unlock campaign access for testing. Affected profiles are
+identified as developer profiles and excluded from ordinary rankings.
+The password prevents accidental activation only; this is not
+authentication or protection against editing local source/save files.
+Use a dedicated test profile to preserve normal progression.
+
+## Version 10.8 — Astral Harmony
+
+### A final Japanese cast
+
+All seven original companions now use the approved 21 recordings (greeting,
+battle cry and Ultimate) from the supplied final voice archive. The original
+WAV bytes and accompanying manifest, SHA-256 verification and voice bible
+are preserved. Each Full cinematic schedules its own attack call according
+to the actual recording duration; Quick begins the call early and allows
+it to finish over the board hit. Full, Quick, Instant, pause, skip and
+individual volume settings remain available. Existing music is unchanged.
+Listen to any hero in Settings. **Settings → Credits** shows source-model
+attributions in Japanese and romanized text. See [CREDITS.md](CREDITS.md)
+for reference IDs, licensing details and remaining verification before
+public redistribution.
+
+![Final voice previews](docs/screenshots/final-voice-settings.jpg)
+
+![Voice model credits](docs/screenshots/voice-credits.png)
+
+### Safe local player switching
+
+Existing names can be selected directly on the login screen. Name matching
+ignores surrounding spaces and case. A genuinely new name still starts at
+level 1 with zero coins. All profiles share the campaign and endless rankings.
+A cross-process lock rejects stale writes and a separate atomic profile archive
+preserves valid snapshots; missing identities can be restored from existing
+valid archives or the backup. Recovery cannot recreate already lost data.
+Close every older KIZUNA instance and back up the entire
+`%LOCALAPPDATA%\KizunaAstralBloom` directory before updating. Do not mix
+old and new builds against the same working save.
+
+![Existing profile selection](docs/screenshots/profile-picker.jpg)
+
+### Three new victory illustrations
+
+Celebrate with Aoi and Kai under the aurora, Hana and Luna in a blossom
+courtyard, or Ren, Yuki and Akio beneath a star-filled sky. Five normal
+victory and four guardian-victory motifs (some shared) now rotate, with
+no immediate repeats in the same game session when multiple images are
+available. Rewards and scoring are unchanged.
+
+| Aurora | Blossom courtyard | Starry terrace |
+| --- | --- | --- |
+| ![Aurora victory](docs/screenshots/victory-rotation-aurora.png) | ![Blossom victory](docs/screenshots/victory-rotation-jubel.png) | ![Starry terrace victory](docs/screenshots/victory-rotation-sternennacht.png) |
+
+### Phoenix Flight
+
+
+Akio's Phoenix Ascension now features a living, approaching firebird rather
+than an already-present wingspan. Four newly illustrated transparent key
+poses provide a raised wingbeat, spread wings, a lowered stroke and an
+intermediate sweep. Time-based motion integrates them into the original
+volcanic cinematic, with depth, banking, fiery feathers and a dramatic
+arrival behind Akio. The existing camera, original character illustrations,
+newly approved Japanese attack cry and actual board attack are integrated. The other six
+companions' cinematics and all gameplay mechanics remain unchanged.
+
+In the historical 10.8 build, Akio could be tried in **Astral Academy → Ultimate Lab**, with **2.5D** selected. Since 10.9, depth is the only cinematic renderer.
+Full and Quick remain 3.60 and 0.92 seconds; 10.8 also offered Classic and Instant. Version 10.9 retains Instant but removes Classic.
+
+| Approach | Wingbeat | Arrival |
+| --- | --- | --- |
+| ![Phoenix approaches](docs/screenshots/phoenix-flight-approach.jpg) | ![Firebird wingbeat](docs/screenshots/phoenix-flight-wingbeat.jpg) | ![Akio and the firebird](docs/screenshots/phoenix-flight-arrival.jpg) |
+
+## Version 10.7 — Astral Ascendants
+
+All seven companions now have an original illustrated **2.5D Cinematic
+4.0** in battle, the Ultimate Lab and, for Ren, the introductory exercise.
+Aoi's approved renderer, artwork and film sounds have been retained.
+The other six share one deterministic perspective renderer while each
+has distinct staging, key poses, lighting, camera paths and depth-sorted
+spell geometry. Twelve new transparent illustrations and six background
+paintings plus six individual transparent spell textures were created for
+this update using the canonical designs. The title cards use an original
+subset of the open-source Noto Serif CJK JP Bold font for the Japanese
+Ultimate names (romanized fallback if the font is absent).
+
+| Hero | Existing Ultimate | Individual choreography |
+| --- | --- | --- |
+| Aoi | Tidal Crown | Water palace, lotus awakening and tidal crown (unchanged) |
+| Yuki | Crystal Waltz | Frozen palace, rotating crystal architecture, frost burst |
+| Hana | Blossom Sanctuary | Flower sanctuary, unfolding petals and flourishing energy |
+| Luna | Lunar Eclipse | Celestial observatory, eclipse and astral orbit |
+| Ren | Duskblade | Thunder temple, branching lightning and a blade sweep |
+| Kai | Emerald Grove | Ancient forest, roots growing into the canopy and leaves |
+| Akio | Phoenix Ascension | Volcanic arena, ember rays and an unfolding fire phoenix |
+
+**Historical 10.7 controls (Classic removed in 10.9):** open **Astral Academy → Ultimate Lab**, select a
+companion and choose **2.5D – Cinematic 4.0**, then press **Trigger Ultimate**.
+Press **V** or choose the classic 2D button to compare the same deterministic
+practice board. The local Lab choice does not modify the profile. The global
+**Ultimate cinematic style** setting controls battles and reuses the
+existing saved Aoi style preference for compatibility. Depth is the default
+for new profiles; existing choices are respected. In Classic, Aoi keeps
+her complete original 2D film and the other six keep their historical
+short cut-ins. No change to charging, targeting, move count, score,
+rewards, or boss damage.
+
+- Full = 3.60 seconds for every hero in Depth mode.
+- Quick = 0.92 seconds with the eyes omitted; Instant and reduced motion
+  bypass the cinematic. Space, Enter or Skip releases the pending hit;
+  Escape pauses an active campaign battle. Real elapsed cinematic time
+  keeps the soundtrack and film together on slower computers.
+- New non-musical cinematic sound effects for six companions, with
+  separately cut full and quick versions. Japanese voice files, existing
+  voice selections and all music are unchanged; the actual hit sound
+  remains independent.
+- The six new scenes reuse projected geometry, bounded sprite caches and
+  half-resolution layered effects. The character illustrations are
+  deformed in real time; two illustrated key poses per companion use
+  anime cuts rather than a full skeletal 3D model.
+
+| Yuki | Hana | Luna |
+| --- | --- | --- |
+| ![Crystal Waltz](docs/screenshots/ascendants-yuki.jpg) | ![Blossom Sanctuary](docs/screenshots/ascendants-hana.jpg) | ![Lunar Eclipse](docs/screenshots/ascendants-luna.jpg) |
+| **Ren** | **Kai** | **Akio** |
+| ![Duskblade](docs/screenshots/ascendants-ren.jpg) | ![Emerald Grove](docs/screenshots/ascendants-kai.jpg) | ![Phoenix Ascension](docs/screenshots/ascendants-akio.jpg) |
+
+![Ultimate Lab comparison in 10.7](docs/screenshots/ascendants-lab.jpg)
+
+See the [cinematic design](docs/gameplay/cinematic-ultimates.md) and
+[QA report](docs/qa/integration.md) for rendering and compatibility details.
+
+## Version 10.6.2 — Aoi Cinematic 4.0: Depth Trial
+
+Aoi's attack now includes an experimental **2.5D renderer** alongside
+the preserved 2D cinematic. Both use the same eye close-up, duration,
+Japanese voice, hit timing, exact target pattern and cost. The new
+scene uses perspective projection, independently positioned stage
+layers, a moving virtual camera, runtime character deformation,
+depth-sorted magic, lighting and a cinematic water release. It is
+real-time illustrated 2.5D, not a fully modeled 3D character or a
+prerendered movie.
+
+| 2D Cinematic 3.0 | 2.5D Cinematic 4.0 |
+| --- | --- |
+| ![Classic 2D stage and crown](docs/screenshots/aoi-v3-crown.jpg) | ![New perspective stage and crown](docs/screenshots/aoi-v4-crown.jpg) |
+| ![Classic 2D release](docs/screenshots/aoi-v3-release.jpg) | ![New 2.5D release](docs/screenshots/aoi-v4-release.jpg) |
+
+**Compare directly in the Ultimate Lab:** open Astral Academy → Ultimate Lab,
+select Aoi, choose the 2D or 2.5D button at the bottom (or press **V**), then
+use **Trigger Ultimate**. The comparison resets the same deterministic
+practice board and does not change the saved profile. In Settings, the
+separate **Ultimate cinematic style** (formerly Aoi cinematic style) controls actual battles. The new depth
+style is the default; Classic 2D remains available. Full (3.60 s), Quick
+(0.92 s), Instant and reduced motion continue to work independently.
+The new scene projects its architecture, lotus and magic from different depths,
+with a moving camera and occlusion by nearer objects. A 42 × 56 weighted
+illustration mesh deforms individual hair, fabric and arm regions, using
+the three original anime key poses. The original eye cut-in and camera-to-board
+release remain. The film uses real elapsed time, so slower rendering does not
+drag the cutscene out relative to the voice; normal grid timing is kept separate.
+The 10.6.2 release changed only Aoi; since 10.7, the other six heroes have their own distinct films. Gameplay rules, economy and previously approved media remain unchanged. The more demanding CPU-rendered depth mode is an experiment;
+choose 2D for a lighter presentation on slower PCs.
+
+![In-game A/B comparison controls](docs/screenshots/aoi-v4-lab.jpg)
+
+## Version 10.6.1 — Aoi Cinematic 3.0
+
+A focused upgrade of Aoi's **Tidal Crown** cinematic, subtitled
+*Celestial Blossom Awakening*. The approved eye close-up remains; the scene
+then changes into a separately animated stage with three original character
+poses, unfolding enchanted lotus petals, spiralling water, a summoned
+water crown and a forceful forward release. A distinct non-musical cinematic
+sound layer accompanies the movement; Aoi's approved Japanese voice and the
+original board-hit sound remain separate.
+
+| Lotus awakening | Water crown |
+| --- | --- |
+| ![Aoi rises on the unfolding lotus](docs/screenshots/aoi-v3-rise.jpg) | ![Aoi summons a luminous water crown](docs/screenshots/aoi-v3-crown.jpg) |
+| **Forward release** | **Actual board hit** |
+| ![Aoi releases the tide](docs/screenshots/aoi-v3-release.jpg) | ![The attack reaches the real puzzle board](docs/screenshots/aoi-v3-impact.jpg) |
+
+**Try it:** Astral Academy → Ultimate Lab → Aoi → Activate Ultimate.
+The Full, Quick and Instant modes, skip controls and reduced-motion behavior
+remain. No campaign, progression, team or save-format changes, and no
+changes to the other six ultimates. This is a real-time layered 2D
+animation using original illustrated poses, not a fully rigged 3D character
+or a prerecorded film. See the [cinematic design](docs/gameplay/cinematic-ultimates.md).
+
+## Version 10.6 — Starlight Beginnings
+
+### Local player profiles
+
+Enter a name on the player screen. An existing name (case-insensitive,
+ignoring surrounding spaces) restores that player's campaign, city, inventory,
+festival progress, wardrobe, bonds, expeditions and preferences. A new name
+starts from level one with zero coins and independent progress, with English
+selected unless another language was explicitly chosen. The campaign and
+endless leaderboards remain shared across local profiles. These are local
+names, not password-protected accounts. Back up the entire save before upgrading;
+do not roll back to an older version that does not understand multiple profiles.
+
+| Player name screen | Updated Haven |
+| --- | --- |
+| ![Existing profile can be resumed](docs/screenshots/profile-v106.jpg) | ![Haven menu with Quit at the bottom](docs/screenshots/haven-v106.jpg) |
+
+### First steps and expedition guidance
+
+The first campaign level now begins with three interactive, deterministic
+exercises drawn from the existing Astral Academy. Read each introduction and
+perform its marked moves yourself:
+
+1. Create a Petal burst with a five-portrait L/T match, then activate it
+   on the same board by swapping it with a neighbour.
+2. Combine the Petal burst and Soul aura to create a powerful chain.
+3. Learn Ultimate charge and trigger Ren's Duskblade attack (F5).
+
+After the three completed lessons, the course introduces the broader Astral
+Academy and Ultimate Lab. Training consumes no currencies, gives no campaign
+rewards, and is recorded separately for each profile. The Expeditions screen
+also introduces missions, route unlocking, victory-based progress and
+claiming rewards the first time a player opens it.
+
+| First steps | Expedition introduction |
+| --- | --- |
+| ![First steps with Petal burst instructions](docs/screenshots/onboarding-v106.jpg) | ![Expedition tutorial](docs/screenshots/expedition-tutorial-v106.jpg) |
+
+### Shop and memories
+
+| Power-up | Price (coins) | Effect |
+| --- | ---: | --- |
+| Hammer | 50 | Target one tile |
+| Time crystal | 150 | Extra moves |
+| Star whirl | 100 | Shuffle the board |
+| Astral blessing | 250 | Fill the gauge of one eligible companion |
+
+Activate the Astral blessing with 4, then click a companion or use F1–F7.
+An invalid selection, cancelled action, or failed save spends nothing.
+It does not itself perform an attack or increase the two-Ultimate budget.
+The Memory Album now includes 21 different encounter illustrations (one
+for every companion moment), rather than three copies of the same portrait.
+
+| Updated shop | Distinct encounter illustrations |
+| --- | --- |
+| ![Four power-ups](docs/screenshots/shop-v106.jpg) | ![Encounter album](docs/screenshots/encounter-album-v106.jpg) |
+
+### Festival wardrobe additions
+
+Three additional illustrations supplied by the project owner reward the
+completion of the corresponding festival episode: Aoi (Summer), Yuki
+(Halloween), and Ren (Christmas). Previous seasonal rewards, regular festival
+outfits and signature outfits remain available. Previously completed episodes
+also qualify for their additional costume; no second coin reward is granted.
+The outfits can be equipped in the wardrobe, reflected in avatars, and
+collected in the Memory Album. The main narrative continues to use the
+canonical standard clothing.
+
+| New festival rewards | Seasonal wardrobe |
+| --- | --- |
+| ![Summer completion rewards](docs/screenshots/festival-outfits-v106.jpg) | ![Aoi equipped in Pearl Tide](docs/screenshots/wardrobe-seasonal-v106.jpg) |
+
+The additional costumes are **Pearl Tide** (Aoi), **Lantern Enchantress**
+(Yuki) and **Aurora Sentinel** (Ren). The complete album now contains 90
+entries, 28 of them outfits.
+
+### Aoi's Cinematic Ultimate 2.0
+
+Aoi's Tidal Crown is the first upgraded cinematic. **Celestial Blossom
+Awakening** is the cinematic theme, not a change to the attack's actual
+gameplay rules. A cinematic camera, layered motion, blossom and water
+particles, eye cut-in, an animated magical lotus and rose/gold energy
+lead into the real board attack. The cinematic is time-based, can be skipped
+with Space/Enter or the on-screen control, and never hides the ensuing tile
+and damage animations. Settings offer Full, Quick and Instant modes;
+reduced motion takes precedence. This was the version 10.6 presentation;
+the six individual upgrades arrived in version 10.7.
+
+![Aoi eye cut-in](docs/screenshots/aoi-eyes-v106.jpg)
+
+| Cinematic title shot | Actual board effect after the cinematic |
+| --- | --- |
+| ![Aoi full-screen cinematic](docs/screenshots/aoi-cinematic-v106.jpg) | ![Tidal Crown board attack](docs/screenshots/aoi-impact-v106.jpg) |
+
+The full cinematic runs for 3.6 seconds and the quick version for 0.92
+seconds in full motion mode. It is an animated 2D composition rather than
+a rendered anime video. At version 10.6, the six other cut-ins remained short;
+in version 10.7 they did so only in Classic; the Classic option was removed in 10.9. Instant bypasses all Ultimate cut-ins. The [Ultimate Lab](docs/gameplay/cinematic-ultimates.md)
+is the ideal place to compare modes without affecting progression.
+
+### Approved Japanese character voices (private evaluation)
+
+Fourteen utterances were recovered from the project owner's three
+previously approved HeyGen recordings (Aoi 4, Hana 4, Ren 6) and extracted
+as individual game clips. The default voices now use these approved
+performances in appropriate situations, including choices, results,
+special abilities and their Ultimate action cries. Aoi and Hana retain
+the alternative A/B name-call recordings; selection and other
+preferences are per profile. Existing custom files take priority.
+Other characters retain their previous audio. These approved action cries
+do **not** contain the literal Ultimate names; new synthesis was blocked
+by the provider's credit limit. The originals and cuts are unmodified in
+pitch or tempo, but individual cuts use the game's Ogg playback format.
+
+**Distribution:** the HeyGen recordings are for the owner's private local
+evaluation only unless public/commercial redistribution rights are confirmed.
+The original generation plan is not verified. Do not publish the MP3 or OGG
+files in `medien/stimmen/heygen/` on GitHub (excluded by the nested
+`.gitignore`); the game automatically falls back to existing voices if
+they are absent. Review the [HeyGen terms](https://www.heygen.com/terms)
+before distributing these media. No new HeyGen generation was completed during this release. The other four voice profiles are deferred.
+
+![Voice and cinematic settings](docs/screenshots/settings-v106.jpg)
+
+See [Starlight Beginnings](docs/gameplay/starlight-beginnings.md) for precise
+mechanics and compatibility.
+
+## Version 10.5 — Echoes of Adventure
+
+Two new interconnected systems extend your adventures in Astral Haven.
+
+### Companion expeditions
+
+Open **Expeditions** from the Haven menu (E). Send up to two different
+available companions along five routes that unlock with the campaign.
+Companions remain available in combat. Each successful campaign or festival
+puzzle (including replays) advances active expeditions once; defeats,
+academy practice, the atelier, endless mode, and waiting do not count.
+Collect city resources after the required 2–4 victories. A matching route
+also offers a unique personal keepsake with a short discovery story; repeated
+trips give resources rather than duplicate keepsakes. A green notification on
+  the Haven button indicates ready-to-claim assignments. Cancelled expeditions
+grant no reward.
+
+![Expedition screen](docs/screenshots/expeditions.jpg)
+
+### The Memory Album
+
+Open **Memory Album** (M) in Haven. Six galleries collect story memories,
+companion biographies, completed encounters, outfits, defeated guardians
+and expedition keepsakes (87 entries in all, including seven individually illustrated keepsakes). Five brand-new illustrated chapter memories unlock
+after the corresponding guardian victories. Every collected campaign scene
+and completed bond encounter is replayable without changing earlier choices
+or progression. Browse with keys 1–6, arrow keys and Page Up/Down, replay
+with Enter, switch language with Tab and return with Escape. Collected
+artwork can be opened in an aspect-ratio-preserving full-screen view.
+
+| The First Bridge | The Lost Ray | What We Carry On |
+| --- | --- | --- |
+| ![Chapter I](medien/grafiken/album_0.jpg) | ![Chapter II](medien/grafiken/album_1.jpg) | ![Chapter III](medien/grafiken/album_2.jpg) |
+
+| Chapter memories | Collected keepsake |
+| --- | --- |
+| ![Memory Album screen](docs/screenshots/memory-album.jpg) | ![Illustrated keepsake](docs/screenshots/album-keepsake.jpg) |
+
+### Character and audio refinement
+
+- All 21 encounters have expanded dialogue, character history, emotional
+  development and contextual reactions (15 story/dialogue beats across nine
+  pages per chosen branch; 294 newly authored bilingual lines), preserving the original choices
+  and unlock progression. Main-story clothing remains canonical.
+- Total character XP and progress towards the next character rank are clearly
+  separated. German uses Charakter-EP consistently. Bond ranks and player
+  ranks are separate systems, not a second kind of character XP.
+- Six individually voiced original Japanese Ultimate attack names replace
+  the former English clips. Ren's requested voice profile could not be
+  generated; Ren instead uses the existing Japanese Kirameke! fallback,
+  with his own Ultimate sound effect retained. Earlier combo voices and
+  all seasonal music remain unchanged. The new clips have been technically
+  decoded and checked with SDL dummy audio, not independently auditioned.
+- The festival screen no longer displays the offline disclaimer. Future
+  costumes will deliberately vary each character's colour palettes, silhouettes
+  and style; all existing costumes remain.
+
+![Expanded encounter example](docs/screenshots/expanded-encounter.jpg)
+
+See [Echoes of Adventure](docs/gameplay/echoes-of-adventure.md) for precise
+mechanics and compatibility. Existing profiles are migrated with an optional
+expedition record. No portable executable is shipped.
+
 ## Version 10.4 — Astral Ascension
 
 The fourth and fifth roadmap milestones introduce seven unique companion
@@ -84,8 +506,8 @@ team attacks, story or character progression.
 ### Companion Ultimates
 
 Each companion has their own charge meter and an ultimate attack, with a
-distinct target pattern, original illustrated cut-in, VFX, English voice
-call and sound effect.
+distinct target pattern, original illustrated cut-in, VFX, voice call and
+sound effect (voice calls updated in version 10.5).
 
 | Companion | Ultimate | Target pattern | Key |
 | --- | --- | --- | --- |
@@ -177,7 +599,7 @@ separate from these twelve puzzle stages.
 
 All four seasonal music cues are original 58.8-second loops generated with
 Sound for these environments. The soundtrack player now offers 13 tracks.
-Seven separate synthetic Ultimate calls and distinct magical effects use the
+The original seven synthetic English Ultimate calls from 10.4 (replaced or supplemented in 10.5 and 10.6) and distinct magical effects use the
 existing non-overlapping voice queue and separate effects channel; the
 earlier combo voices remain. The audio files were decoded, measured and
 tested with SDL dummy audio. Their artistic sound and pronunciation have
@@ -227,7 +649,7 @@ a temporary demonstration profile. They are not flattened UI mock-ups.
 
 ![Actual animated victory interface, after the reveal](docs/screenshots/victory-normal.png)
 
-![Guardian victory with German localization](docs/screenshots/victory-boss.png)
+![Guardian victory with English localization](docs/screenshots/victory-boss.png)
 
 ![Companion wardrobe with unlocked signature costume](docs/screenshots/wardrobe.png)
 
@@ -644,7 +1066,7 @@ Thirteen original looping instrumental tracks are bundled:
 | Moonlit Masquerade | Halloween festival |
 | Snowlight Promise | Winter festival |
 
-The soundtrack player previews all thirteen tracks. The re-composed boss theme is documented in [its music provenance and reproduction guide](medien/musik/QUELLE-BOSS.txt). Three original pieces accompany story scenes and academy training; see [music provenance and reproduction](medien/musik/QUELLE-STORY.txt). Four original generated cues accompany [seasonal festivals](medien/musik/QUELLE-FESTIVAL.txt). Dedicated effects accompany moves, cascades, powers, guardian attacks and victories. Short synthetic Japanese reactions include Sugoi, Kawaii, Perfect, Kirameke and Yatta. The seven [Ultimate calls](medien/stimmen/standard/QUELLE-ULTIMATES.txt) use distinct synthetic voices and English attack names in both interface languages. The source release includes default voice files; use the existing import utility for properly licensed custom combo voices or add appropriately named personal Ultimate voice files as explained in [the voice guide](medien/stimmen/README.md).
+The soundtrack player previews all thirteen tracks. The re-composed boss theme is documented in [its music provenance and reproduction guide](medien/musik/QUELLE-BOSS.txt). Three original pieces accompany story scenes and academy training; see [music provenance and reproduction](medien/musik/QUELLE-STORY.txt). Four original generated cues accompany [seasonal festivals](medien/musik/QUELLE-FESTIVAL.txt). Dedicated effects accompany moves, cascades, powers, guardian attacks and victories. Short synthetic Japanese reactions include Sugoi, Kawaii, Perfect, Kirameke and Yatta. The previous six [Ultimate calls](medien/stimmen/standard/QUELLE-ULTIMATES.txt) use individual synthetic Japanese voices and attack names in both interface languages. The optional private [approved cast](medien/stimmen/heygen/QUELLE.md) adds Japanese action cries for Aoi, Hana and Ren; Ren retains the generic Japanese fallback when this pack is absent. All seven individual sound effects remain. The source release includes default voice files; use the existing import utility for properly licensed custom combo voices or add appropriately named personal Ultimate voice files as explained in [the voice guide](medien/stimmen/README.md).
 
 The game supports English and German, keyboard navigation, mouse input, resizable windows, fullscreen, configurable music/effect volume and reduced motion. Reduced motion suppresses cinematic overlays and most decorative movement while retaining textual combat feedback.
 
@@ -656,11 +1078,15 @@ Save data and logs are stored in the user's local application-data directory. On
 %LOCALAPPDATA%\KizunaAstralBloom
 ```
 
-Version 9.0 adds two independent progress lists for viewed story scenes and mastered academy lessons. Existing version 8.1 saves are migrated with empty lists while preserving campaign, city and character progress. Existing completed levels unlock their story archive entries without requiring a replay. Upgrading from version 9.0 preserves mastery of a combined create-and-activate lesson only if both former individual lessons were mastered. Uncombined lesson progress remains preserved; campaign resources and level progression are unaffected. Versions 10.0 and 10.1 use the existing save data for all redesigned views and do not introduce a new game-economy or campaign schema. Version 10.2 adds optional relationship records; old profiles migrate with empty bond progress while retaining existing costumes and progression. Version 10.3 uses the same outfit fields and save schema; story expressions and result animations are presentation-only. Version 10.4 retains the original festival stage-one reward marker and score key, introduces additional stage markers/records and an optional selected-seasonal-outfit mapping. Existing unlocked costumes, festival completion markers, campaign progress and coins remain; previous stage-one rewards cannot be collected again. Ultimate charge is temporary for each puzzle and not stored as permanent character progression. Successful changes are written atomically, with backup recovery for invalid saves. Keep a backup before updating or replacing files. Player names identify local leaderboard entries; they are not online accounts.
+Version 9.0 adds two independent progress lists for viewed story scenes and mastered academy lessons. Existing version 8.1 saves are migrated with empty lists while preserving campaign, city and character progress. Existing completed levels unlock their story archive entries without requiring a replay. Upgrading from version 9.0 preserves mastery of a combined create-and-activate lesson only if both former individual lessons were mastered. Uncombined lesson progress remains preserved; campaign resources and level progression are unaffected. Versions 10.0 and 10.1 use the existing save data for all redesigned views and do not introduce a new game-economy or campaign schema. Version 10.2 adds optional relationship records; old profiles migrate with empty bond progress while retaining existing costumes and progression. Version 10.3 uses the same outfit fields and save schema; story expressions and result animations are presentation-only. Version 10.4 retains the original festival stage-one reward marker and score key, introduces additional stage markers/records and an optional selected-seasonal-outfit mapping. Existing unlocked costumes, festival completion markers, campaign progress and coins remain; previous stage-one rewards cannot be collected again. Ultimate charge is temporary for each puzzle and not stored as permanent character progression. Version 10.5 adds an optional validated expedition record including active trips and collected keepsakes. The album is derived from existing progress and needs no duplicate save fields. Successful changes are written atomically, with backup recovery for invalid saves. Keep a backup before updating or replacing files. Version 10.6 extends local names into separately persisted player profiles with shared campaign and endless leaderboards. Names are not online accounts or authentication. Never downgrade without restoring a compatible backup. Version 10.8 adds the local lock and `spielstand.profile.json` recovery archive beside the main save and `spielstand.bak`; keep all of them together. It cannot reconstruct missing progress when no valid snapshot exists.
 
 If the source edition does not start, verify that the ZIP was fully extracted, Python 3.12 is available, and dependencies were installed into the same environment used to launch `main.py`. Check the terminal output and `logs/spiel.log` in the local application-data folder. Missing artwork or audio should degrade gracefully where supported, rather than silently losing saved progress.
 
 ## Development and testing
+
+**Version 10.9:** 380 distinct automated cases passed across regression and final targeted runs; see [detailed verification](docs/qa/integration.md) for the corrected/retested cases and measured renderer performance. Native Windows FPS and physical audio remain untested.
+
+**Historical version 10.8:** 359 distinct automated cases passed across regression and final targeted runs; see [detailed QA](docs/qa/integration.md) for the two corrected/retested cases, final profile subprocess coverage and limitations.
 
 The codebase uses German identifiers and explanatory comments, with separate model, presentation, persistence and audio modules. The original source includes the following development structure:
 
@@ -694,6 +1120,9 @@ Kizuna-Astral-Bloom/
 │   ├── akademieoberflaeche.py  Training presentation
 │   ├── ultimates.py        Character-specific Ultimate targets and limits
 │   ├── ultimateoberflaeche.py  Ultimate HUD, cut-ins and practice lab
+│   ├── aoi_25d_szene.py    Perspective stage and spell effects
+│   ├── aoi_25d_figur.py    Weighted illustration mesh and effect anchors
+│   ├── heldenkino.py      Shared 2.5D engine with six distinct choreographies
 │   ├── festivaloberflaeche.py   Seasonal stage selection and stories
 │   ├── havenoberflaeche.py  Living Haven main menu
 │   ├── atlasoberflaeche.py  Interactive World Atlas
@@ -717,7 +1146,83 @@ python -m pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-**Version 10.4 validation:** All 223 automated tests passed (188 previous
+**Historical version 10.7 validation:** 330 distinct cases passed (312 previous,
+8 new film integration/audio/onboarding tests, 10 new renderer cases).
+Four groups passed 43 + 93 + 92 + 92 tests. After the final textured
+effects and Japanese titles were installed, all 18 new tests passed
+again. Two historical assertions were explicitly scoped to the retained
+Classic mode; new tests assert Full and Quick timing and exactly-once
+voice/hit behavior for all six new films. All 195 previous game graphics,
+41 previous voice files/documents, 16 soundtrack files/documents, Aoi's
+effects and original title font, campaign/story data and gameplay/save
+modules were checked byte for byte against version 10.6.2. English
+visual review included eye close-ups, signature shots, final attacks and
+board reveals, with bilingual UI tests. Native Windows FPS and physical
+audio playback remain untested.
+
+The software-only renderer uses a shared 42 × 56 weighted texture mesh,
+480/565 px adaptive sampling for illustration motion, three reused
+640 × 360 effects buffers and bounded caches. Median renderer-only
+stage-frame times measured in an isolated Linux process (48 frames per
+hero): Aoi 64.44 ms, Yuki 40.24 ms, Hana 69.96 ms, Luna 37.81 ms,
+Ren 39.19 ms, Kai 33.52 ms, Akio 38.87 ms. These timings do not guarantee
+60 FPS. The actual game uses real elapsed film time; low-end PCs can
+choose Quick, Classic or Instant. No GPU backend or full 3D engine.
+The separate 30.1-second showcase is an offline render of actual
+Ultimate Lab frames with the existing voices and cinematic sound effects
+mixed into its audio track, not a real-time FPS recording.
+
+**Historical version 10.6.2 validation:** 312 distinct automated cases passed
+(292 prior, 20 new). Staged groups passed 90 + 69 + 80 + 62, followed by
+two new timing checks and nine isolated character/stage renderer checks.
+The final targeted run passed 44 cinematic, integration, and audio tests.
+Eight sampled Classic 2D cinematic frames matched version 10.6.1 pixel
+for pixel; all 191 existing graphics files, 41 voice files/documents, 16
+soundtrack files/documents, three effect files and campaign/story data
+were retained. In a 216-frame renderer-only benchmark per style, under
+parallel Linux test load, Classic had a 21.33 ms median (p95 75.27 ms);
+Depth Trial had a 32.06 ms median (p95 121.90 ms). These are not full-game
+measurements or a Windows FPS guarantee. The silent comparison MP4
+was generated separately from 300 actual paired gameplay renders at
+60 frames per second offline. It is not a real-time performance recording.
+Native Windows execution and physical audio output remain untested.
+
+**Historical version 10.6.1 validation:** 292 distinct automated cases passed
+(90 + 69 + 80 + 48 + 5), including 16 new checks for the cinematic
+renderer, deterministic timeline, missing-media fallback, audio decoding,
+dedicated sound channel, pause, skip, reduced motion and the real training
+and combat integration. The 216-frame renderer-only benchmark under Linux
+had a 20.34 ms median and 36.32 ms 95th percentile; this is not a Windows
+or full-game frame-rate guarantee. All 184 prior graphics files, 41 prior
+voice files/documents, 16 prior soundtrack files/documents and four data
+files are byte-identical to 10.6. No new save schema or gameplay rules.
+
+**Historical version 10.6 validation:** 276 distinct automated cases passed in four
+isolated Linux/Pygame regression groups (90, 69, 80 and 37). These cover
+local profile migration and atomicity, the three deterministic introductory
+exercises, shared ranking, shop purchase/consumption/rollback, wardrobe and
+album rewards, English/German UI rendering, the approved voice clips and
+old-audio fallback, and Aoi's full/quick/instant cinematic with skip,
+pause, reduced motion and exactly-once hit and voice requests. The final renderer optimization was subsequently verified by all eight
+cinematic tests. All 16 previous soundtrack files and provenance documents
+were byte-identical to 10.5. Native Windows execution, physical
+audio output and independent listening remain untested.
+
+**Historical version 10.5 validation:** All 239 distinct automated tests passed (223
+previous cases and 16 new cases). The initial parallel groups passed 90,
+65 and 80 tests; two tests in the middle group had been collected before
+the final UI/encounter test updates and passed in their targeted reruns.
+Two new encounter tests also passed. Final targeted runs verified the
+updated Haven and Atlas labels, all album and expedition cases (16 tests)
+and the three encounter cases. All tests ran under Python 3.12.16 /
+Pygame 2.6.1 on Linux with SDL dummy video and audio. Each process reported
+one third-party plugin deprecation warning. The 16 existing music files
+and documentation files matched the preceding release byte for byte.
+Actual UI screenshots were reviewed; 588 new German/English dialogue lines
+were checked for fit. Native Windows execution, physical audio and
+independent listening verification remain outstanding.
+
+**Historical version 10.4 validation:** All 223 automated tests passed (188 previous
 cases and 35 new cases) in three isolated parallel processes (90 + 67 + 66)
 under Python 3.12.16 / Pygame 2.6.1 on Linux with SDL dummy video and audio
 drivers. The longest process completed in 167.92 seconds. One third-party
@@ -805,11 +1310,13 @@ See [the integration report](docs/qa/integration.md) for the release scope.
 
 ## Credits and licensing
 
+**Current Japanese cast:** [CREDITS.md](CREDITS.md) records the seven VOICEVOX source models, character-specific terms, archived IDs and the unresolved original-engine provenance. The approved recordings are for private evaluation pending redistribution review. The in-game Credits screen shows the model names in both scripts.
+
 Project concept and development: **Daniel Badura**, with AI-assisted programming, art direction, original illustrated assets and generated audio.
 
 - The original fantasy artwork was generated for this project; see `medien/GRAFIKEN.md`.
 - The nine prior instrumental tracks are original synthesized compositions; their generation scripts are included in `werkzeuge/`. Four added seasonal tracks were generated from original descriptions with Sound, then loop-edited for the game; see `medien/musik/QUELLE-FESTIVAL.txt`.
-- The five earlier bundled synthetic reactions use HTS Voice Mei (MMDAgent Project Team), licensed under CC BY 3.0. See `medien/stimmen/standard/QUELLE.txt` for attribution and modifications. Seven added Ultimate calls were made with distinct Sound catalog voices and original attack names; see `medien/stimmen/standard/QUELLE-ULTIMATES.txt`.
+- The five earlier bundled synthetic reactions use HTS Voice Mei (MMDAgent Project Team), licensed under CC BY 3.0. See `medien/stimmen/standard/QUELLE.txt` for attribution and modifications. Six Japanese Ultimate calls from 10.5 use individual Sound voice profiles and original attack names; Ren uses the existing Japanese reaction when the optional approved cast is absent; see `medien/stimmen/standard/QUELLE-ULTIMATES.txt`.
 - Python and Pygame have their own third-party licenses. Version 10.1 and later do not bundle either runtime; previous Portable archives include their applicable runtime notices.
 - No project-wide software license has been assigned here. A public GitHub repository does not automatically grant unrestricted redistribution rights; confirm the intended license before publication.
 

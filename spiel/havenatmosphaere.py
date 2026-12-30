@@ -114,9 +114,11 @@ def _regenwand(breite, hoehe):
     return pygame.Surface((breite,hoehe),pygame.SRCALPHA)
 
 
-def himmel_zeichnen(b, atmos: HavenAtmosphaere):
+def himmel_zeichnen(b, atmos: HavenAtmosphaere, *, faerben=True):
     """Farblicht über der gemalten Stadt; Sterne nur im sichtbaren Himmelsbogen."""
-    if atmos.ton != (255,255,255):
+    # Die 2,5D-Bühne verwendet bereits getönte, zwischengespeicherte
+    # Himmelsbilder. Nur der alte Mediennotbehelf benötigt den Vollbildfilter.
+    if faerben and atmos.ton != (255,255,255):
         b.fill(atmos.ton, special_flags=pygame.BLEND_RGB_MULT)
     # Warmer Horizont bei Sonnenuntergang/Anbruch. Licht hinter Gebäuden.
     if atmos.daemmerung > .01:
@@ -162,7 +164,9 @@ def wetter_zeichnen(b, atmos: HavenAtmosphaere):
             alpha=round((112+i%5*17)*atmos.regen)
             pygame.draw.aaline(s,(190,222,247,alpha),(x,y),(x-6-i%4,y+15+i%7))
         # Flache Wasserkringel nur über den sichtbaren Becken/Wasserläufen.
+        from spiel.haven_25d import insel_punkt
         for i,(x,y) in enumerate(((598,355),(627,365),(665,355),(314,392),(352,390),(884,392),(913,386))):
+            x,y=insel_punkt(x,y)
             phase=(t*.78+i*.177)%1; rx=round(4+16*phase)
             pygame.draw.ellipse(s,(196,233,251,round(138*atmos.regen*(1-phase))),
                                 (x-rx,y-rx//3,2*rx, max(2,2*rx//3)),1)

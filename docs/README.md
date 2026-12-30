@@ -1,6 +1,6 @@
 # KIZUNA: Astral Bloom – zentrale Projektdokumentation
 
-**Referenzstand: Version 10.4 · Astral Ascension**
+**Referenzstand: Version 10.9 · Living Astral World: Depth Trial**
 
 Dieses Verzeichnis ist die gemeinsame Arbeitsgrundlage für Daniel (Project Owner), ChatGPT (Lead Developer), Gemini (Narrative & Tutorial Design) und GitHub Copilot (Implementierung). Die Dokumentation ersetzt weder den Quellcode noch die vorhandene Projekt-README.
 
@@ -11,12 +11,15 @@ Dieses Verzeichnis ist die gemeinsame Arbeitsgrundlage für Daniel (Project Owne
 | Spielwelt und Charaktere | [Kanon-Referenz](story/kanon.md) | Bestehende Lore, offene Entscheidungen gekennzeichnet |
 | Staffel 1 und Fortsetzungen | [Story-Arbeitsplan](story/story-arbeitsplan.md) | Erzählkonzept und Integrationsstand |
 | Regeln und technische Quellen | [Spielmechaniken](gameplay/mechaniken.md) | Unveränderte Basis v9.1 |
+| Expeditionen und Erinnerungsalbum | [Echoes of Adventure](gameplay/echoes-of-adventure.md) | 5 Routen, 7 Andenken und 6 Galeriekategorien |
 | Charakter-Ultimates und Festepisoden | [Astral Ascension](gameplay/astral-ascension.md) | 7 Ultimates, 4 Festivals mit 12 Etappen, Garderobenfreischaltungen v10.4 |
+| Filmische Spezialangriffe | [Astral Ascendants](gameplay/cinematic-ultimates.md) | Alle sieben Kinosequenzen im Tiefenmodus; alter 2D-Vergleich nur historisch |
+| Neue 2,5D-Hauptmenü-Bühne | [Living Astral World – Depth Trial](ui/living-astral-world.md) | Prototyp v10.9, vorhandene Stadtlogik |
 | Oberflächen und Navigation | [Living Haven, Atlas & Heroes](ui/oberflaechen.md) | Bestand v10.0 |
 | Bindungen und lebendige Stadt | [Living Bonds](ui/living-bonds.md) | Neue Bindungspfade und dynamischer Haven v10.2 |
 | Kampf und Start | [Astral Awakening](ui/kampf-und-start.md) | Neue Kampflayouts, Wächterarena und Startbild v10.1 |
 | Akademie und Nachmach-Übungen | [Tutorial-Anforderungen](tutorial/anforderungen.md) | Bisherige 55 Lektionen; neues Ultimate-Labor separat in Astral Ascension |
-| Abnahme und Verifikation | [QA und Integration](qa/integration.md) | 223/223 Tests bestanden; native Windows-Prüfung offen |
+| Abnahme und Verifikation | [QA und Integration](qa/integration.md) | Aktuelle Regression und native Windows-Prüfung im QA-Bericht |
 | Gemini | [Vollständiger Arbeitsauftrag](ai/gemini-instructions.md) | Unverändertes Briefing v8.1 |
 
 ## Arbeitsweise
@@ -45,7 +48,11 @@ Bei Konflikten: tatsächlicher Quellcode und Daten definieren implementierte Spi
 - Keine persönlichen Spielstände, Geheimnisse, lokalen Logs, Windows-Runtimes oder Entwicklungs-Caches in die Dokumentation einchecken.
 - Ab Version 10.1 exklusiv Quellcode-ZIP erstellen, ohne EXE oder mitgelieferte Windows-Laufzeit. Eine Portable-Ausgabe erst nach erneuter ausdrücklicher Freigabe durch Daniel bauen.
 
-**Version 10.4:** Sieben individuelle Ultimate-Angriffe mit getrenntem
+**Version 10.6:** Lokale Profile, drei Einstiegstrainings, neue Festival-Kostüme, Astralsegen, 21 Begegnungsmotive und Aois Cinematic. Siehe [Starlight Beginnings](gameplay/starlight-beginnings.md).
+
+**Version 10.5:** Charakterexpeditionen, Erinnerungsalbum, längere Begegnungen, japanische Ultimate-Rufe und eindeutige Charakter-EP-Anzeige.
+
+**Historische Version 10.4:** Sieben individuelle Ultimate-Angriffe mit getrenntem
 Trainingslabor, vier permanente Festepisoden mit insgesamt zwölf
 Herausforderungen, neue saisonale Kostüme und Musik. 223/223 Tests bestanden; native Windows-Ausführung und physische Audioausgabe sind offen.
 

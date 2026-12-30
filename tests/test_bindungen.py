@@ -13,7 +13,7 @@ from spiel.bindungen import (GEFAEHRTEN, ROMANTIK_TYPEN, begegnung_level,
     begegnung_status, begegnung_verfuegbar, bindung_stufe, bindung_weg,
     kostuem_aktiv, kostuem_frei, standard_bindungen, validiere_bindungen)
 from spiel.bindungsoberflaeche import (BINDUNG_HELDEN, BINDUNG_SZENE,
-    BINDUNG_ANTWORT, BINDUNG_WEITER, BINDUNG_KOSTUEM, BINDUNG_VORSCHAU)
+    BINDUNG_ANTWORT, BINDUNG_WEITER, BINDUNG_KOSTUEM, BINDUNG_VORSCHAU, BINDUNG_VORHERIGE)
 from spiel.speicherung import Speicherung, standard_spielstand
 
 
@@ -168,7 +168,7 @@ def app(tmp_path, monkeypatch):
 
 
 def test_gui_alle_dialoge_beidsprachig_mit_bewusster_bestaetigung(app,monkeypatch):
-    """Jede Szene über echte Klickzonen, beide Sprachen, zwölfseitige Verzweigung."""
+    """Alle 21 Szenen mit 9 Leseseiten, beiden Antwortzweigen und Sprachen."""
     app.speicherung.daten["einstellungen"]["reduzierte_bewegung"]=True
     app._bindung_oeffnen(0)
     ui=app.bindungsoberflaeche
@@ -190,7 +190,8 @@ def test_gui_alle_dialoge_beidsprachig_mit_bewusster_bestaetigung(app,monkeypatc
     # Ein Dialog mit gewählter Antwort darf ohne bestätigten Abschluss
     # weder den Fortschritt noch die Beziehungsart ändern.
     app._mausklick(BINDUNG_SZENE[0].center)
-    app._mausklick(BINDUNG_WEITER.center)
+    while ui.abschnitt==0:
+        app._mausklick(BINDUNG_WEITER.center)
     app._mausklick(BINDUNG_ANTWORT[1].center)
     app._tastendruck(pygame.K_ESCAPE)
     assert bindung_stufe(app.speicherung.daten,0)==0
@@ -200,18 +201,33 @@ def test_gui_alle_dialoge_beidsprachig_mit_bewusster_bestaetigung(app,monkeypatc
         for index in range(3):
             app._mausklick(BINDUNG_SZENE[index].center)
             assert ui.szene==index and ui.abschnitt==0
-            anzeigen()
-            app._mausklick(BINDUNG_WEITER.center)
+            assert ui.seiten_anzahl(0)==5 and ui.seiten_anzahl(1)==1 and ui.seiten_anzahl(2)==3
+            while ui.abschnitt==0:
+                anzeigen()
+                app._mausklick(BINDUNG_WEITER.center)
             assert ui.abschnitt==1
             anzeigen()
             app._tastendruck(pygame.K_RETURN)
             assert ui.abschnitt==1  # Keine automatische Antwort.
-            app._mausklick(BINDUNG_ANTWORT[0].center)
-            assert ui.abschnitt==2
+            # Zweiten Zweig bis zur letzten Seite lesen, anschließend zurück
+            # zur bewussten Entscheidung – vor Bestätigung keine Persistenz.
+            app._mausklick(BINDUNG_ANTWORT[1].center)
+            assert ui.abschnitt==2 and ui.antwort==1
+            while ui.seite+1 < ui.seiten_anzahl():
+                anzeigen()
+                app._mausklick(BINDUNG_WEITER.center)
             anzeigen()
             assert bindung_stufe(app.speicherung.daten,typ)==index
-            app._mausklick(BINDUNG_WEITER.center)
-            assert ui.szene is None and bindung_stufe(app.speicherung.daten,typ)==index+1
+            while ui.abschnitt==2:
+                app._mausklick(BINDUNG_VORHERIGE.center)
+            assert ui.abschnitt==1 and ui.antwort is None
+            app._mausklick(BINDUNG_ANTWORT[0].center)
+            assert ui.abschnitt==2 and ui.antwort==0
+            while ui.szene is not None:
+                anzeigen()
+                assert bindung_stufe(app.speicherung.daten,typ)==index
+                app._mausklick(BINDUNG_WEITER.center)
+            assert bindung_stufe(app.speicherung.daten,typ)==index+1
         assert bindung_weg(app.speicherung.daten,typ)=="freundschaft"
         app._mausklick(BINDUNG_VORSCHAU.center)
         anzeigen()
@@ -219,3 +235,54 @@ def test_gui_alle_dialoge_beidsprachig_mit_bewusster_bestaetigung(app,monkeypatc
         assert kostuem_aktiv(app.speicherung.daten,typ)
         anzeigen()
     assert all(bindung_stufe(app.speicherung.daten,i)==3 for i in range(7))
+
+
+def test_erweiterte_erzaehlungen_vollstaendig_und_eindeutig():
+    from spiel.bindungserzaehlung import ERZAEHLUNGEN
+    assert len(ERZAEHLUNGEN)==7 and all(len(reihe)==3 for reihe in ERZAEHLUNGEN)
+    alle_texte=set()
+    for typ,reihe in enumerate(ERZAEHLUNGEN):
+        for index,e in enumerate(reihe):
+            assert len(e.vor)==8 and all(len(v)==2 for v in e.danach) and len(e.abschluss)==2
+            assert {z.sprecher for z in e.vor}=={"figur","du","erzaehlung"}
+            assert e.danach[0]!=e.danach[1]
+            for z in e.vor+e.danach[0]+e.danach[1]+e.abschluss:
+                assert z.ausdruck in (-1,0,1)
+                assert all(isinstance(t,str) and len(t)>8 for t in z.text)
+                assert z.text not in alle_texte
+                alle_texte.add(z.text)
+    assert len(alle_texte)==294
+
+
+def test_album_erinnerung_gespeicherte_romantik_nur_lesbar(app):
+    """Beide Antworttasten und Seitenwechsel ändern in der Galerie keinen Save."""
+    speicher=app.speicherung
+    for index in range(3):
+        assert speicher.bindung_abschliessen(2,index,1)
+    vorher=deepcopy(speicher.daten)
+    datei=speicher.pfad.read_bytes()
+    app._bindung_oeffnen(2,"album")
+    ui=app.bindungsoberflaeche
+    assert not ui.erinnerung_oeffnen(3) and not ui.erinnerung_oeffnen(True)
+    assert ui.erinnerung_oeffnen(2) and ui.lesemodus and ui.antwort==1
+    while ui.abschnitt==0:
+        app._tastendruck(pygame.K_RETURN)
+    app._mausklick(BINDUNG_ANTWORT[0].center)
+    app._tastendruck(pygame.K_1)
+    assert ui.abschnitt==1 and ui.antwort==1
+    app._rendern()
+    app._tastendruck(pygame.K_RETURN)
+    assert ui.abschnitt==2
+    app._tastendruck(pygame.K_LEFT)
+    assert ui.abschnitt==1 and ui.antwort==1
+    app._tastendruck(pygame.K_RETURN)
+    while ui.szene is not None:
+        app._tastendruck(pygame.K_RETURN)
+    assert app.screen=="album" and speicher.daten==vorher and speicher.pfad.read_bytes()==datei
+    app._bindung_oeffnen(2,"album")
+    assert app.bindungsoberflaeche.erinnerung_oeffnen(2)
+    app._tastendruck(pygame.K_ESCAPE)
+    assert app.screen=="album" and speicher.daten==vorher
+    app._bindung_oeffnen(5,"album")
+    assert not app.bindungsoberflaeche.erinnerung_oeffnen(0)
+    assert speicher.daten==vorher

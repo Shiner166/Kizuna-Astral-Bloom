@@ -108,7 +108,17 @@ class Darstellung:
     @lru_cache(maxsize=256)
     def _bildgroesse(self, name, breite, hoehe):
         original = self._originalbild(name)
-        return pygame.transform.smoothscale(original, (breite, hoehe)) if original else None
+        if original is None:
+            return None
+        if name.startswith("festival_outfit_") and name.endswith(".webp") and abs(breite-hoehe)<=2:
+            # Originale Portrait-Kostüme bleiben hochformatig erhalten. In
+            # quadratischen Avataren/Kacheln den Kopf- und Schulterbereich
+            # rahmen, statt das gesamte Kleid zu stauchen oder zu verkleinern.
+            w,h=original.get_size()
+            seite=round(min(w,h)*.70)
+            ausschnitt=pygame.Rect((w-seite)//2,round(h*.035),seite,seite)
+            original=original.subsurface(ausschnitt.clip(original.get_rect()))
+        return pygame.transform.smoothscale(original, (breite, hoehe))
 
     def bild(self, oberflaeche, name, rechteck):
         bild = self._bildgroesse(name, max(1, rechteck.width), max(1, rechteck.height))
@@ -769,6 +779,13 @@ class Darstellung:
                 ]
             )
             pygame.draw.line(oberflaeche, WEISS, (zentrum[0], zentrum[1] - 11), (zentrum[0], zentrum[1] + 11), 2)
+        elif name == "astralsegen":
+            x,y=zentrum
+            r=max(4,min(rechteck.w,rechteck.h)//3)
+            punkte=[(round(x+math.cos(-math.pi/2+j*math.pi/5)*(r if j%2==0 else r*.43)),
+                     round(y+math.sin(-math.pi/2+j*math.pi/5)*(r if j%2==0 else r*.43))) for j in range(10)]
+            pygame.draw.circle(oberflaeche,CYAN,zentrum,r+2,1)
+            pygame.draw.polygon(oberflaeche,GOLD,punkte)
         else:
             pygame.draw.circle(oberflaeche, GOLD, zentrum, 15, 2)
             pygame.draw.arc(

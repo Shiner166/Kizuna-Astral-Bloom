@@ -11,6 +11,13 @@ FESTIVAL_KOSTUEME = {
     "herbst": (3, ("Mondmaskerade", "Moonlit Masquerade")),
     "winter": (6, ("Winterglut", "Winter Ember")),
 }
+# Zusätzliche, gleichwertige Kostümbelohnungen. Die bisherigen Feierhelden,
+# Level-Sammelziele und Prämien bleiben unverändert.
+FESTIVAL_ZUSATZKOSTUEME = {
+    "sommer": (0, ("Perlmuttgezeiten", "Pearl Tide")),
+    "herbst": (1, ("Laternenzauber", "Lantern Enchantress")),
+    "winter": (4, ("Nordlichtwacht", "Aurora Sentinel")),
+}
 FESTIVAL_PRAEMIEN = (75, 100, 125)
 FESTIVAL_STUFEN = 3
 SAISON_WELTEN=("kirschblueten","unterwasser","wald","himmel")
@@ -45,9 +52,18 @@ def pruefe_atelier(daten):
                     basis["kristalle"].append([z,s,n]);gefunden.add((z,s))
     return basis
 
-def festival_kostuem(saison):
-    """Liefert (Figurentyp, (Deutsch, Englisch)) der kosmetischen Finalbelohnung."""
-    return FESTIVAL_KOSTUEME[saison]
+def festival_kostueme(saison):
+    """Alle Finalkostüme eines Festes, das bisherige Kostüm stets zuerst."""
+    standard = FESTIVAL_KOSTUEME[saison]
+    zusatz = FESTIVAL_ZUSATZKOSTUEME.get(saison)
+    return (standard, zusatz) if zusatz is not None else (standard,)
+
+
+def festival_kostuem(saison, typ=None):
+    """(Figurentyp, (Deutsch, Englisch)); ohne Typ das bisherige Hauptkostüm."""
+    if typ is None:
+        return FESTIVAL_KOSTUEME[saison]
+    return next(e for e in festival_kostueme(saison) if e[0] == typ)
 
 
 def festival_marker(saison, stufe):

@@ -225,6 +225,9 @@ class AkademieOberflaeche:
         # Spezialeffekte des vorigen Lernzuges abgespielt wurden.
         self._sichtbare_schritte = 0
         self._aufgabe_schritt = ("", "")
+        # Obligatorische Einführung nutzt dieselben Übungen, ohne den normalen
+        # Akademiefortschritt oder die Navigation ihrer freien Auswahl zu ändern.
+        self.einstieg_stufe = 0
         self._lokal_abgeschlossen: set[str] = set()
         self._abgeschlossen: set[str] = set()
 
@@ -487,12 +490,13 @@ class AkademieOberflaeche:
         # Nur eine selbstständig bestandene Lektion darf Fortschritt speichern.
         if kennung not in self._abgeschlossen:
             self._abgeschlossen.add(kennung)
-            self._lokal_abgeschlossen.add(kennung)
-            try:
-                self.app.speicherung.akademie_abschliessen(kennung)
-            except OSError:
-                self.speicherfehler = True
-                LOGGER.exception("Akademiefortschritt konnte nicht gespeichert werden.")
+            if not self.einstieg_stufe:
+                self._lokal_abgeschlossen.add(kennung)
+                try:
+                    self.app.speicherung.akademie_abschliessen(kennung)
+                except OSError:
+                    self.speicherfehler = True
+                    LOGGER.exception("Akademiefortschritt konnte nicht gespeichert werden.")
         self.audio.spiele("stern")
 
     def _naechste(self):
@@ -686,6 +690,16 @@ class AkademieOberflaeche:
 
     def _kopf(self):
         d, b = self.darstellung, self.zeichenflaeche
+        if self.einstieg_stufe:
+            de = self.app.sprache.sprache == "de"
+            _fit(d,"Erste Schritte" if de else "First steps",b,(24,23),26,GOLD,224)
+            _fit(d,f"Übung {self.einstieg_stufe}/3" if de else f"Exercise {self.einstieg_stufe}/3",b,(24,62),17,CYAN,222)
+            _fit(d,self._text("hinweis_tasten"),b,(264,81),15,WEISS,508)
+            r=pygame.Rect(885,20,367,66)
+            d.glas(b,r,GOLD)
+            _fit(d,"Dein Einführungskurs" if de else "Your introductory course",b,(r.centerx,r.y+17),17,GOLD,r.w-22,True)
+            d.fortschrittsbalken(b,pygame.Rect(r.x+13,r.bottom-17,r.w-26,8),(self.einstieg_stufe-1+(self.phase=="erfolg"))/3,CYAN)
+            return
         if self.ansicht == "auswahl":
             d.text(b,self._text("titel"),(24,16),35,GOLD)
             _fit(d,self._text("untertitel"),b,(25,64),18,WEISS,760)
@@ -776,7 +790,10 @@ class AkademieOberflaeche:
         d.glas(b,rect,farbe)
         titel=self._text(self.status)
         if self.phase == "erfolg":
-            text=self._text("speicherfehler" if self.speicherfehler else "erfolg_text")
+            if self.einstieg_stufe:
+                text = ("Gut gemacht! Die Übung ist bestanden. Wähle Weiter, um die nächste Kraft zu lernen." if self.app.sprache.sprache=="de" else "Well done! Exercise complete. Choose Continue to learn the next power.")
+            else:
+                text=self._text("speicherfehler" if self.speicherfehler else "erfolg_text")
         elif self.phase == "fehlversuch":
             text=self._text("fehlversuch_text")
         elif self.phase == "bereit":
@@ -909,6 +926,8 @@ class AkademieOberflaeche:
         else:
             hinweistext = self._text("weiter_hilfe" if self.phase=="erfolg" else
                                    "anleitung_auswahl" if self.hinweis or self.demonstration else "ohne_hinweis")
+            if self.einstieg_stufe and self.phase=="erfolg":
+                hinweistext = ("Weiter zur nächsten Übung." if self.app.sprache.sprache=="de" else "Continue to the next exercise.")
             if gesamt > 1:
                 # Schrittanzeige: abgeschlossen (grün), aktiv (gold), offen
                 # (cyan). Beide Übungen finden auf demselben Brett statt.
@@ -924,13 +943,14 @@ class AkademieOberflaeche:
             else:
                 _kurztext(d,b,hinweistext,pygame.Rect(805,504,430,54),17,CYAN,2)
         _fit(d,self._text("sicher"),b,(1022,605),12,WEISS,438,True)
-        d.taste(b,AK_ZURUECK,self._text("zurueck"),self._hover(AK_ZURUECK),groesse=18)
+        de = self.app.sprache.sprache == "de"
+        d.taste(b,AK_ZURUECK,("Hauptmenü (Esc)" if de else "Main menu (Esc)") if self.einstieg_stufe else self._text("zurueck"),self._hover(AK_ZURUECK),groesse=18)
         d.taste(b,AK_DEMO,self._text("demo"),self._hover(AK_DEMO),gesperrt,groesse=16)
         d.taste(b,AK_NEU,self._text("neu"),self._hover(AK_NEU),gesperrt,groesse=16)
         d.taste(b,AK_TIPP,self._text("tipp_an" if self.hinweis else "tipp_aus"),
                 self._hover(AK_TIPP),gesperrt,groesse=16)
-        d.taste(b,AK_NAECHSTE,self._text("naechste"),self._hover(AK_NAECHSTE),self.phase!="erfolg",groesse=16)
-        d.taste(b,AK_VERLASSEN,self._text("verlassen"),self._hover(AK_VERLASSEN),groesse=16)
+        d.taste(b,AK_NAECHSTE,("Weiter (N)" if de else "Continue (N)") if self.einstieg_stufe else self._text("naechste"),self._hover(AK_NAECHSTE),self.phase!="erfolg",groesse=16)
+        d.taste(b,AK_VERLASSEN,("Sprache · EN (Tab)" if de else "Language · DE (Tab)") if self.einstieg_stufe else self._text("verlassen"),self._hover(AK_VERLASSEN),groesse=16)
         self._zeichne_spieloverlays()
         if (self.boss_info_zeit>0 and self.zustand.hueter_max and not self.cutin_zeit
                 and not self.wandel_zeit and self.phase=="animation"):

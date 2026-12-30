@@ -1,36 +1,45 @@
-KIZUNA: Astral Bloom — Ultimate-Sprachausgabe (Version 10.4)
+KIZUNA: Astral Bloom — japanische Ultimate-Sprachausgabe (Version 10.5)
 
-Datei             Figur     Angeforderter englischer Ruf
-ultimate_0.ogg    Aoi       Tidal Crown!
-ultimate_1.ogg    Yuki      Crystal Waltz!
-ultimate_2.ogg    Hana      Blossom Sanctuary!
-ultimate_3.ogg    Luna      Lunar Eclipse!
-ultimate_4.ogg    Ren       Duskblade!
-ultimate_5.ogg    Kai       Emerald Grove!
-ultimate_6.ogg    Akio      Phoenix Ascension!
+Datei             Figur     Angeforderter japanischer Ruf / Lesung
+ultimate_0.ogg    Aoi       潮の王冠！ (しおのおうかん; Tidal Crown)
+ultimate_1.ogg    Yuki      氷晶の円舞！ (ひょうしょうのえんぶ; Crystal Waltz)
+ultimate_2.ogg    Hana      花の聖域！ (はなのせいいき; Blossom Sanctuary)
+ultimate_3.ogg    Luna      月蝕！ (げっしょく; Lunar Eclipse)
+ultimate_4.ogg    Ren       Nicht enthalten: japanischer Standard-Spezialruf
+                            きらめけ！ (Kirameke) als Fallback
+                            Geplanter Name: 黄昏の刃 (たそがれのやいば; Duskblade)
+ultimate_5.ogg    Kai       翡翠の森！ (ひすいのもり; Emerald Grove)
+ultimate_6.ogg    Akio      不死鳥の飛翔！ (ふしちょうのひしょう; Phoenix Ascension)
 
 Herkunft:
-  Die sieben Rufe wurden mit sieben verschiedenen Stimmen des OpenAI-Sound-
-  VoiceCaster-Katalogs für dieses Spiel erzeugt. Vier weibliche und drei
-  männliche Stimmen wurden anhand unterschiedlicher Stimmprofile ausgewählt;
-  die Regieanweisungen sind individuell auf die jeweilige Figur abgestimmt.
-  Es wurde keine existierende Anime-Figur imitiert, keine fremde
-  Anime-Aufnahme benutzt und kein Dialog aus einem fremden Werk übernommen.
+  Sechs neue individuelle japanische Stimmprofile wurden nach Zustimmung
+  des Nutzers mit OpenAI Sound für KIZUNA erzeugt, mit natürlichem
+  Standardjapanisch und den Persönlichkeiten der erwachsenen Figuren als
+  Regievorgabe. Die sechs Rufe wurden auf Grundlage dieser eigenen Profile
+  erzeugt. Es wurde keine existierende Anime-Figur oder reale Person
+  imitiert, keine fremde Anime-Aufnahme benutzt und kein Dialog aus einem
+  fremden Werk übernommen. Die Erstellung von Rens individuellem Profil
+  wurde durch die Inhaltsrichtlinie von Sound verhindert. Die frühere
+  englische Ultimate-Datei für Ren ist in dieser Version bewusst nicht
+  enthalten; der vorhandene japanische Spezialruf übernimmt. Private
+  Stimmprofile und Fortsetzungsdaten sind nicht Teil des Spielarchivs.
 
-  Die 3,2-Sekunden-Originaldateien wurden unverändert aufbewahrt. Die
-  Spielefassungen wurden hinsichtlich leiser Pausen, Pegel und stummer
-  Enden nachbearbeitet (Mono-Ogg/Vorbis, 44,1 kHz, ca. 0,87–2,01 s).
-  Dieselben englischen Rufe ertönen in beiden Menüsprachen. Eigene legale
-  Dateien mit den entsprechenden Namen im übergeordneten Stimmenordner
-  haben Vorrang. Bei fehlendem Ultimate-Ruf fällt das Spiel auf den
-  vorhandenen generischen Spezialruf zurück. Audio kann deaktiviert werden.
+  Die Originalaufnahmen von 2,2 bzw. 3,2 Sekunden wurden unverändert
+  aufbewahrt. Die Spielefassungen wurden hinsichtlich leiser Pausen,
+  Pegel und stummer Enden nachbearbeitet (Mono-Ogg/Vorbis, 44,1 kHz,
+  ca. 0,74–1,90 s). Die japanischen Rufe gelten in beiden Menüsprachen.
+  Eigene legale Dateien mit den entsprechenden Namen im übergeordneten
+  Stimmenordner haben weiterhin Vorrang. Bei fehlendem Ultimate-Ruf fällt
+  das Spiel auf den vorhandenen generischen Spezialruf zurück. Audio kann
+  deaktiviert werden.
 
 Prüfung:
-  Alle Dateien wurden in Pygame/SDL-Dummy-Audio auf Ladefähigkeit, Länge,
-  reale PCM-Unterschiede und Warteschlangenverhalten geprüft. Da in der
-  Entwicklungsumgebung keine hörbaren Stimmpreviews bereitstanden,
-  sind Aussprache und schauspielerische Wirkung noch nicht unabhängig
-  nach Gehör bestätigt. Die angegebenen Rufe sind die übergebenen Skripte.
+  Die sechs individuellen Dateien wurden technisch auf Dekodierbarkeit,
+  Länge, unterschiedliche PCM-Daten, Pegel und Warteschlangenverhalten
+  überprüft; der Spezial-Fallback für Ren ebenfalls. Die Entwicklungsumgebung
+  unterstützt keine hörbare Audiowiedergabe, daher sind Aussprache,
+  Betonung und schauspielerische Wirkung noch nicht unabhängig nach Gehör
+  bestätigt. Die angegebenen Rufe sind die übergebenen Skripte.
 
 Die älteren fünf Standard-Komborufe bleiben unabhängig hiervon unter den
 in QUELLE.txt und LICENSE-Mei-CC-BY-3.0.txt genannten Bedingungen erhalten.

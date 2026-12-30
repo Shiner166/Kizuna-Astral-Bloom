@@ -4,14 +4,71 @@ import pygame
 
 from spiel.darstellung import BREITE, HOEHE, GOLD, WEISS, CYAN
 from spiel.heldenoberflaeche import _rahmen, _fit
+from spiel.aoikinematik import AOI_KINO_VOLL, AOI_KINO_KURZ, KINOSKIP_TASTE, zeichne_aoi_kino, aoi_kino_deckt_brett
 from spiel.ultimates import ULTIMATES, ULTIMATE_MAX_LADUNG, ULTIMATE_LIMIT, ULTIMATE_MODI, ultimate_felder
+from spiel.audio import FINALE_ULTIMATE_DAUERN
 
-ULTIMATE_CUTIN_DAUER = .68
+# Kompatibler Konstantenname; die alte .68-s-Animation wird nicht mehr verwendet.
+ULTIMATE_CUTIN_DAUER = AOI_KINO_VOLL
 ULTIMATE_EFFEKT_DAUER = 1.08
 ULTIMATE_AKADEMIE = pygame.Rect(28, 594, 244, 44)
 ULTIMATE_TASTATUR = (pygame.K_F1, pygame.K_F2, pygame.K_F3, pygame.K_F4, pygame.K_F5, pygame.K_F6, pygame.K_F7)
 NORMAL_TASTEN = tuple(pygame.Rect(351+i*77, 640, 73, 46) for i in range(7))
 BOSS_TASTEN = tuple(pygame.Rect(825+i*61, 481, 58, 57) for i in range(7))
+
+
+def ist_kinosequenz(typ, dauer):
+    """Nur der vollständige oder verkürzte räumliche Film wird abgespielt."""
+    return 0 <= typ < len(ULTIMATES) and dauer in (AOI_KINO_VOLL, AOI_KINO_KURZ)
+
+
+def ultimate_cutin_dauer(a, typ, stil=None):
+    """Alle Figuren verwenden denselben räumlichen Film.
+
+    Sofort und reduzierte Bewegung haben Vorrang. Der alte Stilparameter
+    wird absichtlich ignoriert, damit Altaufrufe nie den 2D-Pfad wählen.
+    """
+    if not 0 <= typ < len(ULTIMATES) or getattr(a, "reduziert", False):
+        return 0.
+    daten = getattr(getattr(a, "speicherung", None), "daten", {})
+    modus = daten.get("einstellungen", {}).get("cinematic_ultimate", "voll")
+    if modus == "sofort":
+        return 0.
+    return AOI_KINO_KURZ if modus == "kurz" else AOI_KINO_VOLL
+
+
+def ultimate_cutin_sprachzeit(typ, dauer, audio=None):
+    """Vollfilm: jeweilige Aufnahme vor dem echten Treffer ausklingen lassen.
+
+    Die bestätigten WAVs sind unterschiedlich lang. Ihre unveränderten
+    Endpausen liegen vor der Brettübergabe; im Quick-Modus beginnt der
+    längere Ruf früh und darf ohne Kürzung über den Treffer hinauslaufen.
+    """
+    if not ist_kinosequenz(typ, dauer):
+        return None
+    if dauer == AOI_KINO_KURZ:
+        return .15
+    laenge = audio.ultimate_sprachdauer(typ) if audio is not None else FINALE_ULTIMATE_DAUERN[typ]
+    return 1.6 if laenge is None else max(.08, min(2.4, dauer - .15 - laenge))
+
+
+def kino_deckt_brett(typ, rest, dauer):
+    """Nur die tatsächlich opaken Filmabschnitte überspringen das HUD."""
+    if not ist_kinosequenz(typ, dauer):
+        return False
+    if typ == 0:
+        return aoi_kino_deckt_brett(rest, dauer)
+    from spiel.heldenkino import heldenkino_deckt_brett
+    return heldenkino_deckt_brett(rest, dauer)
+
+
+def kino_ton_start(audio, typ, dauer):
+    if not ist_kinosequenz(typ, dauer):
+        return
+    if typ == 0:
+        audio.kino_aoi_start(dauer)
+    else:
+        audio.kino_held_start(typ, dauer)
 
 
 def sprache_index(a):
@@ -30,7 +87,8 @@ def zeichne_ultimate_hud(a):
         return
     d,b,t,s = a.darstellung,a.zeichenflaeche,a.uebersetzung,a.spiel
     boss = a.bossarena
-    titel = t("ultimate.budget",rest=s.ultimate_rest,limit=ULTIMATE_LIMIT)
+    segenwahl = getattr(a,"astralsegen_zielauswahl",False)
+    titel = t("spiel.segen_ziel") if segenwahl else t("ultimate.budget",rest=s.ultimate_rest,limit=ULTIMATE_LIMIT)
     kopf = (pygame.Rect(tasten[0].x,tasten[0].y-23,tasten[-1].right-tasten[0].x,21)
             if boss else pygame.Rect(898,643,345,43))
     _rahmen(b,kopf,GOLD)
@@ -40,11 +98,15 @@ def zeichne_ultimate_hud(a):
         kraft = ULTIMATES[i]
         verbraucht = i in s.ultimate_verbraucht
         bereit = s.ultimate_bereit(i)
-        rand = kraft.farbe if bereit else (89,128,157)
-        if bereit and not a.reduziert:
+        segen_berechtigt = (segenwahl and not verbraucht and s.ultimate_rest>0
+                             and s.ultimate_ladung[i]<ULTIMATE_MAX_LADUNG and not s.beendet
+                             and s.zuege>0 and s.bindung_lp>0)
+        rand = GOLD if segen_berechtigt else kraft.farbe if bereit else (89,128,157)
+        if (bereit or segen_berechtigt) and not a.reduziert:
             p = .5+.5*math.sin(a.zeit*4+i*.5)
             rand = tuple(round(v+(255-v)*p*.42) for v in rand)
-        _rahmen(b,r,rand,bereit or i==fokus,verbraucht or not s.ultimate_rest)
+        _rahmen(b,r,rand,segen_berechtigt or (not segenwahl and (bereit or i==fokus)),
+                (segenwahl and not segen_berechtigt) or verbraucht or not s.ultimate_rest)
         p = pygame.Rect(r.x+3,r.y+3,31,31) if not boss else pygame.Rect(r.centerx-14,r.y+3,28,28)
         d.portraet(b,p,i,reduziert=True,standardkleidung=True)
         if boss:
@@ -55,11 +117,13 @@ def zeichne_ultimate_hud(a):
             ort = (r.x+53,r.y+27)
             bar = pygame.Rect(r.x+4,r.bottom-8,r.w-8,5)
         status = "×" if verbraucht or not s.ultimate_rest else t("ultimate.bereit_kurz") if bereit else str(s.ultimate_ladung[i])+"/12"
-        _fit(d,b,status,ort,r.w-8 if boss else 41,12,kraft.farbe if bereit else WEISS,True)
+        _fit(d,b,status,ort,r.w-8 if boss else 41,12,GOLD if segen_berechtigt else kraft.farbe if bereit else WEISS,True)
+        if segen_berechtigt:
+            pygame.draw.rect(b,GOLD,r,2,border_radius=5)
         d.fortschrittsbalken(b,bar,s.ultimate_ladung[i]/ULTIMATE_MAX_LADUNG,kraft.farbe)
     # Nur die tatsächlichen künftigen Treffer hervorheben. Keine Vorschau auf
     # einem eingefrorenen Animationsschnappschuss.
-    if fokus is not None and not a.animation_laeuft and a.screen=="spiel" and not a.tutorial_sichtbar:
+    if fokus is not None and not segenwahl and not a.animation_laeuft and a.screen=="spiel" and not a.tutorial_sichtbar:
         kraft=ULTIMATES[fokus];bereit=s.ultimate_bereit(fokus)
         if bereit and not a.hammer_zielauswahl:
             for z,sp in ultimate_felder(s.feld,fokus):
@@ -76,31 +140,14 @@ def zeichne_ultimate_cutin(a):
     typ=a.cutin_ultimate_typ
     if not 0 <= typ < len(ULTIMATES) or a.cutin_zeit<=0:
         return
-    d,b,t=a.darstellung,a.zeichenflaeche,a.uebersetzung
-    kraft=ULTIMATES[typ]
-    p=max(0.,min(1.,1-a.cutin_zeit/ULTIMATE_CUTIN_DAUER))
-    rand=kraft.farbe
-    schicht=pygame.Surface((BREITE,HOEHE),pygame.SRCALPHA)
-    schicht.fill((5,11,30,190))
-    b.blit(schicht,(0,0))
-    y=round(89+20*(1-min(1.,p/.2)))
-    r=pygame.Rect(109,y,1062,534)
-    _rahmen(b,r,rand,True)
-    ar=pygame.Rect(r.x+13,r.y+13,508,508)
-    if not d.ausschnitt(b,f"ultimate_{typ}.jpg",ar):
-        d.ausschnitt(b,f"aktion_{typ}.jpg",ar)
-    pygame.draw.rect(b,rand,ar,3,border_radius=5)
-    for i in range(10):
-        x=r.x+545+i*50
-        pygame.draw.line(b,rand,(x,y+25),(x+18,y+25),2)
-    _fit(d,b,t("ultimate.entfesselt").upper(),(r.x+548,r.y+88),490,22,GOLD)
-    _fit(d,b,t(f"figur.{typ}").upper(),(r.x+548,r.y+131),490,52,WEISS)
-    _fit(d,b,kraft.name[sprache_index(a)],(r.x+548,r.y+208),490,40,rand)
-    d.text_umgebrochen(b,kraft.beschreibung[sprache_index(a)],(r.x+548,r.y+275),460,25,WEISS)
-    for i in range(7):
-        x=r.x+568+i*65
-        d.stern(b,(x,r.bottom-66),12,True)
-    pygame.draw.line(b,rand,(r.x+542,r.bottom-42),(r.right-22,r.bottom-42),2)
+    dauer = getattr(a, "cutin_dauer", ULTIMATE_CUTIN_DAUER)
+    if ist_kinosequenz(typ, dauer):
+        if typ == 0:
+            zeichne_aoi_kino(a, a.cutin_zeit, dauer)
+        else:
+            from spiel.heldenkino import zeichne_heldenkino
+            zeichne_heldenkino(a, typ, a.cutin_zeit, dauer)
+        return
 
 
 def zeichne_ultimate_banner(ziel,d,t,typ,punkte,treffer):
@@ -202,15 +249,21 @@ class UltimateTraining:
     KARTEN=tuple(pygame.Rect(29+i*174, 580, 164, 47) for i in range(7))
     START=pygame.Rect(822,490,420,53)
     ZURUECK=pygame.Rect(30,647,218,48)
+    SPRACHE=pygame.Rect(1017,647,235,48)
+    KINO_STATUS = pygame.Rect(300,647,680,48)
 
-    def __init__(self,app):
+    def __init__(self,app,einstieg=False):
         from spiel.effekte import Bildschirmeffekte
         self.app=app
         self.effekte=Bildschirmeffekte()
-        self.typ=0
-        self.neu(0)
+        self.einstieg=bool(einstieg)
+        self.typ=4 if self.einstieg else 0
+        self.neu(self.typ)
 
     def neu(self,typ):
+        self.app.audio.kino_aoi_stop()
+        # Explizite neue Laborübung: kein alter Quick-Ruf im nächsten Film.
+        self.app.audio.stimmen_zuruecksetzen()
         from spiel.level import Level
         from spiel.spielzustand import Spielzustand
         self.typ=typ
@@ -221,6 +274,8 @@ class UltimateTraining:
         self.modell.ultimate_ladung[typ]=ULTIMATE_MAX_LADUNG
         self.schritt=None
         self.cutin_zeit=0.
+        self.cutin_dauer=0.
+        self.cutin_stimme_gespielt=False
         self.fertig=False
         self.zeit=0.
         self.effekte.zuruecksetzen()
@@ -233,21 +288,35 @@ class UltimateTraining:
         if not self.modell.ultimate_aktivieren(self.typ):
             return
         self.schritt=next(s for s in self.modell.animationsschritte if s.ultimate_typ==self.typ)
-        self.cutin_zeit=0. if self.app.reduziert else ULTIMATE_CUTIN_DAUER
+        self.cutin_dauer=ultimate_cutin_dauer(self.app,self.typ)
+        self.cutin_zeit=self.cutin_dauer
+        self.cutin_stimme_gespielt=False
+        kino_ton_start(self.app.audio, self.typ, self.cutin_dauer)
         if not self.cutin_zeit:
             self.treffer()
 
     def treffer(self):
+        self.app.audio.kino_aoi_stop()
         self.app.audio.spiele(f"ultimate_{self.typ}")
-        self.app.audio.stimme(f"ultimate_{self.typ}")
+        if not self.cutin_stimme_gespielt:
+            self.app.audio.stimme(f"ultimate_{self.typ}", synchron=True)
         self.effekte.starte(self.schritt,self.app.reduziert)
         self.fertig=True
 
     def update(self,delta):
         self.zeit+=delta
+        if self.cutin_zeit and self.app.reduziert:
+            self.cutin_zeit=0.
+            self.treffer()
+            return
         if self.cutin_zeit:
             alt=self.cutin_zeit
             self.cutin_zeit=max(0.,alt-delta)
+            sprachzeit=ultimate_cutin_sprachzeit(self.typ,self.cutin_dauer,self.app.audio)
+            if (sprachzeit is not None and not self.cutin_stimme_gespielt
+                    and self.cutin_dauer-self.cutin_zeit>=sprachzeit):
+                self.app.audio.stimme(f"ultimate_{self.typ}", synchron=True)
+                self.cutin_stimme_gespielt=True
             if not self.cutin_zeit:
                 self.treffer()
                 self.effekte.update(max(0.,delta-alt),self.app.reduziert)
@@ -255,7 +324,10 @@ class UltimateTraining:
             self.effekte.update(delta,self.app.reduziert)
 
     def klick(self,maus):
-        if self.ZURUECK.collidepoint(maus):
+        if ist_kinosequenz(self.typ,self.cutin_dauer) and self.cutin_zeit and KINOSKIP_TASTE.collidepoint(maus):
+            self.update(self.cutin_zeit)
+        elif self.ZURUECK.collidepoint(maus):
+            self.app.audio.kino_aoi_stop()
             self.app.audio.stimmen_zuruecksetzen()
             self.app.screen="akademie"
         elif not self.cutin_zeit and not self.effekte.aktiv:
@@ -266,6 +338,8 @@ class UltimateTraining:
 
     def taste(self,taste):
         if taste==pygame.K_ESCAPE:self.klick(self.ZURUECK.center)
+        elif ist_kinosequenz(self.typ,self.cutin_dauer) and self.cutin_zeit and taste in (pygame.K_SPACE,pygame.K_RETURN,pygame.K_KP_ENTER):
+            self.update(self.cutin_zeit)
         elif not self.cutin_zeit and not self.effekte.aktiv:
             if taste in ULTIMATE_TASTATUR:self.neu(ULTIMATE_TASTATUR.index(taste))
             elif taste in (pygame.K_LEFT,pygame.K_RIGHT):self.neu((self.typ+(1 if taste==pygame.K_RIGHT else -1))%7)
@@ -273,9 +347,21 @@ class UltimateTraining:
 
     def zeichnen(self):
         a=self.app;d,b,t=a.darstellung,a.zeichenflaeche,a.uebersetzung
+        if kino_deckt_brett(self.typ, self.cutin_zeit, self.cutin_dauer):
+            from types import SimpleNamespace
+            zeichne_ultimate_cutin(SimpleNamespace(cutin_ultimate_typ=self.typ,cutin_zeit=self.cutin_zeit,
+                                cutin_dauer=self.cutin_dauer,darstellung=d,zeichenflaeche=b,uebersetzung=t,sprache=a.sprache))
+            return
         d.hintergrund(b,a.zeit,a.reduziert,"himmel")
         kraft=ULTIMATES[self.typ]
-        a._zeichne_kopfzeile(t("ultimate.training"),t("ultimate.training_hilfe"))
+        de=a.sprache.sprache=="de"
+        if self.einstieg:
+            a._zeichne_kopfzeile("Erste Schritte · 3/3" if de else "First steps · 3/3",
+                                 "Rens Ultimate: Dämmerungsklinge" if de else "Ren's Ultimate: Duskblade")
+        else:
+            hinweis = ("ultimate.kino_modus_aus" if not ultimate_cutin_dauer(a, self.typ)
+                       else "ultimate.kino_modus_hilfe")
+            a._zeichne_kopfzeile(t("ultimate.training"),t(hinweis))
         r=pygame.Rect(30,110,299,448);_rahmen(b,r,kraft.farbe)
         if not d.ausschnitt(b,f"ultimate_{self.typ}.jpg",pygame.Rect(40,120,279,279)):
             d.ausschnitt(b,f"aktion_{self.typ}.jpg",pygame.Rect(40,120,279,279))
@@ -300,18 +386,42 @@ class UltimateTraining:
         r=pygame.Rect(804,110,450,448);_rahmen(b,r,GOLD)
         d.text_umgebrochen(b,kraft.beschreibung[sprache_index(a)],(825,133),405,25,WEISS)
         d.text_umgebrochen(b,t("ultimate.regeln"),(825,236),405,20,CYAN)
-        d.text_umgebrochen(b,t("ultimate.training_erfolg" if self.fertig else "ultimate.training_aufgabe"),(825,405),405,19,GOLD)
+        if self.einstieg:
+            aufgabe=("Tippe auf Rens Porträt unten oder drücke F5. Die Ladung ist hier schon voll." if de else "Click Ren's portrait below or press F5. The gauge is already full here.") if not self.fertig else ("Gut gemacht! Die Übung ist bestanden." if de else "Well done! Exercise complete.")
+        else:
+            aufgabe=t("ultimate.training_erfolg" if self.fertig else "ultimate.training_aufgabe")
+        d.text_umgebrochen(b,aufgabe,(825,405),405,19,GOLD)
         if self.fertig and self.schritt:
             _fit(d,b,t("ultimate.treffer",anzahl=len(self.schritt.ultimate_felder))+f"  ·  +{self.modell.punkte}",
                  (825,451),405,20,kraft.farbe)
-        d.taste(b,self.START,t("ultimate.training_neu" if self.fertig else "ultimate.training_start"),a._hover(self.START),bool(aktiv),groesse=20)
+        starten=("Weiter (Enter)" if de else "Continue (Enter)") if self.einstieg and self.fertig else t("ultimate.training_neu" if self.fertig else "ultimate.training_start")
+        d.taste(b,self.START,starten,a._hover(self.START),bool(aktiv),groesse=20)
         for i,r in enumerate(self.KARTEN):
-            _rahmen(b,r,ULTIMATES[i].farbe,i==self.typ)
-            d.portraet(b,pygame.Rect(r.x+5,r.y+5,37,37),i,reduziert=True,standardkleidung=True)
-            _fit(d,b,t(f"figur.{i}")+f" · F{i+1}",(r.x+49,r.y+14),r.w-55,16,WEISS)
-        d.taste(b,self.ZURUECK,t("menue.zurueck"),a._hover(self.ZURUECK))
+            _rahmen(b,r,ULTIMATES[i].farbe,i==self.typ,self.einstieg and i!=self.typ)
+            if not self.einstieg or i==self.typ:
+                d.portraet(b,pygame.Rect(r.x+5,r.y+5,37,37),i,reduziert=True,standardkleidung=True)
+            _fit(d,b,t(f"figur.{i}")+f" · F{i+1}",(r.x+49,r.y+8 if self.einstieg and i==self.typ else r.y+14),r.w-55,16,WEISS if not self.einstieg or i==self.typ else (120,143,161))
+            if self.einstieg and i==self.typ:
+                lade = self.modell.ultimate_ladung[i]
+                d.fortschrittsbalken(b,pygame.Rect(r.x+51,r.y+28,r.w-100,7),lade/ULTIMATE_MAX_LADUNG,kraft.farbe)
+                _fit(d,b,f"{lade}/{ULTIMATE_MAX_LADUNG}",(r.right-35,r.y+24),31,11,kraft.farbe)
+                if not self.fertig:
+                    pygame.draw.rect(b,GOLD,r,2,border_radius=6)
+        d.taste(b,self.ZURUECK,("Hauptmenü (Esc)" if de else "Main menu (Esc)") if self.einstieg else t("menue.zurueck"),a._hover(self.ZURUECK))
+        if not self.einstieg:
+            # Die Wahl des Tempos bleibt in den Einstellungen; hier wird sie
+            # als Status statt als irreführende Schaltfläche angezeigt.
+            modus = a.speicherung.daten["einstellungen"].get("cinematic_ultimate","voll")
+            if a.reduziert:
+                modus = "sofort"
+            r = self.KINO_STATUS
+            _rahmen(b,r,GOLD)
+            _fit(d,b,t("ultimate.kino_modus_status",modus=t("einstellung.kino_"+modus)),
+                 r.center,r.w-18,19,WEISS,True)
+        if self.einstieg:
+            d.taste(b,self.SPRACHE,"Sprache · EN (Tab)" if de else "Language · DE (Tab)",a._hover(self.SPRACHE),groesse=17)
         if self.effekte.aktiv:self.effekte.zeichne(b,d,t,(*self.FELD.topleft,56))
         elif self.cutin_zeit:
             from types import SimpleNamespace
             zeichne_ultimate_cutin(SimpleNamespace(cutin_ultimate_typ=self.typ,cutin_zeit=self.cutin_zeit,
-                                darstellung=d,zeichenflaeche=b,uebersetzung=t,sprache=a.sprache))
+                                cutin_dauer=self.cutin_dauer,darstellung=d,zeichenflaeche=b,uebersetzung=t,sprache=a.sprache))
