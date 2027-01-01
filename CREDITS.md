@@ -80,3 +80,33 @@ final cast. Their separate origin/license restrictions remain applicable. See
 [`standard/QUELLE-ULTIMATES.txt`](medien/stimmen/standard/QUELLE-ULTIMATES.txt),
 [`varianten/QUELLE.txt`](medien/stimmen/varianten/QUELLE.txt) and
 [`heygen/QUELLE.md`](medien/stimmen/heygen/QUELLE.md).
+
+## Original Haven environment audio (11.0)
+
+The three background environmental loops in [medien/atmosphaere](medien/atmosphaere/README.md)
+were newly generated with OpenAI Sound for KIZUNA, and processed into
+periodic Ogg Vorbis sound effects. They are separate from the prior music
+and voice libraries. Original source takes are retained privately.
+
+## Original Haven Moments artwork (11.2)
+
+The two new transparent group-pose atlases
+`haven_ereignisse_wasser_garten.png` and
+`haven_ereignisse_training_laternen.png` were generated with ImageGen
+for KIZUNA using the project's own original character references.
+They depict four companion activities with two poses each. The new
+foreground air traffic reuses the original 11.1 traffic atlas.
+No new audio recordings or voice-model assets were added.
+See [artwork documentation](medien/GRAFIKEN.md).
+
+
+## Original Living Companions artwork (11.3)
+
+The three transparent companion activity atlases
+`haven_tagesablauf_morgen.png`, `haven_tagesablauf_abend.png` and
+`haven_tagesablauf_nacht.png`, and the six-cell building activity atlas
+`haven_gebaeude_alltag.png`, were generated with ImageGen specifically for
+KIZUNA using the project's own original character and environment references.
+They contain 21 companion poses and six building activity illustrations.
+No new audio or voice-model assets were added; existing recordings and their
+credits remain unchanged. See [artwork documentation](medien/GRAFIKEN.md).

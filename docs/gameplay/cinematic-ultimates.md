@@ -1,4 +1,4 @@
-# Living Astral World — Version 10.9
+# Living Astral World — Version 11.0
 
 The approved 2.5D cinematics are the only selectable cinematic
 presentation. Full, Quick and Instant remain; reduced motion avoids
@@ -160,3 +160,8 @@ The name `Tidal Crown` / `Gezeitenkrone` and the Japanese `潮の王冠` are ret
 ![Tidal wave crossing the board](../screenshots/aoi-v3-wave.jpg)
 
 ![Actual hits after the cinematic](../screenshots/aoi-v3-impact.jpg)
+
+
+### 11.0 – Rens Sprachmischung
+
+Kanalverstärkung 1,62 (früher 1,35) mit gleicher .92-Grenze. Nur während Rens tatsächlicher Stimme wird konkurrierender Kinoton (.28) und Trefferklang (.34) gedämpft. Zeitplanung und Original-WAV bleiben unverändert.

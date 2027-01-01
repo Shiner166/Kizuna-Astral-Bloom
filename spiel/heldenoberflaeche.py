@@ -275,9 +275,12 @@ def zeichne_helden(a):
            "bindung", farbe, True, zweite_zeile=hinweis)
     _fit(d,b,t(f"figur.{typ}"),(51,109),480,50,_GOLDLICHT)
     _fit(d,b,t(f"figur.rolle.{typ}"),(54,168),480,22,farbe)
-    # Die individuelle Figurzeile dient als kurzer Dialog und nicht als
-    # duplizierter Name. Der vorhandene Text stammt aus der Spielwelt.
-    d.text_umgebrochen(b, a.narrativ.menuezeile(typ), (54,202), 488, 18, WEISS)
+    # Vertrautheit ist erzählerisch und nicht an Charakter-EP gekoppelt.
+    from spiel.haven_gruesse import begruessung
+    from spiel.havenatmosphaere import havenatmosphaere
+    phase=havenatmosphaere(a.zeit,a.reduziert,getattr(a,"_haven_tageszeit",None)).phase
+    d.text_umgebrochen(b, begruessung(daten,typ,a.sprache.sprache,phase,
+                       0 if a.reduziert else int(a.zeit//18)%2), (54,202), 488, 18, WEISS)
     pygame.draw.line(b, (113,151,179), (56,267), (545,267), 1)
     # Charakter-EP und die erzählerische Bindungsstufe sind unabhängige Werte.
     _fit(d,b,t("sammlung.band",xp=xp),(55,279),345,20,GOLD)

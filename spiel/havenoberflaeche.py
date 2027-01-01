@@ -15,6 +15,8 @@ from spiel.fortschritt import rang, spieler_xp, statis, rahmen_stufe
 from spiel.havenatmosphaere import havenatmosphaere, himmel_zeichnen, wetter_zeichnen, lichtschein
 from spiel.haven_25d import (zeichne_tiefenbuehne, wasser_zeichnen, astrallicht_zeichnen,
     insel_punkt, insel_rechteck, INSEL_X, INSEL_Y, INSEL_BEREICH)
+from spiel.havenleben import (gebaeude_leben_zeichnen, gefaehrten_pose,
+    gefaehrten_aktivitaet_zeichnen, gefaehrten_aktionsbild)
 from spiel.bindungen import begegnung_level, begegnung_verfuegbar, bindung_stufe, GEFAEHRTEN
 
 # Die bisherigen zwölf Indizes bleiben unverändert; neue Bereiche folgen.
@@ -33,12 +35,13 @@ MENUE_TASTEN = (
     pygame.Rect(16, 363, 165, 54),   # Archiv
     pygame.Rect(1099, 363, 165, 54), # Expeditionen
     pygame.Rect(1099, 424, 165, 54), # Erinnerungsalbum
+    pygame.Rect(1099, 485, 165, 54), # Stadtrundgang
 )
 MENUE_SCHLUESSEL = (
     "menue.start", "menue.weltkarte", "menue.sammlung", "menue.missionen_kurz",
     "menue.shop", "menue.bestliste", "menue.einstellungen", "modus.titel",
     "menue.beenden", "menue.stadt", "menue.akademie", "menue.archiv",
-    "menue.expeditionen", "menue.album",
+    "menue.expeditionen", "menue.album", "menue.rundgang",
 )
 HAVEN_PROFIL_TASTE = pygame.Rect(16, 12, 322, 76)
 HAVEN_SPRACHE_TASTE = pygame.Rect(1110, 30, 124, 42)
@@ -191,31 +194,44 @@ def _kopf(a):
     d.text(b,a.sprache.sprache.upper(),(r.x+83,r.centery),18,WEISS,True)
 
 
+@lru_cache(maxsize=1)
+def _brunnenlicht_ebene():
+    return pygame.Surface((190,114),pygame.SRCALPHA)
+
+
+@lru_cache(maxsize=24)
+def _pollensprite(radius, alpha):
+    bild=pygame.Surface((radius*2,radius),pygame.SRCALPHA)
+    pygame.draw.ellipse(bild,(255,202,230,alpha),bild.get_rect())
+    return bild
+
+
 def _stadtlicht(a, atmos):
-    """Schwebende Pollen und ein atmender Brunnen, ohne Blitzlicht oder Zufall."""
+    """Schwebende Pollen und Brunnenlicht auf lokalen wiederverwendbaren Ebenen."""
     if a.reduziert:
         return
     b=a.zeichenflaeche; t=a.zeit
-    schicht=pygame.Surface((BREITE,HOEHE),pygame.SRCALPHA)
+    schicht=_brunnenlicht_ebene();schicht.fill((0,0,0,0))
+    rahmen=schicht.get_rect(midbottom=insel_punkt(640,393))
     for j in range(3):
         phase=(t*.36+j/3)%1
         rx=round(34+77*phase); ry=round(10+19*phase)
-        pygame.draw.ellipse(schicht,(139,246,255,round(95*(1-phase))),
-                            insel_rechteck(pygame.Rect(640-rx,356-ry,rx*2,ry*2)),2)
+        r=insel_rechteck(pygame.Rect(640-rx,356-ry,rx*2,ry*2)).move(-rahmen.x,-rahmen.y)
+        pygame.draw.ellipse(schicht,(139,246,255,round(95*(1-phase))),r,2)
     for j in range(17):
         phase=(t*(.22+.04*(j%3))+j*.131)%1
         x=round(640+math.sin(j*2.7+t*.65)*46*phase)
         y=round(352-88*phase)
-        alpha=round(150*math.sin(phase*math.pi))
-        pygame.draw.circle(schicht,(178,252,255,alpha),insel_punkt(x,y),1+j%2)
-    # Sanfte ruhige Blüten auch bei klarem Wetter; der eigentliche Wind
-    # (und Regen) kommt aus dem unabhängigen Atmosphärensystem.
+        px,py=insel_punkt(x,y);alpha=round(150*math.sin(phase*math.pi))
+        pygame.draw.circle(schicht,(178,252,255,alpha),(px-rahmen.x,py-rahmen.y),1+j%2)
+    b.blit(schicht,rahmen)
+    # Pollen per Sprite statt einer zusätzlichen Vollbild-Alphaebene.
     for j in range(18):
         x=round((j*193+t*(12+j%6))%BREITE)
         y=round(89+(j*127+t*(9+j%5))%(HOEHE-90))
         r=2+j%3
-        pygame.draw.ellipse(schicht,(255,202,230,round((80+j%3*30)*(1-atmos.regen*.88))),(x,y,r*2,r))
-    b.blit(schicht,(0,0))
+        alpha=round((80+j%3*30)*(1-atmos.regen*.88)/8)*8
+        b.blit(_pollensprite(r,alpha),(x,y))
 
 
 @lru_cache(maxsize=32)
@@ -347,12 +363,13 @@ def _bauschatten(stufe, farbe, aktiv):
     return schatten
 
 
-def _gebaeude(a, atmos):
+def _gebaeude(a, atmos, namensschilder=True):
     d,b,t=a.darstellung,a.zeichenflaeche,a.uebersetzung
     stadt=a.speicherung.daten["stadt"]
+    kamerafahrt=not namensschilder or (getattr(a,"_haven_fahrt",None) is not None and atmos.bewegung)
     for i,(k,(x,y),klick) in enumerate(zip(GEBAEUDE,HAVEN_ANKER,HAVEN_GEBAEUDE_TASTEN)):
-        stufe=stadt["gebaeude"][k];aktiv=a._hover(klick)
-        bereit=bau_status(stadt,k) in ("stadt.bauen","stadt.ausbauen")
+        stufe=stadt["gebaeude"][k];aktiv=not kamerafahrt and a._hover(klick)
+        bereit=not kamerafahrt and bau_status(stadt,k) in ("stadt.bauen","stadt.ausbauen")
         farbe=GOLD if aktiv or bereit else CYAN if stufe else _RAND
         # Kontakt-Schatten und dezente Randmarkierung auf dem Baumotiv.
         b.blit(_bauschatten(stufe,farbe,aktiv or bereit),(x-63,y-20))
@@ -360,6 +377,7 @@ def _gebaeude(a, atmos):
         if bild is not None:
             br=bild.get_rect(midbottom=(x,y))
             b.blit(_getoentes_bild(bild,_spriteton(atmos)),br)
+            gebaeude_leben_zeichnen(b,i,stufe,br,atmos)
             _fensterlicht(b,i,stufe,br,atmos,bild)
             _gebaeude_magie(b,i,stufe,br,atmos)
         else:
@@ -367,11 +385,18 @@ def _gebaeude(a, atmos):
             _diamant(b,x,y-45,19,farbe,False)
             pygame.draw.line(b,farbe,(x-8,y-45),(x+8,y-45),2)
             pygame.draw.line(b,farbe,(x,y-53),(x,y-37),2)
+        # Sichtbarer Alltag ist an den tatsächlichen Ausbau gebunden.
+        from spiel.haven_entwicklung import gebaeude_alltag_zeichnen
+        gebaeude_alltag_zeichnen(d,b,i,stufe,x,y,atmos)
         if stufe and not a.reduziert:
             for j in range(stufe*3):
                 phase=(a.zeit*.24+j*.119)%1
                 px=x-40+(j*37)%81;py=round(y-11-84*phase)
                 pygame.draw.circle(b,(255,228,159),(px,py),1 if j%3 else 2)
+        if kamerafahrt:
+            # Beschriftungen gehören zur Bedienoberfläche, nicht zu den
+            # bei der Fahrt räumlich vergrößerten Fassaden.
+            continue
         r=pygame.Rect(x-64,y+1,128,27);_panel(b,r,farbe,aktiv)
         _fit(d,b,t("stadt.name."+k),(x,y+9),14,WEISS,116,True)
         if not stufe:
@@ -416,6 +441,11 @@ def _chibi_pose(typ, klick, bildgroesse, zeit, bewegt):
     Bewegung wird nicht über aufeinanderfolgende Bildschirmframes integriert.
     """
     w,h=bildgroesse
+    # Lesen und Pflanzenpflege sind ortsfeste Handlungen. Die Körperposen
+    # bewegen Kopf/Arme; die Füße gleiten nicht über das Pflaster.
+    if typ in (1,5):
+        fuss=min(klick.bottom-18,max(klick.y+h+1,klick.y+round(klick.h*79/104)))
+        return klick.centerx-(9 if typ==5 else 0),fuss,False
     max_dx=max(0,(klick.w-w)//2-1)
     # Aoi fließend, Yuki zurückhaltend, Hana hüpfend, Luna schwebend,
     # Ren Wache, Kai gemächlich, Akio energiegeladen. Kein gleicher Sinuslauf.
@@ -438,28 +468,60 @@ def _chibi_pose(typ, klick, bildgroesse, zeit, bewegt):
     return klick.centerx+dx,fuss,drehen
 
 
-def _gefaehrten(a, atmos):
+@lru_cache(maxsize=16)
+def _gefaehrten_schatten(farbe=None):
+    bild=pygame.Surface((50,15),pygame.SRCALPHA)
+    pygame.draw.ellipse(bild,(5,25,48,105),(3,3,44,10))
+    if farbe is not None:
+        pygame.draw.ellipse(bild,(*farbe,225),(0,0,50,15),2)
+    return bild
+
+
+def aktive_ereignis_teilnehmer(a):
+    """Nur sichtbare Gruppenbilder ersetzen die gewöhnlichen Alltagssprites."""
+    ereignis = getattr(a, "haven_ereignisse", None)
+    if ereignis is None or ereignis.aktiv is None:
+        return ()
+    from spiel.haven_ereignis_bilder import ereignis_verfuegbar
+    if not ereignis_verfuegbar(a.darstellung, ereignis.aktiv):
+        return ()
+    return ereignis.teilnehmer
+
+
+def _gefaehrten(a, atmos, namensschilder=True):
     d,b,t=a.darstellung,a.zeichenflaeche,a.uebersetzung
     avatar=a.speicherung.daten["avatar"]
+    kamerafahrt=not namensschilder or (getattr(a,"_haven_fahrt",None) is not None and atmos.bewegung)
+    teilnehmer = aktive_ereignis_teilnehmer(a)
     for r,typ in HAVEN_HELDEN_TASTEN:
-        aktiv=a._hover(r);farbe=FARBEN_FIGUREN[typ]
-        bild=_chibi(d,typ)
-        x,fuss,drehen=_chibi_pose(typ,r,bild.get_size() if bild else (44,54),atmos.zeit,atmos.bewegung)
-        schatten=pygame.Surface((50,15),pygame.SRCALPHA)
-        pygame.draw.ellipse(schatten,(5,25,48,105),(3,3,44,10))
-        if aktiv or typ==avatar:
-            pygame.draw.ellipse(schatten,(*farbe,225),(0,0,50,15),2)
+        if typ in teilnehmer:
+            continue
+        aktiv=not kamerafahrt and a._hover(r);farbe=FARBEN_FIGUREN[typ]
+        from spiel.haven_tagesablauf import tagesablauf_bild, tagesablauf_zeichnen
+        tagesbild=tagesablauf_bild(d,typ,atmos)
+        bild=tagesbild or gefaehrten_aktionsbild(d,typ,atmos.zeit,atmos.bewegung) or _chibi(d,typ)
+        if tagesbild is not None:
+            # Neue Tagesposen behalten den Fußanker in der ursprünglichen
+            # Klickzone; Requisiten werden gemeinsam mit dem Körper gezeichnet.
+            x,fuss,drehen=r.centerx,r.y+round(r.h*79/104),False
+        else:
+            x,fuss,drehen=_chibi_pose(typ,r,bild.get_size() if bild else (44,54),atmos.zeit,atmos.bewegung)
+        schatten=_gefaehrten_schatten(farbe if not kamerafahrt and (aktiv or typ==avatar) else None)
         b.blit(schatten,(x-25,fuss-7))
-        if bild is not None:
+        if tagesbild is not None:
+            tagesablauf_zeichnen(d,b,typ,x,fuss,atmos)
+        elif bild is not None:
             # Interaktive Gefährten bleiben erkennbar, auch im Nachtlicht.
             ton=tuple(min(255,round((c+(255-c)*.39*atmos.nacht)/8)*8) for c in atmos.ton)
-            b.blit(_getoentes_bild(bild,ton,drehen),(x-bild.get_width()//2,fuss-bild.get_height()))
+            pose=gefaehrten_pose(_getoentes_bild(bild,ton,drehen),typ,atmos.zeit,atmos.bewegung)
+            b.blit(pose,(x-pose.get_width()//2,fuss-pose.get_height()))
+            gefaehrten_aktivitaet_zeichnen(d,b,typ,x,fuss,r,atmos,drehen)
         else:
             # Ein tatsächlich vorhandenes Originalportrait ist der sichere Rückfall.
             br=pygame.Rect(x-22,fuss-54,44,44)
             _panel(b,br.inflate(6,6),farbe,aktiv)
             d.portraet(b,br,typ,a.zeit,reduziert=a.reduziert)
-        if aktiv or typ==avatar:
+        if not kamerafahrt and (aktiv or typ==avatar):
             nr=pygame.Rect(r.x+2,r.bottom-18,r.w-4,17)
             _panel(b,nr,farbe,aktiv)
             _fit(d,b,t("figur."+str(typ)),nr.center,12,WEISS,nr.w-8,True)
@@ -472,7 +534,7 @@ def _navigation(a):
     titel=pygame.Rect(16,93,165,21)
     _panel(b,titel,GOLD)
     _fit(d,b,t("stadt.titel").upper(),titel.center,13,GOLD,titel.w-14,True)
-    for i in (1,2,10,4,11,3,7,5,6,12,13,8):
+    for i in (1,2,10,4,11,3,7,5,6,12,13,14,8):
         r=MENUE_TASTEN[i];aktiv=(i==a.fokus or a._hover(r))
         akzent=GOLD if aktiv or i in (1,10) else _RAND
         _panel(b,r,akzent,aktiv)
@@ -505,14 +567,17 @@ def _dialog(a):
     d,b,t=a.darstellung,a.zeichenflaeche,a.uebersetzung
     typ=a.speicherung.daten["avatar"] if a.reduziert else int(a.zeit//9)%7
     # Beim Zeigen auf eine Person spricht diese; keinerlei Veränderung des Profils.
-    typ=next((k for r,k in HAVEN_HELDEN_TASTEN if a._hover(r)),typ)
+    typ=next((k for r,k in HAVEN_HELDEN_TASTEN if k not in aktive_ereignis_teilnehmer(a) and a._hover(r)),typ)
     farbe=FARBEN_FIGUREN[typ];r=_DIALOG
     _panel(b,r,farbe)
     pr=pygame.Rect(r.x+8,r.y+8,90,90)
     d.portraet(b,pr,typ,a.zeit,reduziert=a.reduziert)
     _fit(d,b,t("figur."+str(typ)),(r.x+109,r.y+8),19,farbe,133)
     _fit(d,b,t("figur.rolle."+str(typ)),(r.x+255,r.y+12),13,_LEISE,251)
-    zeile=a.narrativ.menuezeile(typ)
+    from spiel.haven_gruesse import begruessung
+    phase=havenatmosphaere(a.zeit,a.reduziert,getattr(a,"_haven_tageszeit",None)).phase
+    zeile=begruessung(a.speicherung.daten,typ,a.sprache.sprache,phase,
+                      0 if a.reduziert else int(a.zeit//63)%2)
     d.text_umgebrochen(b,zeile,(r.x+110,r.y+37),r.w-122,15,WEISS)
 
 
@@ -609,11 +674,16 @@ def _untere_tasten(a):
         pygame.draw.line(b,(255,245,197),(x,r.y+3),(x+15,r.y+3),2)
 
 
-def zeichne_hauptmenue(a):
-    """Zeichnet die spielbare Stadt ohne Änderungen an Spielzustand oder Save."""
+def zeichne_haven_welt(a, atmos=None, namensschilder=True):
+    """Gemeinsame lebendige Stadtbühne für Hauptmenü und Nahansichten.
+
+    Im Rundgang werden nur die Welt, keine Bedienelemente gerendert.
+    Alle Daten kommen weiterhin aus dem aktiven Profil.
+    """
     d,b=a.darstellung,a.zeichenflaeche
     d.zeit=a.zeit;d.reduziert=a.reduziert
-    atmos=havenatmosphaere(a.zeit,a.reduziert)
+    if atmos is None:
+        atmos=havenatmosphaere(a.zeit,a.reduziert,getattr(a,"_haven_tageszeit",None))
     b.fill(_NACHT)
     tiefe=zeichne_tiefenbuehne(a,atmos)
     if not tiefe:
@@ -623,13 +693,41 @@ def zeichne_hauptmenue(a):
     if tiefe:
         wasser_zeichnen(b,atmos)
         astrallicht_zeichnen(b,atmos)
-    # Gedämpfte obere und untere Kante lassen die Szene zwischen den HUDs frei.
-    b.blit(_randverlauf(BREITE,114,True),(0,0))
-    b.blit(_randverlauf(BREITE,145,False),(0,HOEHE-145))
+    # Nur die Hauptmenü-HUDs brauchen einen gedämpften Bildrand.
+    if namensschilder:
+        b.blit(_randverlauf(BREITE,114,True),(0,0))
+        b.blit(_randverlauf(BREITE,145,False),(0,HOEHE-145))
     _stadtlicht(a,atmos)
+    # Bewohner gehen auf dem Stadtboden hinter Fassaden und interaktiven
+    # Namensschildern entlang, nicht über die Gebäude hinweg.
+    from spiel.haven_bevoelkerung import bevoelkerung_zeichnen, vordergrundverkehr_zeichnen
+    bevoelkerung_zeichnen(d,b,atmos)
+    _gebaeude(a,atmos,namensschilder)
+    entwicklung=getattr(a,"haven_entwicklung",None)
+    if entwicklung is not None:
+        entwicklung.welt_zeichnen(d,b,atmos)
+    _gefaehrten(a,atmos,namensschilder)
+    if aktive_ereignis_teilnehmer(a):
+        from spiel.haven_ereignis_bilder import ereignis_zeichnen
+        e = a.haven_ereignisse
+        ereignis_zeichnen(d,b,atmos,e.aktiv,e.zeit)
+    # Gelegentliche Überflüge liegen auch vor den Inselbewohnern,
+    # aber immer hinter Wetter, Namensdialogen und Navigation.
+    vordergrundverkehr_zeichnen(d,b,atmos)
     wetter_zeichnen(b,atmos)
-    _gebaeude(a,atmos)
-    _gefaehrten(a,atmos)
+    return atmos
+
+
+def zeichne_hauptmenue(a):
+    """Zeichnet die spielbare Stadt ohne Änderungen an Spielzustand oder Save."""
+    b=a.zeichenflaeche
+    atmos=zeichne_haven_welt(a)
+    # Kamerafahrten komponieren nur die sichtbare Spielwelt. Die vom
+    # App-Controller während der Fahrt gesperrten Klickzonen bleiben logisch
+    # unverändert; alle HUD-Elemente werden darüber statisch gezeichnet.
+    fahrt=getattr(a,"_haven_fahrt",None)
+    if fahrt is not None and atmos.bewegung:
+        fahrt.zeichne(b,atmos.zeit)
     _navigation(a)
     _kopf(a)
     _dialog(a)

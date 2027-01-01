@@ -7,6 +7,7 @@ from spiel.bindungen import (GEFAEHRTEN, begegnung_level, begegnung_status,
                             kostuem_varianten, kostuem_verfuegbar, kostuem_bilddatei)
 from spiel.darstellung import BREITE, HOEHE, GOLD, CYAN, WEISS
 from spiel.heldenoberflaeche import _fit, _rahmen, _sprache
+from spiel.narrativ import entwickler_story_frei
 from spiel.spielmodi import festival_kostuem
 
 KATEGORIEN = (("Geschichte", "Story"), ("Gefährten", "Companions"),
@@ -50,8 +51,10 @@ def album_eintraege(a, kategorie: int) -> list[AlbumEintrag]:
     result = []
     if kategorie == 0:
         # Zuerst die fünf eigens illustrierten Kapitelabschlüsse, danach alle
-        # anderen Story-Szenen. Die Illustration erscheint erst nach dem Sieg.
+        # anderen Story-Szenen. Die Illustration erscheint normalerweise
+        # erst nach dem Sieg; explizite Entwicklertests dürfen sie ansehen.
         szenen = list(a.narrativ.szenen)
+        story_test = entwickler_story_frei(d)
         def illustration(s):
             return s["zeitpunkt"] == "nach" and s["level"] in _KAPITEL
         szenen.sort(key=lambda s: (not illustration(s), s["level"]))
@@ -59,9 +62,9 @@ def album_eintraege(a, kategorie: int) -> list[AlbumEintrag]:
             kapitel = illustration(s)
             level = s["level"]
             stadt = s["zeitpunkt"] == "stadt"
-            frei = (level in fertig if kapitel else
-                    level <= max(fertig, default=0) if stadt else
-                    s["id"] in gesehen or level in fertig)
+            frei = story_test or (level in fertig if kapitel else
+                                 level <= max(fertig, default=0) if stadt else
+                                 s["id"] in gesehen or level in fertig)
             titel = s["titel"][lang] if frei else lok(
                 f"Kapitel {_KAPITEL.index(level)+1} · Illustration" if kapitel else f"Szene · Level {level}",
                 f"Chapter {_KAPITEL.index(level)+1} · Illustration" if kapitel else f"Scene · Level {level}")

@@ -6,7 +6,7 @@ os.environ.setdefault("SDL_VIDEODRIVER","dummy")
 os.environ.setdefault("SDL_AUDIODRIVER","dummy")
 import pygame
 import pytest
-from spiel.anwendung import Anwendung, POWERUP_PREISE, SHOP_KARTEN, SHOP_KAUF_TASTEN, STIMM_TASTEN, STIMM_VARIANTEN
+from spiel.anwendung import Anwendung, POWERUP_PREISE, SHOP_KARTEN, SHOP_KAUF_TASTEN, EINSTELLUNG_ZEILEN, EINSTELLUNG_REGLER
 from spiel.speicherung import POWERUPS, Speicherung
 from spiel.erinnerungsalbum import album_eintraege
 from spiel.kampfoberflaeche import NORMAL_POWERUP_TASTEN
@@ -128,34 +128,45 @@ def test_album_alle_individuellen_begegnungsgrafiken(app):
     assert len(hashes)==21
 
 
-def test_stimmwahl_gui_waehlt_und_spielt_profilbezogen(app,monkeypatch):
-    # Die alte A/B-Auswahl bleibt nur für Installationen ohne finales Pack.
-    monkeypatch.setattr(app.audio,"finale_stimmen",{})
-    app.screen="einstellungen"
-    probes=[]
-    monkeypatch.setattr(app.audio,"ultimate_stimmprobe",lambda typ,v: probes.append((typ,v)) or True)
-    app._mausklick(STIMM_TASTEN[0][1].center)
-    assert app.speicherung.daten["einstellungen"]["stimme_0"]=="a"
-    app._mausklick(STIMM_TASTEN[2][2].center)
-    assert app.speicherung.daten["einstellungen"]["stimme_2"]=="b"
-    assert probes==[(0,"a"),(2,"b")]
-    app._rendern()
-    assert Speicherung(app.speicherung.pfad).daten["einstellungen"]["stimme_2"]=="b"
+def test_keine_stimmproben_oder_variantenwahl_mehr(app,monkeypatch):
+    # Auch beim Rückfall ohne finales Stimmenpaket darf keine alte
+    # Vorschau per Klick oder versteckter Tastenkombination aufgerufen werden.
+    app.screen = "einstellungen"
+    proben = []
+    monkeypatch.setattr(app.audio, "ultimate_stimmprobe", lambda *a, **kw: proben.append(a))
+    monkeypatch.setattr(app.audio, "stimme", lambda *a, **kw: proben.append(a))
+    alte_positionen = [(850+(i%2)*185+88,180+(i//2)*47+19) for i in range(7)]
+    alte_positionen += [(938,550),(1123,550)]
+    for paket in (app.audio.finale_stimmen, {}):
+        monkeypatch.setattr(app.audio, "finale_stimmen", paket)
+        vorher = {k:v for k,v in app.speicherung.daten["einstellungen"].items()
+                  if k.startswith("stimme_")}
+        for taste in (pygame.K_a, pygame.K_h):
+            app._tastendruck(taste)
+        for ort in alte_positionen:
+            app._mausklick(ort)
+        danach = {k:v for k,v in app.speicherung.daten["einstellungen"].items()
+                  if k.startswith("stimme_")}
+        assert danach == vorher
+        assert proben == []
 
 
-def test_finale_stimmproben_aller_helden_ohne_profilwechsel(app,monkeypatch):
-    from spiel.anwendung import FINALE_STIMM_TASTEN
-    app.screen="einstellungen"
-    vorher=dict(app.speicherung.daten["einstellungen"])
-    proben=[]
-    monkeypatch.setattr(app.audio,"stimme",lambda name,*args,**kw:proben.append((name,kw.get("vorschau"))))
-    for typ,rechteck in enumerate(FINALE_STIMM_TASTEN):
-        app._mausklick(rechteck.center)
-    assert proben==[(f"ultimate_{typ}",True) for typ in range(7)]
-    assert app.speicherung.daten["einstellungen"]==vorher
+def test_stimmen_ein_aus_und_alle_regler_im_neuen_menue(app):
+    app.screen = "einstellungen"
     for sprache in ("en","de"):
-        app.sprache.setze(sprache)
+        app._sprache_wechseln(sprache)
         app._rendern()
+    vorher = app.speicherung.daten["einstellungen"].get("stimmen", True)
+    app._mausklick(EINSTELLUNG_ZEILEN[6].center)
+    assert app.speicherung.daten["einstellungen"]["stimmen"] == (not vorher)
+    assert Speicherung(app.speicherung.pfad).daten["einstellungen"]["stimmen"] == (not vorher)
+    app._tastendruck(pygame.K_RETURN)
+    assert app.speicherung.daten["einstellungen"]["stimmen"] == vorher
+    for name,r in EINSTELLUNG_REGLER.items():
+        app._mausklick(r.center)
+        assert app.speicherung.daten["einstellungen"][name] == .5
+    for r1,r2 in combinations(EINSTELLUNG_ZEILEN,2):
+        assert not r1.colliderect(r2)
 
 
 def test_kinomodus_profilbezogen_und_validiert(app):

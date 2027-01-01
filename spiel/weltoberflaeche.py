@@ -59,6 +59,12 @@ def _menue_icon(b,i,x,y,c):
             w=j*math.tau/8;pygame.draw.line(b,c,(x+math.cos(w)*10,y+math.sin(w)*10),(x+math.cos(w)*14,y+math.sin(w)*14),3)
     elif i==7:
         _diamant(b,(x,y),12,c,False);_diamant(b,(x,y),5,c)
+    elif i==14:
+        # Kleiner Weg mit zwei Ortsmarkierungen: Stadtrundgang.
+        pygame.draw.circle(b,c,(x-8,y+7),4,2)
+        pygame.draw.lines(b,c,False,[(x-4,y+7),(x+2,y+7),(x+5,y+2),(x-2,y-2),(x-2,y-6),(x+4,y-8)],2)
+        pygame.draw.circle(b,c,(x+7,y-8),5,2)
+        pygame.draw.circle(b,c,(x+7,y-8),1)
     elif i==12:
         pygame.draw.circle(b,c,(x,y),12,2)
         pygame.draw.polygon(b,c,[(x+6,y-8),(x+3,y+3),(x-7,y+8),(x-3,y-3)],1)

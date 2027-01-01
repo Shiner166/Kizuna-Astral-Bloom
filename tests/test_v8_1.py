@@ -346,7 +346,10 @@ class _TestKanal:
     def get_busy(self):
         return self.aktuell is not None
 
-    def play(self, ton):
+    def play(self, ton, loops=0):
+        # Die neue Haven-Atmo verwendet wie pygame.Channel.play Endlosschleifen.
+        # Test-Wiedergabe bleibt deterministisch bis zur expliziten Anweisung.
+        self.loops = loops
         if self.aktuell is not None:
             self.abgeschnitten.append(self.aktuell)
         self.aktuell = ton
@@ -376,7 +379,7 @@ def stimmkanal(app, monkeypatch):
     from spiel.audio import Audio
 
     a, _ = app
-    # Nur die Sprachkanäle des bereits initialisierten Audiomoduls simulieren.
+    # Mixerkanäle des bereits initialisierten Audiomoduls simulieren.
     # Die geladenen Audiodateien sind echte pygame-Sound-Objekte.
     monkeypatch.setattr(a.audio, "stimme", Audio.stimme.__get__(a.audio))
     kanaele = [_TestKanal() for _ in range(12)]

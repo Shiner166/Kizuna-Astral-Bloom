@@ -8,13 +8,13 @@
   An original anime-inspired desktop puzzle adventure.
 </p>
 
-![Version](https://img.shields.io/badge/version-10.9-8b5cf6)
+![Version](https://img.shields.io/badge/version-11.3-8b5cf6)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB)
 ![Pygame](https://img.shields.io/badge/Pygame-2.6.1-20b8b5)
 ![Platform](https://img.shields.io/badge/platform-Windows%20desktop-2474b5)
 ![Languages](https://img.shields.io/badge/languages-English%20%7C%20Deutsch-f0b45b)
 
-**Version 10.9 — Living Astral World: Depth Trial**
+**Version 11.3 — Living Astral World: Living Companions**
 
 > This is a source-only update for private evaluation. Automated Linux/Pygame validation is documented in [Integration and QA](docs/qa/integration.md); native Windows execution and physical audio remain untested. Before public distribution, review [the voice-model credits and rights](CREDITS.md).
 
@@ -25,6 +25,10 @@ KIZUNA is a standalone, offline match-3 RPG-inspired puzzle game featuring seven
 ## Contents
 
 - [Quick start](#quick-start)
+- [Version 11.3 — Living Companions](#version-113--living-companions)
+- [Version 11.2 — Haven Moments](#version-112--haven-moments)
+- [Version 11.1 — Haven Streets](#version-111--haven-streets)
+- [Version 11.0 — Astral Haven Alive](#version-110--astral-haven-alive)
 - [Version 10.9 — Living Astral World](#version-109--living-astral-world)
 - [Version 10.8 — Astral Harmony](#version-108--astral-harmony)
 - [Version 10.7 — Astral Ascendants](#version-107--astral-ascendants)
@@ -53,7 +57,7 @@ KIZUNA is a standalone, offline match-3 RPG-inspired puzzle game featuring seven
 
 **Source-only distribution:** from version 10.1 onward, the project is
 provided as source code, without an EXE or bundled Windows runtime. Extract
-**Kizuna-Astral-Bloom-v10.9.zip** into a new folder. Previous Portable
+**Kizuna-Astral-Bloom-v11.3.zip** into a new folder. Previous Portable
 releases remain separate historical builds; no updated Portable version is
 being distributed until it is explicitly requested again.
 
@@ -81,6 +85,172 @@ Native Windows execution has not been tested; Linux/Pygame was used for automate
 
 English is the default for new players. The original ensemble title artwork and KIZUNA logo are displayed for two seconds before the player-name screen appears. Enter a player name, then choose English or German using the flag button or settings. Existing language preferences are preserved.
 
+## Version 11.3 — Living Companions
+
+Astral Haven connects daily life to the player's journey. Each of the seven
+companions has morning, daytime, evening and night activities. The original
+daytime art, group activities and world effects remain available.
+
+**Bonds change greetings.** All seven companions greet the player differently
+after each of their three completed bond encounters. They gradually become
+more familiar and trusting, in line with their individual personalities.
+There are variations for different visits and times of day. A romantic
+greeting is only available after an expressly chosen romance option; it
+never replaces friendship automatically. Text changes are reflected in the
+city, direct conversations and the hero overview; the approved Japanese
+recordings are preserved.
+
+Optional personal conversations appear from time to time in Haven, depending
+on story introduction, existing bonds and time of day. The player can choose
+how to respond (select the event or press U). They are additional character moments, not a way to farm
+bond ranks or currency.
+
+Buildings gain local activity as they are upgraded. Occasional visitors and
+sky phenomena bring variety to the city (select the visit banner or press V); campaign accomplishments add
+visible details to the world. The changes do not replace campaign rewards
+or require an online connection. Existing player saves remain compatible.
+
+| Dawn | Evening |
+| --- | --- |
+| ![Morning activities](docs/screenshots/living-companions-dawn.jpg) | ![Evening activities](docs/screenshots/living-companions-evening.jpg) |
+
+| First greeting | Trusted companion |
+| --- | --- |
+| ![First meeting](docs/screenshots/living-companions-first-greeting.jpg) | ![A trusted greeting](docs/screenshots/living-companions-trusted-greeting.jpg) |
+
+![Personal encounter](docs/screenshots/living-companions-encounter.jpg)
+
+![City visitor](docs/screenshots/living-companions-visitor.jpg)
+
+## Version 11.2 — Haven Moments
+
+Astral Haven is home to more than solitary routines. After their campaign
+introductions, companions can take part in four recurring city moments:
+Aoi and Yuki practice magic, Hana and Kai tend flowers, Ren and Akio train
+together, and Luna and Hana enjoy a small lantern celebration. Each scene
+uses original animated poses and an optional bilingual conversation.
+Select the visible event or press J to talk. Nothing is awarded
+automatically; these moments do not alter campaign or relationship progress.
+
+Skyships and flocks now occasionally cross in front of the island rather
+than staying exclusively in the distant background. Reduced-motion mode
+keeps the city calm and preserves access to conversations.
+
+Settings now use a straightforward two-column layout. The single voice
+toggle remains, while the individual audition buttons and preview shortcuts
+have been removed. Japanese greetings, battle calls and Ultimates are
+unchanged. Source-model credits remain available.
+
+| Magic practice | Garden |
+| --- | --- |
+| ![Aoi and Yuki](docs/screenshots/haven-moments-magic.jpg) | ![Hana and Kai](docs/screenshots/haven-moments-garden.jpg) |
+
+| Training | Lantern celebration |
+| --- | --- |
+| ![Ren and Akio](docs/screenshots/haven-moments-training.jpg) | ![Luna and Hana](docs/screenshots/haven-moments-lantern.jpg) |
+
+![Haven moment conversation](docs/screenshots/haven-moments-dialog.jpg)
+
+![City overflight](docs/screenshots/haven-moments-flight.jpg)
+
+![Streamlined settings](docs/screenshots/haven-moments-settings.jpg)
+
+## Version 11.1 — Haven Streets
+
+This update focuses on the everyday life of Astral Haven rather than
+changing combat, progression, or the economy. Yuki now looks directly
+into her chronicle and turns a page using two original hand-held book
+poses. Kai tends a stationary potted tree with two original gardening
+poses. The pot rests on the same spot on the ground, independently of
+his animated body. The approved Ren voice mix is unchanged.
+
+Four new civilian inhabitants walk along the actual stone paths and
+bridges, with footstep keyposes, pauses, turns and grounded shadows.
+Two bird formations pass above Haven, and a separate cargo skyship
+approaches the lower island, pauses at the dock and lowers a suspended
+crate before departing. The existing flying ships and waterfalls remain.
+
+![Living streets of Astral Haven](docs/screenshots/haven-streets-main.jpg)
+
+The optional **City Tour** (or **G**) opens a closer, live view of the
+actual city. It is an opportunity to slow down, look around and enjoy
+its atmosphere. Its controls are independent of building management;
+it does not grant resources or advance relationships or story progress.
+The existing day/night lighting, weather, local building progress and
+ambient sounds continue in the tour. Reduced motion keeps the views still.
+
+| Fountain Court | Blossom Gardens | Crystal Terrace |
+| --- | --- | --- |
+| ![Fountain Court](docs/screenshots/haven-streets-fountain.jpg) | ![Blossom Gardens](docs/screenshots/haven-streets-gardens.jpg) | ![Crystal Terrace](docs/screenshots/haven-streets-terrace.jpg) |
+
+![Crystal Terrace at night](docs/screenshots/haven-streets-night.jpg)
+
+The three stops each offer a closer detail view and separate bilingual
+day, night and detail descriptions. Select a stop using the tabs, arrow
+keys or 1–3. Press Enter/Space to finish a camera move or toggle the
+detail view; G or Escape returns to the city. This is a timed camera crop
+of the live 2.5D renderer, not a fully navigable 3D world. At higher zoom
+the image is therefore somewhat softer.
+
+## Version 11.0 — Astral Haven Alive
+
+The central city is no longer merely a still illustration with moving
+clouds. Local real-time texture deformation animates its foliage, banners,
+fountains, pools and waterfall streams; moving creatures, skyships and
+building-specific actions inhabit different depths of the original island.
+All six building plots retain their original location and progression, and
+seven companions now practice their own activities with individual props:
+
+| Companion | Daily activity |
+| --- | --- |
+| Aoi | Practicing tide magic |
+| Yuki | Studying crystal chronicles |
+| Hana | Watering flowers |
+| Luna | Reading the constellations |
+| Ren | Practicing with the twilight blade |
+| Kai | Tending a young tree |
+| Akio | Training a little phoenix |
+
+![Animated Astral Haven in daylight](docs/screenshots/haven-alive-day.jpg)
+
+Click a companion or the **Talk** button to have a conversation. Each
+companion has a distinct daytime and evening/night exchange in English
+and German. Continue the conversation, open their hero page, or visit
+their existing encounter screen. These everyday conversations are
+repeatable, do not advance the relationship system, and give no rewards.
+
+| Personal conversation | Time and ambience |
+| --- | --- |
+| ![Hana's city conversation](docs/screenshots/haven-alive-talk.jpg) | ![Time and ambience selection](docs/screenshots/haven-alive-time.jpg) |
+
+Click a building to fly toward it before entering city management. Return
+from the management screen to zoom back out. Enter or Space skips the flight;
+Escape cancels an outward flight. During a flight, unrelated map actions
+are blocked, so the visual and interactive positions never disagree.
+
+![Camera flight to the Astral Forge](docs/screenshots/haven-alive-flight.jpg)
+
+The time/weather button (or **T**) opens a compact panel for Auto, Dawn,
+Day, Dusk and Night. Your preference and the ambience toggle are saved
+per local profile. Automatic lighting retains the familiar gentle day/night
+cycle, while selected time keeps the chosen lighting; the weather and
+local activity continue independently. Three original, overlap-looped
+non-musical ambience tracks crossfade with day, night and rain on dedicated
+channels. They respect the effects slider and global mute, and never play
+during battles. **I** opens a conversation with your avatar. Reduced motion
+freezes city animations and skips camera flights without changing the
+selected lighting.
+
+| Dusk | Night |
+| --- | --- |
+| ![Haven at dusk](docs/screenshots/haven-alive-dusk.jpg) | ![Haven at night](docs/screenshots/haven-alive-night.jpg) |
+
+![A new player's unbuilt city](docs/screenshots/haven-alive-new-city.jpg)
+
+Ren's approved Ultimate voice has been
+brought forward another step relative to lightning and hit sounds; no
+Japanese recording or existing music has been replaced.
+
 ## Version 10.9 — Living Astral World
 
 This update begins the next visual milestone: a real-time 2.5D prototype
@@ -96,9 +266,9 @@ Reduced motion keeps the environment still.
 | --- | --- |
 | ![Haven at dusk](docs/screenshots/haven-depth-dusk.jpg) | ![Haven at night](docs/screenshots/haven-depth-night.jpg) |
 
-New daily character activities,
-a simulated 3D city exploration mode, animated menu travels and additional
-ambient audio belong to subsequent milestones rather than this prototype.
+Daily companion activities, animated building camera travels, selectable time
+and ambient audio arrived in version 11.0. The game still uses a 2.5D
+illustrated scene rather than a freely walkable 3D city.
 
 ### Ultimate and voice polish
 
@@ -112,19 +282,6 @@ and Ren's voice is brought forward during his lightning sequence. The
 approved final voice recordings are not replaced or regenerated. The
 [voice credits and conditions](CREDITS.md) continue to apply.
 
-### Private developer tools
-
-A hidden main-menu shortcut opens a password-gated local developer screen
-for private development and testing. The password is not a security boundary
-in a source-distributed offline application.
-Its commands unlock the current profile's wardrobe, provide enough
-resources to upgrade buildings, allow maximum building upgrades, and
-optionally unlock campaign access for testing. Affected profiles are
-identified as developer profiles and excluded from ordinary rankings.
-The password prevents accidental activation only; this is not
-authentication or protection against editing local source/save files.
-Use a dedicated test profile to preserve normal progression.
-
 ## Version 10.8 — Astral Harmony
 
 ### A final Japanese cast
@@ -136,12 +293,11 @@ are preserved. Each Full cinematic schedules its own attack call according
 to the actual recording duration; Quick begins the call early and allows
 it to finish over the board hit. Full, Quick, Instant, pause, skip and
 individual volume settings remain available. Existing music is unchanged.
-Listen to any hero in Settings. **Settings → Credits** shows source-model
+Hero greetings and calls are heard through the city and character screens.
+**Settings → Credits** shows source-model
 attributions in Japanese and romanized text. See [CREDITS.md](CREDITS.md)
 for reference IDs, licensing details and remaining verification before
 public redistribution.
-
-![Final voice previews](docs/screenshots/final-voice-settings.jpg)
 
 ![Voice model credits](docs/screenshots/voice-credits.png)
 
@@ -413,8 +569,8 @@ previously approved HeyGen recordings (Aoi 4, Hana 4, Ren 6) and extracted
 as individual game clips. The default voices now use these approved
 performances in appropriate situations, including choices, results,
 special abilities and their Ultimate action cries. Aoi and Hana retain
-the alternative A/B name-call recordings; selection and other
-preferences are per profile. Existing custom files take priority.
+the alternative A/B name-call recordings in the historical voice archive.
+As of 11.2, the Settings screen no longer auditions or selects variants. Existing custom files take priority.
 Other characters retain their previous audio. These approved action cries
 do **not** contain the literal Ultimate names; new synthesis was blocked
 by the provider's credit limit. The originals and cuts are unmodified in
@@ -427,8 +583,6 @@ files in `medien/stimmen/heygen/` on GitHub (excluded by the nested
 `.gitignore`); the game automatically falls back to existing voices if
 they are absent. Review the [HeyGen terms](https://www.heygen.com/terms)
 before distributing these media. No new HeyGen generation was completed during this release. The other four voice profiles are deferred.
-
-![Voice and cinematic settings](docs/screenshots/settings-v106.jpg)
 
 See [Starlight Beginnings](docs/gameplay/starlight-beginnings.md) for precise
 mechanics and compatibility.
@@ -1084,7 +1238,32 @@ If the source edition does not start, verify that the ZIP was fully extracted, P
 
 ## Development and testing
 
-**Version 10.9:** 380 distinct automated cases passed across regression and final targeted runs; see [detailed verification](docs/qa/integration.md) for the corrected/retested cases and measured renderer performance. Native Windows FPS and physical audio remain untested.
+**Version 11.3:** 497 distinct automated cases passed: 496 passed in the full
+three-group regression, and one older hero-dialogue assertion was updated
+to reflect the intentionally changed bond greeting, then passed its final
+targeted rerun. The assertion still checks text bounds, correct per-character
+and per-language content, XP and unchanged save data.
+See [integration and QA](docs/qa/integration.md) for all test details.
+The existing media files are unchanged except for the artwork documentation.
+Native Windows execution, real-world FPS and physical audio remain untested.
+
+**Historical version 11.2:** 457 distinct automated cases passed: the 453-case regression
+run (three disjoint groups of 151) and the final 27-case targeted rerun,
+including four newly added sprite hit-mask checks. The final rerun covered
+all new city-event, artwork, foreground-flight and main-menu integration
+tests. See [integration and QA](docs/qa/integration.md) for the environment
+and limitations. Actual Windows FPS and the physical game-audio mix are not
+verified.
+
+**Historical version 11.1:** all 430 collected automated cases in 48 test files passed
+in three disjoint parallel groups (144/143/143). This includes 17 new
+tests for actual character poses, city population and the live city tour.
+See [integration and QA](docs/qa/integration.md) for renderer measurements,
+test environment and remaining Windows verification.
+
+**Historical version 11.0:** 413 distinct automated cases passed across the full regression run and final targeted rerun. The full run reported 412 passes and one older mixer test double that did not accept the new looping-sound API; after updating the test double, all 28 cases in the affected voice/animation and Haven interaction files passed. See [detailed verification](docs/qa/integration.md) for limitations and renderer measurements.
+
+**Historical version 10.9:** 380 distinct automated cases passed across regression and final targeted runs; see [detailed verification](docs/qa/integration.md) for the corrected/retested cases and measured renderer performance. Native Windows FPS and physical audio remain untested.
 
 **Historical version 10.8:** 359 distinct automated cases passed across regression and final targeted runs; see [detailed QA](docs/qa/integration.md) for the two corrected/retested cases, final profile subprocess coverage and limitations.
 

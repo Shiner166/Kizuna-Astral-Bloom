@@ -40,14 +40,20 @@ _NACHT = (89, 113, 170, 1., 0.)
 _MORGEN = (221, 193, 223, .18, .72)
 
 
-def havenatmosphaere(zeit: float, reduziert: bool = False) -> HavenAtmosphaere:
+def havenatmosphaere(zeit: float, reduziert: bool = False, tageszeit: str | None = None) -> HavenAtmosphaere:
     """Vier Tagesphasen in 128 s; Wetter folgt einem unabhängigen 107-s-Zyklus.
 
     Bei reduzierter Bewegung bleibt die helle Tagesszene vollständig statisch.
     Die Bewölkung färbt nur die Spielwelt, nicht die Navigationsoberflächen.
     """
+    # Bei einer bewusst gewählten Phase bleibt die Tagesbeleuchtung stabil;
+    # Wetter und lokale Aktivitäten laufen unabhängig weiter. Reduzierte
+    # Bewegung friert alle Effekte ein, respektiert aber die gewählte Farbe.
+    gewaehlt = {"tag": _TAG, "abend": _ABEND, "nacht": _NACHT, "morgen": _MORGEN}.get(tageszeit)
     if reduziert:
-        return HavenAtmosphaere(0., "tag", "klar", (255,255,255), 0., 0., 0., 0., False)
+        licht = gewaehlt or _TAG
+        return HavenAtmosphaere(0., tageszeit if gewaehlt else "tag", "klar",
+                                licht[:3], licht[3], licht[4], 0., 0., False)
     zeit = max(0., float(zeit))
     t = zeit % 128
     if t < 33 or t >= 121:
@@ -62,6 +68,8 @@ def havenatmosphaere(zeit: float, reduziert: bool = False) -> HavenAtmosphaere:
         licht,phase = _mischung(_NACHT,_MORGEN,t,87,101), "nacht" if t<94 else "morgen"
     else:
         licht,phase = _mischung(_MORGEN,_TAG,t,101,121), "morgen" if t<111 else "tag"
+    if gewaehlt is not None:
+        licht,phase = gewaehlt,tageszeit
     w = zeit % 107
     if w < 24 or w >= 87:
         regen,wind = 0.,0.
@@ -129,14 +137,16 @@ def himmel_zeichnen(b, atmos: HavenAtmosphaere, *, faerben=True):
     lichtschein(b,(142,193,255),(901,115),(69,49),.8*n)
     mond=_mondbild(); mond.set_alpha(round(238*n*(1-.66*atmos.regen)))
     b.blit(mond,(877,91))
-    schicht=_regenwand(*b.get_size()); schicht.fill((0,0,0,0))
-    # Nur oberhalb der Klippen und Dächer: Sterne hinter späteren Gebäuden.
+    # Sternenglanz benötigt nur seinen lokalen Himmelsbogen. Das spart
+    # eine Vollbild-Alphaüberblendung, besonders in der Nachtansicht.
+    rahmen=pygame.Rect(762,80,335,80)
+    schicht=_regenwand(*rahmen.size); schicht.fill((0,0,0,0))
     for i in range(36):
         x=765+(i*83+21)%329; y=83+(i*47)%74
         tw=1. if not atmos.bewegung else .83+.17*math.sin(atmos.zeit*.85+i*1.9)
         alpha=round(220*n*tw*(1-.9*atmos.regen))
-        pygame.draw.circle(schicht,(219,238,255,alpha),(x,y),1+(i%7==0))
-    b.blit(schicht,(0,0))
+        pygame.draw.circle(schicht,(219,238,255,alpha),(x-rahmen.x,y-rahmen.y),1+(i%7==0))
+    b.blit(schicht,rahmen.topleft)
 
 
 def wetter_zeichnen(b, atmos: HavenAtmosphaere):

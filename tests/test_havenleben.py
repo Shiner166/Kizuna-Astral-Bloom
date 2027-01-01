@@ -98,7 +98,8 @@ def test_chibi_animation_bleibt_ganz_im_hitbereich(app):
             rechteck=pygame.Rect(x-groesse[0]//2,fuss-groesse[1],*groesse)
             assert klick.contains(rechteck),(typ,schritt,klick,rechteck)
             positionen.add((x,fuss,drehen))
-        assert len(positionen)>3,typ
+        # Yuki und Kai haben echte ortsfeste Handlungsposen statt Gleiten.
+        assert len(positionen)==1 if typ in (1,5) else len(positionen)>3,typ
         assert _chibi_pose(typ,klick,groesse,0,False)==_chibi_pose(typ,klick,groesse,200,False)
 
 

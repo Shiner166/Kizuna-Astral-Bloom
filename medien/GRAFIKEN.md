@@ -224,3 +224,46 @@ Die drei Ebenen werden vom Pygame-Renderer mit zeit- und mausabhängiger
 Parallaxbewegung kombiniert. Die bereits vorhandenen Gebäude- und
 Gefährtensprites werden weiterhin aus dem tatsächlichen Profil gezeichnet.
 Keine externen Spielfiguren oder wiederverwendeten fremden Spielkulissen.
+
+
+## Version 11.0 – Astral Haven Alive
+
+- `grafiken/haven_aktivitaeten.png`: neuer transparenter Original-Requisitenatlas für sieben Alltagstätigkeiten und ein fantastisches Luftschiff.
+- Keine vorhandene Originalillustration ersetzt. Materialbewegung entsteht zur Laufzeit im Spielrenderer.
+- Englische Spielscreenshots in `docs/screenshots/haven-alive-*.jpg`; keine Designmockups.
+
+
+## Version 11.1 – Haven Streets
+
+- `grafiken/haven_aktionsposen.png`: eigener transparenter 2×2-Aktionsatlas
+  aus ImageGen auf Basis der bestehenden Charakterentwürfe. Zwei
+  Leseposen (Yuki) sowie zwei Pflanzpflegeposen (Kai); keine bestehende
+  Figurillustration ersetzt. Requisiten und Posen werden in der laufenden
+  Welt zusammengesetzt.
+- `grafiken/haven_bewohner_lauf.png`: 1448 × 1086, transparenter 4×3
+  ImageGen-Atlas, zwölf Lauf-/Stehposen für drei eigene Zivilfiguren.
+- `grafiken/haven_verkehr.png`: 1774 × 887, transparenter 4×2 ImageGen-Atlas
+  mit vier Vogelposen, zwei Lastenfähren-Segelposen, Frachtkiste und
+  ungenutzter Laternen-Reserve. Sichtbare Animationen laufen in Pygame.
+- Englische Spielscreenshots `docs/screenshots/haven-streets-*.jpg`.
+
+## Version 11.2 – Haven Moments
+
+- `grafiken/haven_ereignisse_wasser_garten.png`: eigener transparenter
+  ImageGen-2×2-Gruppenatlas, Aoi/Yuki mit Wasser- und Kristallmagie sowie
+  Hana/Kai bei der gemeinsamen Pflanzenpflege, jeweils zwei eigenständige Posen.
+- `grafiken/haven_ereignisse_training_laternen.png`: eigener transparenter
+  ImageGen-2×2-Gruppenatlas, Ren/Akio beim Sparring sowie Luna/Hana mit
+  Sternlaternen, jeweils zwei individuell illustrierte Posen.
+- Beide Originale basieren auf den KIZUNA-eigenen Chibi-Referenzen. Der
+  Renderer beschneidet und skaliert vollständige Alphabilder, hält die
+  Fußanker und ergänzt lokale Bewegungs- und Lichteffekte. Die neuen
+  Vordergrundflugrouten verwenden den vorhandenen Verkehrs-Atlas.
+- Aktuelle englische Spielscreenshots: `docs/screenshots/haven-moments-*.jpg`.
+
+
+## Version 11.3 – Living Companions
+
+- `grafiken/haven_tagesablauf_morgen.png`, `grafiken/haven_tagesablauf_abend.png` und `grafiken/haven_tagesablauf_nacht.png`: drei originale transparente ImageGen-Atlanten (je 1774 × 887), jeweils sieben individuelle Chibi-Tätigkeiten auf Basis der bestehenden KIZUNA-Charakterentwürfe. Der Renderer verwendet stabile Fußanker, dezente Posebewegung und passende Beleuchtung. Bestehende Tages- und Gruppenszenen bleiben erhalten.
+- `grafiken/haven_gebaeude_alltag.png`: originaler transparenter ImageGen-Atlas (1536 × 1024, 3×2), sechs Gebäude-/Bewohneraktivitäten passend zur bestehenden Stadt. Ausbaustufen, Besuche und Stadtspuren werden im Renderer kombiniert.
+- Englische Spielscreenshots aus einem separaten Demonstrationsprofil: `docs/screenshots/living-companions-*.jpg`.

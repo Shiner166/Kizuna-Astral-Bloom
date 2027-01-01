@@ -84,9 +84,11 @@ def test_tiefenbilder_reduziert_und_fehlende_medien(tmp_path,monkeypatch):
         a._rendern()  # Sichere Ersatzdarstellung; die Klickflächen bleiben gültig.
         for i,klick in enumerate(HAVEN_GEBAEUDE_TASTEN):
             a._mausklick(klick.center)
+            a._tastendruck(pygame.K_RETURN)
             assert a.screen=="stadt" and a.stadt_fokus==i
             a._tastendruck(pygame.K_ESCAPE)
             assert a.screen=="menue"
+            a._tastendruck(pygame.K_RETURN)
         assert a.speicherung.daten==vorher and a.speicherung.pfad.read_bytes()==datei
         # Der komplette Gebäudesprite bleibt in seinem echten Klickfeld.
         for i,(anker,klick) in enumerate(zip(HAVEN_ANKER,HAVEN_GEBAEUDE_TASTEN)):

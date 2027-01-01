@@ -47,6 +47,12 @@ SIGNATUR_STIMMUNGEN = {
 }
 
 
+def entwickler_story_frei(daten):
+    """Lesefreigabe nur bei explizit aktiviertem lokalem Entwicklertest."""
+    return (daten.get("entwicklerprofil") is True and
+            daten.get("entwickler_story") is True)
+
+
 def story_portraet_dateien(zeile):
     """Liefert die feste Bildfolge für einen Dialog, mit Standardbild als Rückfall."""
     typ, boss = zeile.get("typ"), zeile.get("boss")
@@ -205,13 +211,15 @@ class NarrativOberflaeche:
         daten=self.app.speicherung.daten
         gesehen=set(daten.get("story_gesehen",[])); fertig=set(daten.get("abgeschlossen",[]))
         self.liste=[s for s in self.szenen if s["zeitpunkt"]!="stadt" and
-                    (s["id"] in gesehen or s["level"] in fertig)]
+                    (entwickler_story_frei(daten) or s["id"] in gesehen or s["level"] in fertig)]
         self.fokus=self.seite=0
         self.app.screen="storyarchiv"
 
     def begegnungen_oeffnen(self):
-        fertig=max(self.app.speicherung.daten.get("abgeschlossen",[]),default=0)
-        self.liste=[s for s in self.szenen if s["zeitpunkt"]=="stadt" and s["level"]<=fertig]
+        daten=self.app.speicherung.daten
+        fertig=max(daten.get("abgeschlossen",[]),default=0)
+        self.liste=[s for s in self.szenen if s["zeitpunkt"]=="stadt" and
+                    (entwickler_story_frei(daten) or s["level"]<=fertig)]
         self.fokus=self.seite=0
         self.app.screen="begegnungen"
 
@@ -225,7 +233,11 @@ class NarrativOberflaeche:
 
     def _auswahl(self,i):
         if 0<=i<len(self.liste):
-            self.zeige(self.liste[i],self.app.screen)
+            # Im Story-Test neu zugängliche Szenen lesend wiedergeben.
+            # Der tatsächliche erste Kampagnendurchlauf bleibt hiervon
+            # unberührt und merkt sich die dann gelesenen Szenen.
+            self.zeige(self.liste[i],self.app.screen,
+                       wiederholung=entwickler_story_frei(self.app.speicherung.daten))
 
     def update(self,delta):
         self.szenenzeit+=max(0.,delta)

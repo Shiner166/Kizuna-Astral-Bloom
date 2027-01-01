@@ -53,16 +53,16 @@ def test_haven_alle_menueaktionen_und_keine_stummen_tasten(app):
     from spiel.havenoberflaeche import MENUE_TASTEN
     from spiel.weltoberflaeche import MENUE_TASTEN as KOMPAT_TASTEN
     assert tuple(MENUE_TASTEN) == tuple(KOMPAT_TASTEN)
-    assert len(MENUE_TASTEN) == 14
+    assert len(MENUE_TASTEN) == 15
     erwartungen = {
         0:"narrativ", 1:"level", 2:"sammlung", 3:"missionen",
         4:"shop", 5:"bestenliste", 6:"einstellungen", 7:"modi",
         8:"menue", 9:"stadt", 10:"akademie", 11:"storyarchiv",
-        12:"expeditionen", 13:"album",
+        12:"expeditionen", 13:"album", 14:"rundgang",
     }
     # Jeder Menüpunkt muss über den sichtbaren Button sein bisheriges Ziel
     # erreichen. Auch echte Rücknavigation und Abbruchdialog verwenden.
-    for index in range(1,14):
+    for index in range(1,15):
         assert app.screen == "menue"
         _klick(app, MENUE_TASTEN[index])
         assert app.screen == erwartungen[index], index
@@ -73,10 +73,10 @@ def test_haven_alle_menueaktionen_und_keine_stummen_tasten(app):
         assert app.screen == "menue" and not app.abbruch_bestaetigen, index
     # Keyboard-Fokus auf jeden Menüpunkt erreichbar.
     fokus = set()
-    for _ in range(14):
+    for _ in range(15):
         fokus.add(app.fokus)
         app._tastendruck(pygame.K_DOWN)
-    assert fokus == set(range(14))
+    assert fokus == set(range(15))
     app.fokus = 10
     app._tastendruck(pygame.K_RETURN)
     assert app.screen == "akademie"
@@ -96,15 +96,21 @@ def test_haven_gebaeude_oeffnen_genau_den_zugeordneten_bauplatz(app):
     for i, rechteck in enumerate(HAVEN_GEBAEUDE_TASTEN):
         assert app.screen == "menue"
         _klick(app,rechteck)
+        assert app.screen == "menue" and app._haven_fahrt.index == i
+        app._tastendruck(pygame.K_RETURN)  # Kamerafahrt gezielt überspringen
         assert app.screen == "stadt", GEBAEUDE[i]
         assert app.stadt_fokus == i, GEBAEUDE[i]
         _sichtbare_frame(app)
         app._tastendruck(pygame.K_ESCAPE)
         assert app.screen == "menue"
+        app._tastendruck(pygame.K_RETURN)  # Rückfahrt beenden
     from spiel.havenoberflaeche import HAVEN_HELDEN_TASTEN
     assert {typ for _,typ in HAVEN_HELDEN_TASTEN} == set(range(7))
     for rechteck,typ in HAVEN_HELDEN_TASTEN:
         _klick(app,rechteck)
+        assert app.screen == "menue" and app.haven_interaktion.typ == typ
+        _sichtbare_frame(app)
+        app._tastendruck(pygame.K_RETURN)  # Profil aus dem Stadtgespräch
         assert app.screen == "sammlung" and app.sammlung_fokus == typ
         _sichtbare_frame(app)
         app._tastendruck(pygame.K_ESCAPE)
@@ -296,6 +302,7 @@ def test_helden_alle_figurtexte_xp_talentpunkte_und_keine_textabschnitte(app,mon
     from spiel.heldenoberflaeche import SAMMEL_TASTEN
     from spiel.havenoberflaeche import MENUE_TASTEN
     from spiel.ausbau import talentpunkte
+    from spiel.haven_gruesse import begruessung
     # Echte verschieden hohe Werte statt identischer Platzhalter.
     for typ in range(7):
         app.speicherung.daten["figuren_xp"][str(typ)] = 81 + typ*97
@@ -311,7 +318,7 @@ def test_helden_alle_figurtexte_xp_talentpunkte_und_keine_textabschnitte(app,mon
         return rect
     def umbruch(flaeche, inhalt, *args, **kwargs):
         rechtecke=zeichne_umbruch(flaeche,inhalt,*args,**kwargs)
-        if app.screen == "sammlung" and inhalt == app.narrativ.menuezeile(app.sammlung_fokus):
+        if app.screen == "sammlung" and flaeche is app.zeichenflaeche and args and args[0] == (54,202):
             assert all(pygame.Rect(54,202,488,65).contains(rect) for rect in rechtecke),(inhalt,rechtecke)
             dialoge.append(inhalt)
         return rechtecke
@@ -329,7 +336,8 @@ def test_helden_alle_figurtexte_xp_talentpunkte_und_keine_textabschnitte(app,mon
             assert app.uebersetzung(f"figur.rolle.{typ}") in inhalte
             assert app.uebersetzung("sammlung.band",xp=vorher["figuren_xp"][str(typ)]) in inhalte
             assert app.uebersetzung("talent.punkte",punkte=talentpunkte(vorher,typ)) in inhalte
-            assert dialoge == [app.narrativ.menuezeile(typ)]
+            assert dialoge == [begruessung(vorher,typ,sprache,app.haven_interaktion.atmos().phase,
+                                           0 if app.reduziert else int(app.zeit//18)%2)]
     assert app.speicherung.daten == vorher
 
 

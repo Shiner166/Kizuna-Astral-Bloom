@@ -41,6 +41,7 @@ def standard_spielstand() -> dict[str, Any]:
         "spielername": "",
         "entwicklerprofil": False,
         "entwickler_designs": False,
+        "entwickler_story": False,
         "rangliste": [],
         "avatar": 0,
         "kostueme": [],
@@ -76,6 +77,8 @@ def standard_spielstand() -> dict[str, Any]:
             "stimme_2": "standard",
             "vollbild": False,
             "reduzierte_bewegung": False,
+            "haven_tageszeit": "auto",
+            "haven_atmosphaere": True,
             "cinematic_ultimate": "voll",
             "aoi_kino_stil": "2_5d",
         },
@@ -153,6 +156,10 @@ class Speicherung:
                 standard["einstellungen"][stimme] = "standard"
         if standard["einstellungen"]["cinematic_ultimate"] not in ("voll", "kurz", "sofort"):
             standard["einstellungen"]["cinematic_ultimate"] = "voll"
+        if standard["einstellungen"]["haven_tageszeit"] not in ("auto", "tag", "abend", "nacht", "morgen"):
+            standard["einstellungen"]["haven_tageszeit"] = "auto"
+        if type(standard["einstellungen"]["haven_atmosphaere"]) is not bool:
+            standard["einstellungen"]["haven_atmosphaere"] = True
         # 10.9: Die alte 2D-Optik ist entfallen. Feld für alte Saves erhalten.
         standard["einstellungen"]["aoi_kino_stil"] = "2_5d"
         for schluessel in ("abgeschlossen",):
@@ -171,6 +178,7 @@ class Speicherung:
         # Absichtlich dauerhafte, unabhängige Entwickler-Kennzeichen.
         standard["entwicklerprofil"] = daten.get("entwicklerprofil") is True
         standard["entwickler_designs"] = (standard["entwicklerprofil"] and daten.get("entwickler_designs") is True)
+        standard["entwickler_story"] = (standard["entwicklerprofil"] and daten.get("entwickler_story") is True)
         rangliste = daten.get("rangliste",[])
         if isinstance(rangliste,list):
             beste = {}
@@ -650,6 +658,10 @@ class Speicherung:
             raise ValueError(f"Ungültige Stimmvariante: {wert!r}")
         if schluessel == "cinematic_ultimate" and wert not in ("voll", "kurz", "sofort"):
             raise ValueError(f"Ungültiger Kinomodus: {wert!r}")
+        if schluessel == "haven_tageszeit" and wert not in ("auto", "tag", "abend", "nacht", "morgen"):
+            raise ValueError(f"Ungültige Haven-Tageszeit: {wert!r}")
+        if schluessel == "haven_atmosphaere" and type(wert) is not bool:
+            raise ValueError(f"Ungültige Haven-Atmosphäre: {wert!r}")
         if schluessel == "aoi_kino_stil" and wert != "2_5d":
             raise ValueError(f"Ungültiger Aoi-Kinostil: {wert!r}")
 
@@ -673,8 +685,10 @@ class Speicherung:
     def entwickler_aktion(self, aktion: str) -> bool:
         """Optionale, dauerhafte Testfreigaben im aktiven lokalen Profil.
 
-        Keine vorgetäuschten Siege, XP, Story-Abschlüsse, Bindungen oder
-        Festivals. Die Ansicht schützt versehentliche Aufrufe mit Passwort
+        Keine vorgetäuschten Siege, XP, gelesenen Story-Szenen, Bindungen
+        oder Festivals. Die Level-Freigabe öffnet zusätzlich das Story-Archiv
+        und die narrativen Erinnerungen über ein eigenes Kennzeichen.
+        Die Ansicht schützt versehentliche Aufrufe mit Passwort
         und Bestätigung. Das Profil wird bei Teständerungen permanent aus
         den öffentlichen lokalen Bestenlisten entfernt.
         """
@@ -689,6 +703,9 @@ class Speicherung:
                 daten["entwickler_designs"] = True
             elif aktion == "level":
                 daten["freigeschaltet"] = max(20, daten["freigeschaltet"])
+                # Auch alle Erzählsequenzen testen, ohne einen einzigen
+                # Kampagnensieg oder bereits gelesene Dialoge zu behaupten.
+                daten["entwickler_story"] = True
             else:
                 stadt = daten["stadt"]
                 bedarf = dict.fromkeys(RESSOURCEN, 0)

@@ -1,3 +1,50 @@
+# Version 11.3 – Living Astral World: Living Companions
+
+- Individuelle Tagesabläufe für sieben Gefährten, je eigene Aktivität bei Morgengrauen, am Tag, abends und nachts. 21 neue illustrierte Posen in drei transparenten Atlanten; Tagesposen aus dem Bestand, dezente lokale Bewegung und Lichteffekte. Reduzierte Bewegung bleibt verfügbar.
+- Vier Bindungsstufen mit jeweils zwei deutsch- und englischsprachigen Begrüßungsvarianten pro Charakter; Fortschritt aus tatsächlich abgeschlossenen Bindungsbegegnungen, nicht aus EP, Wiederholungen oder freigeschalteten Leveln. Tageszeitliche Zusätze und individuelle Varianten, romantische Begrüßungen nur nach ausdrücklicher Wahl eines vorhandenen romantischen Pfads. Sichtbar im Haven, Gespräch und Heldenprofil.
+- Sieben neue optionale persönliche Stadtgespräche mit zwei Antwortmöglichkeiten, passenden Gesichtsausdrücken und zeit-/fortschrittsabhängiger Auswahl. Keine zusätzlichen Bindungspunkte, Ressourcen oder Save-Felder. U öffnet das aktive persönliche Ereignis.
+- Sechs original illustrierte Gebäudetätigkeiten mit wachsender sichtbarer Aktivität nach Ausbaustufe. Fünf wechselnde Besucher/Phänomene mit zweisprachiger Interaktion über V; fünf sichtbare Stadtspuren nach tatsächlich gewonnenen Bosskämpfen (4/8/12/16/20).
+- Unveränderte bestehende Kampfregeln, Belohnungen, Kostüme und bestätigte Originalaufnahmen. Profilbezogener Neustart temporärer Ereignisse; keine neue Sprachsynthese. Englischtitel, aktualisierte README und echte englische Spielscreenshots. Quellcode-ZIP ohne Portable oder private Spielstände.
+- Abnahme: 497 unterschiedliche automatisierte Testfälle bestanden (496 im Regressionslauf und ein angepasster früherer Begrüßungstest in gezielter Wiederholung). Native Windows-FPS und tatsächliches Hören nicht geprüft.
+
+---
+
+# Version 11.2 – Living Astral World: Haven Moments
+
+- Vier wiederkehrende, kampagnenabhängig sichtbare Stadtereignisse: Aoi/Yuki üben Kristall- und Wassermagie, Hana/Kai pflanzen Blumen, Ren/Akio trainieren miteinander, Luna/Hana feiern ein Sternlaternenfest. Zwei individuelle Keyposes je Szene, lokale Effekte und echte, pixelgenaue Klickflächen. Einzelposen derselben Gefährten werden während des Ereignisses ersetzt; fehlende Medien erlauben weiterhin normale Einzelposen.
+- 6 Sekunden Ruhephase, anschließend 22 Sekunden Aktivität; optionales Gespräch mit vier DE/EN-Dialogzeilen, beiden Porträts und Vor-/Zurück-Funktion. Ereignisse pausieren bei Dialogen, Kamerafahrten und außerhalb Havens; keine Ressourcen, Storyentscheidungen, Bindungspunkte oder Save-Felder. Reduzierte Bewegung bietet eine statische Szene.
+- Zusätzliche Vordergrundrouten: Luftschiffe und Vogelgruppen überqueren gelegentlich die Insel selbst, mit Flügel-/Segelanimation, wechselnder Richtung und Perspektivmaßstab. Hintergrundflüge, Wasserfall, Bewohner und Fährbetrieb bleiben erhalten.
+- Einstellungen klar in Anzeige/Sprache und Audio aufgeteilt. Alle Einzelhörproben und A/H-Vorschaukürzel entfernt; Stimmen bleiben über eine profilbezogene Ein-/Aus-Funktion steuerbar. Credits weiterhin erreichbar. Keine Änderungen an den bestätigten Stimmen, Soundtracks, Ultimates oder dem Kampfsystem.
+- Öffentliche englische README bereinigt, aktuelle Spiel-Screenshots hinzugefügt. Nur Quellcode-ZIP; keine persönlichen Spielstände, keine Portable-Ausgabe.
+
+- Abnahme: 453/453 Fälle in drei disjunkten Gruppen, abschließender gezielter Testlauf 27/27 einschließlich vier nachträglich ergänzter Klickmasken-Tests; insgesamt 457 unterschiedliche bestandene Fälle. Bisherige Sprach- und Musikdateien byteidentisch. Native Windows-FPS und tatsächliches Hören nicht geprüft.
+
+---
+
+# Version 11.1 – Living Astral World: Haven Streets
+
+- Yuki liest und blättert mit zwei eigenen Aktionsposen, in denen das Buch wirklich in ihren Händen liegt. Ihre alltäglichen Dialoge beziehen sich passend auf die Kristallchronik.
+- Kai pflegt eine fest auf dem Boden verankerte Pflanze mit zwei eigenen Gärtnerposen. Keine mitwandernde Requisite und kein unnatürlicher Gleitschritt; unveränderte Klickflächen.
+- Vier Zivilpersonen mit zwölf gezeichneten Laufposen, Bewegung und Wendepausen auf vorhandenen Brücken und Wegen; zwei Vogelgruppen mit Flügelschlag und eigene kleine Frachtfähre mit Anlegemanöver und sichtbarer Last. Bestehende Schiffe und Kaskaden erhalten.
+- Neuer optionaler Stadtrundgang: Brunnenplatz, Blütenufer und Kristallterrasse mit je zwei Kameraausschnitten, zweisprachiger Beschreibung, Tag-/Nachtvariante, weichen Kamerafahrten und weiterhin animierter Stadt. G/Escape schließt. Unabhängig von Stadtwirtschaft und Story.
+- Lokale, wiederverwendbare Brunnen-/Pollen- und Sternenebenen sowie gecachte Figurenschatten reduzieren unnötige Vollbild-Überblendungen; Witterung wird vor der Welt und hinter dem HUD dargestellt.
+- Rens bestätigter Sprachmix sowie alle bestehenden Sprach- und Musikdateien und Kampagnenregeln unverändert.
+- 430/430 automatisierte Testfälle (48 Dateien in drei disjunkten Gruppen), 17 neue Fälle. Vergleichsmessung Hauptmenü mit annähernd gleichem Median trotz zusätzlicher Animationen; native Windows-FPS und tatsächliches Hören nicht geprüft. Nur Quellcode-ZIP. Private Testausgabe.
+
+---
+
+# Version 11.0 – Living Astral World: Astral Haven Alive
+
+- Die bestehende schwebende Insel ist durch lokale animierte Bildmaterialien, bewegtes Wasser, Blüten, Banner, Bewohner, Gebäudeaktionen und kleine fliegende Objekte sichtbar lebendiger. Keine Veränderung der Bauplatz-Geografie oder Stadtwirtschaft.
+- Sieben individuelle, sichtbare Alltagstätigkeiten mit eigenen Original-Requisiten. Anklickbare Figuren und Dialogtaste öffnen wiederholbare, zweisprachige Unterhaltungen mit individueller Rückfrage sowie Zugang zu Heldenprofil und Begegnungen. Tages- und Abend-/Nachtgespräche sind unterschiedlich. Keine neuen Beziehungsbelohnungen oder automatische Storyentscheidungen.
+- Sanfte Hin- und Rückfahrt zur angewählten Gebäudeverwaltung; Eingaben während der Fahrt gesperrt, mit Enter/Leertaste überspringbar und Escape abbrechbar. Reduzierte Bewegung behält direkte Navigation.
+- Tageszeit per Wettertaste/T frei auswählbar: Automatik, Morgengrauen, Tag, Abend, Nacht. Beleuchtung und Umgebungsklang-Einstellung werden pro Profil gespeichert; Wetter bleibt unabhängig. Drei originale, überblendete nichtmusikalische Umgebungsgeräuschschleifen, ausschließlich in Astral Haven, getrennt von Sprache, Effekten und Musik. Stummschaltung und Effektlautstärke gelten weiterhin.
+- Entwicklermenü: Alle 20 Level und alle 22 vorhandenen Story-Sequenzen freischalten (inklusive kurzer Stadtgespräche und Kapitelabschlussbilder). Alte Entwicklerprofile können die Aktion erneut ausführen. Freigabe ist kein Abschluss, keine erfundenen Gewinne, keine neuen Beziehungsentscheidungen. Nur betroffenes Profil bleibt von regulären Ranglisten ausgeschlossen.
+- Ren: individuelle Laufzeitverstärkung 1,62 statt 1,35 bei unverändertem Spitzenpegel; konkurrierende Blitz-/Treffereffekte nur während seines Rufs weiter abgesenkt. Alle 21 finalen Originalaufnahmen und Musikdateien unverändert.
+- Nur Quellcode-ZIP. Private Testausgabe; native Windows- und tatsächliche Hörprüfung bleiben offen.
+
+---
+
 # Version 10.9 – Living Astral World: Depth Trial
 
 - Räumlicher 2,5D-Hauptmenü-Prototyp mit drei eigenständigen Original-Grafikebenen, sanfter Maus-Parallaxbewegung, sichtbaren schwebenden Inseln sowie Wasser-, Licht- und Wolkeneffekten. Alle sechs Bauplätze, Gefährten, Menüaktionen und die bestehenden Tageszeit-/Wetterzustände bleiben funktionsfähig. Reduzierte Bewegung bietet eine statische Ansicht.

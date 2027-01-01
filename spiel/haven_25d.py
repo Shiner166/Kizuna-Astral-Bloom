@@ -126,7 +126,10 @@ def wasser_zeichnen(b, atmos: HavenAtmosphaere):
         return
     t = atmos.zeit
     spur = _wasser_strahl()
-    s = _effektflaeche(*b.get_size())
+    # Nur die tatsächlich von den fünf Kaskaden belegte Fläche
+    # wird neu gefüllt und alpha-geblittet; keine Vollbildpartikelschicht.
+    rahmen=pygame.Rect(211,198,875,429)
+    s = _effektflaeche(*rahmen.size)
     s.fill((0,0,0,0))
     staerke = .40 + .60*(1-atmos.nacht)
     for j,(x,y,breite,hoehe) in enumerate(_WASSERFAELLE):
@@ -140,15 +143,15 @@ def wasser_zeichnen(b, atmos: HavenAtmosphaere):
             yy = round(y + phase*hoehe)
             alpha = round((.55+.45*math.sin(phase*math.pi))*staerke*165)
             spur.set_alpha(alpha)
-            s.blit(spur,(xx-4, yy-19))
+            s.blit(spur,(xx-4-rahmen.x, yy-19-rahmen.y))
         for i in range(7):
             phase = (t*.47 + i*.149 + j*.367)%1
             xx = round(x+math.sin(i*1.4+t*.6)*breite*.55*phase)
             yy = round(y+hoehe-13+19*phase)
             radius=1+(i%3==0)
             alpha=round(96*math.sin(math.pi*phase)*staerke)
-            pygame.draw.circle(s,(194,248,255,alpha),(xx,yy),radius)
-    b.blit(s,(0,0))
+            pygame.draw.circle(s,(194,248,255,alpha),(xx-rahmen.x,yy-rahmen.y),radius)
+    b.blit(s,rahmen.topleft)
 
 
 def astrallicht_zeichnen(b, atmos: HavenAtmosphaere):
@@ -167,7 +170,8 @@ def astrallicht_zeichnen(b, atmos: HavenAtmosphaere):
     for i,(x,y) in enumerate(((284,616),(1026,324),(1147,594),(832,176),(128,313))):
         licht=staerke*(.30+.7*atmos.nacht)*(.84+.16*math.sin(t*.75+i*.81))
         lichtschein(b,(85,218,255),insel_punkt(x,y),(25,32),licht)
-    s = _effektflaeche(*b.get_size()); s.fill((0,0,0,0))
+    rahmen=pygame.Rect(568,220,147,145)
+    s = _effektflaeche(*rahmen.size); s.fill((0,0,0,0))
     for j in range(14):
         phase = (t*(.14+.027*(j%3))+j*.071)%1
         radius = 15 + phase*46
@@ -175,8 +179,9 @@ def astrallicht_zeichnen(b, atmos: HavenAtmosphaere):
         y=round(346-phase*85 + math.sin(j*2.1+t*.3)*12)
         al=round((.50+.50*atmos.nacht)*math.sin(phase*math.pi)*155)
         groesse = 2 if j%5==0 else 1
-        pygame.draw.circle(s,(164,249,255,al),insel_punkt(x,y),groesse)
-    b.blit(s,(0,0))
+        xx,yy=insel_punkt(x,y)
+        pygame.draw.circle(s,(164,249,255,al),(xx-rahmen.x,yy-rahmen.y),groesse)
+    b.blit(s,rahmen.topleft)
 
 
 @lru_cache(maxsize=12)
@@ -221,7 +226,15 @@ def zeichne_tiefenbuehne(a, atmos: HavenAtmosphaere) -> bool:
     b.blit(himmelbild,positionen[0])
     # Himmelskörper und Sternenglanz liegen räumlich HINTER der Insel.
     himmel_zeichnen(b,atmos,faerben=False)
+    # Lokaler Import wegen gemeinsam genutzter Inselgeometrie.
+    from spiel.havenleben import himmelschiff_zeichnen, insel_leben_zeichnen, stadtluftschiff_zeichnen
+    from spiel.haven_bevoelkerung import himmelsverkehr_zeichnen, hafenverkehr_zeichnen
+    himmelsverkehr_zeichnen(d,b,atmos)
+    himmelschiff_zeichnen(d,b,atmos)
     b.blit(_lichtton(insel,ton),positionen[1])
+    insel_leben_zeichnen(b,atmos)
+    stadtluftschiff_zeichnen(d,b,atmos)
+    hafenverkehr_zeichnen(d,b,atmos)
     if wolken is not None:
         # Transparente Wolken bleiben vor den Klippen, aber hinter der
         # interaktiven Stadt und dem HUD. Keine Einblicke in Hitbox-Logik.

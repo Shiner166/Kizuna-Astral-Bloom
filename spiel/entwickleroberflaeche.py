@@ -10,6 +10,7 @@ from spiel.darstellung import BREITE, HOEHE, CYAN, GOLD, WEISS
 from spiel.heldenoberflaeche import _fit, _rahmen, _funkeln, _icon
 from spiel.ausbau import MAX_STUFE, RESSOURCEN, GEBAEUDE
 from spiel.bindungen import kostuem_varianten
+from spiel.narrativ import entwickler_story_frei
 
 ZURUECK = pygame.Rect(985, 632, 235, 52)
 LOGIN_FELD = pygame.Rect(418, 330, 444, 58)
@@ -161,10 +162,13 @@ class EntwicklerOberflaeche:
              self.lok("Ergänzt fehlendes Material; baut anschließend alle Häuser regelkonform aus.",
                       "Refills missing materials, then upgrades every building using normal rules."),
              self.lok(f"{max_gebaeude}/{len(GEBAEUDE)} auf Maximalstufe", f"{max_gebaeude}/{len(GEBAEUDE)} at maximum")),
-            (self.lok("Alle 20 Level freischalten", "Unlock all 20 levels"),
-             self.lok("Schaltet alle Kampagnenstufen spielbar, ohne Siege oder Sterne zu vergeben.",
-                      "Makes every campaign level playable without awarding wins or stars."),
-             self.lok(f"Zugänglich: {min(20,d['freigeschaltet'])}/20",f"Accessible: {min(20,d['freigeschaltet'])}/20")),
+            (self.lok("Alle 20 Level & Story freischalten", "Unlock all 20 levels & story"),
+             self.lok("Öffnet alle Level und Story-Szenen, ohne Siege, Sterne oder Belohnungen.",
+                      "Opens all levels and story scenes without wins, stars or rewards."),
+             self.lok(f"{min(20,d['freigeschaltet'])}/20 Level · Story-Test aktiv",
+                      f"{min(20,d['freigeschaltet'])}/20 levels · Story access active") if entwickler_story_frei(d) else
+             self.lok(f"{min(20,d['freigeschaltet'])}/20 Level · Story-Test inaktiv",
+                      f"{min(20,d['freigeschaltet'])}/20 levels · Story access inactive")),
         )
 
     def zeichnen(self):
@@ -228,8 +232,14 @@ class EntwicklerOberflaeche:
         _fit(d,b,titel,(640,251),538,26,GOLD,True)
         _fit(d,b,self.lok("Aktives Profil:", "Active profile:")+" "+self.app.speicherung.daten["spielername"],
              (640,296),538,20,WEISS,True)
+        warn_y = 339
+        if AKTIONEN[self.auswahl] == "level":
+            _fit(d,b,self.lok("Alle Story-Szenen im Album; Kampagnenarchiv geöffnet.",
+                              "All story scenes in the album; campaign archive unlocked."),
+                 (640,327),538,18,MOND,True)
+            warn_y = 351
         d.text_umgebrochen(b,self.lok("Diese Änderung ist dauerhaft. Das aktive Profil wird als Entwicklerprofil markiert und aus beiden regulären Bestenlisten ausgeschlossen. Andere Profile bleiben unverändert.",
                                      "This change is permanent. The active profile becomes a developer profile and is excluded from both regular leaderboards. Other profiles are unaffected."),
-                          (375,339),530,20,WARNUNG)
+                          (375,warn_y),530,20,WARNUNG)
         self._taste_zeichnen(ABBRECHEN,self.lok("Abbrechen","Cancel"))
         self._taste_zeichnen(BESTAETIGEN,self.lok("Anwenden","Apply"),True,GOLD)

@@ -1,6 +1,6 @@
 # KIZUNA: Astral Bloom – zentrale Projektdokumentation
 
-**Referenzstand: Version 10.9 · Living Astral World: Depth Trial**
+**Referenzstand: Version 11.3 · Living Astral World: Living Companions**
 
 Dieses Verzeichnis ist die gemeinsame Arbeitsgrundlage für Daniel (Project Owner), ChatGPT (Lead Developer), Gemini (Narrative & Tutorial Design) und GitHub Copilot (Implementierung). Die Dokumentation ersetzt weder den Quellcode noch die vorhandene Projekt-README.
 
@@ -14,7 +14,10 @@ Dieses Verzeichnis ist die gemeinsame Arbeitsgrundlage für Daniel (Project Owne
 | Expeditionen und Erinnerungsalbum | [Echoes of Adventure](gameplay/echoes-of-adventure.md) | 5 Routen, 7 Andenken und 6 Galeriekategorien |
 | Charakter-Ultimates und Festepisoden | [Astral Ascension](gameplay/astral-ascension.md) | 7 Ultimates, 4 Festivals mit 12 Etappen, Garderobenfreischaltungen v10.4 |
 | Filmische Spezialangriffe | [Astral Ascendants](gameplay/cinematic-ultimates.md) | Alle sieben Kinosequenzen im Tiefenmodus; alter 2D-Vergleich nur historisch |
-| Neue 2,5D-Hauptmenü-Bühne | [Living Astral World – Depth Trial](ui/living-astral-world.md) | Prototyp v10.9, vorhandene Stadtlogik |
+| Individueller Tagesablauf, Stadtleben und Begrüßungen | [Living Companions](ui/living-companions.md) | Neue Begleiter- und Stadtpräsentation v11.3 |
+| Stadtereignisse und Vordergrundverkehr | [Haven Moments](ui/haven-moments.md) | Ereignisse, Dialoge, Einstellungen v11.2 |
+| Stadtleben und Rundgang | [Haven Streets](ui/haven-streets.md) | Aktionsposen, Bewohner und Rundgang v11.1 |
+| Lebendige 2,5D-Hauptmenü-Bühne | [Astral Haven Alive](ui/living-astral-world.md) | Aktivitäten, Kamera, Zeit, Interaktion und Klang v11.0 |
 | Oberflächen und Navigation | [Living Haven, Atlas & Heroes](ui/oberflaechen.md) | Bestand v10.0 |
 | Bindungen und lebendige Stadt | [Living Bonds](ui/living-bonds.md) | Neue Bindungspfade und dynamischer Haven v10.2 |
 | Kampf und Start | [Astral Awakening](ui/kampf-und-start.md) | Neue Kampflayouts, Wächterarena und Startbild v10.1 |

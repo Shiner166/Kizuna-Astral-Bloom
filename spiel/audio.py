@@ -36,10 +36,16 @@ ULTIMATE_STIMMKANAL = 6
 # Ren-Mix korrigieren. Die freigegebenen WAV-Dateien bleiben unverändert.
 LUNA_LAUTHEITS_GAIN_DB = 10.0
 LUNA_SPITZENPEGEL = .84  # -1,51 dBFS maximale Laufzeitspitze
-REN_STIMME_GAIN = 1.35
+# Rens freigegebener Take liegt bereits nahe am digitalen Spitzenpegel.
+# Nicht erneut normalisieren oder komprimieren: den getrennten Sprachkanal
+# etwas anheben und nur die konkurrierenden Effekte während des Rufs senken.
+# Bei Standardlautstärke (.55) ergibt das gegenüber 10.9 rund +1,6 dB
+# Sprache bzw. +2,7 bis +3,0 dB Sprachvorsprung vor Blitz/Treffer. Die
+# bisherige Spitzenreserve bleibt auch bei maximalem Regler erhalten.
+REN_STIMME_GAIN = 1.62
 REN_STIMME_MAX = .92
-REN_KINO_DUCK = .32
-REN_TREFFER_DUCK = .40
+REN_KINO_DUCK = .28
+REN_TREFFER_DUCK = .34
 FINALE_FIGUREN = ("aoi", "yuki", "hana", "luna", "ren", "kai", "akio")
 FINALE_ULTIMATE_DAUERN = (2.026667, 2.037333, 1.728, 2.122667, 1.792, 1.813333, 2.325333)
 KINO_AOI_DATEIEN = {

@@ -1,6 +1,146 @@
 # Integration und technische Abnahme
 
-**Stand: Version 10.9 – Living Astral World: Depth Trial**
+**Stand: Version 11.3 – Living Astral World: Living Companions**
+
+| Prüfbereich | Funktionsumfang und Prüfmethode |
+| --- | --- |
+| Tagesabläufe | 21 neue Originalposen für Morgen/Abend/Nacht, sieben Aktivitätsbeschreibungen pro Phase; Fußanker, Alpha, Beleuchtung, reduzierte Bewegung, Fallbacks sowie Darstellung im tatsächlichen Spielrenderer geprüft. Die ursprünglichen Tagposen und Gruppenszenen bleiben. |
+| Bindungen | Vier Stufen je Figur, deutsche/englische Varianten, tatsächliche abgeschlossene Begegnungen statt EP, explizite Beziehungspfadwahl, Wiederholung, profilbezogener Neustart und Textgrenzen in HUD, Gespräch und Heldenprofil geprüft. |
+| Persönliche Gespräche | Sieben optionale Dialoge mit je zwei Antworten; Zeit/Vertrautheit/Fortschritt, Dialognavigation, Eingabesperre, Layout und unveränderte Save-Bytes geprüft. |
+| Stadtleben | Sechs Berufsrollen/Alltagsaktivitäten nach Ausbau, fünf Besuche und fünf Stadtspuren nach abgeschlossenen Bosslevels. Gezielte Tests zu Fallbacks, Darstellung, Modalzuständen, Eingaben, sauberen Speicherständen und Profilwechsel. |
+| Medien | 343 von 344 bisherigen Mediendateien byteidentisch; nur GRAFIKEN.md um neue Provenienz ergänzt. Sämtliche vorhandenen Bild- und Audiodateien unverändert. Vier neue Originalbildatlanten. Keine neuen Sprachaufnahmen. |
+| Bildschirmbilder | Zehn englische 1280×720-Screenshots aus dem tatsächlichen Renderer mit separatem Demonstrationsprofil (Ausbau, Bindungen und abgeschlossene Levels ausschließlich in diesem Testprofil). |
+| Animationsvorschau | 30 Sekunden, 1280×720, 24 Bilder/s, zeitgesteuerter echter Spielrenderer mit inszenierten Szenenwechseln und vorhandener Originalmusik Azure Reverie. Kein Echtzeit-FPS-Mitschnitt und kein Hörtest des Spielaudiomixes. |
+
+### Regression
+
+Python 3.12.16, Pygame 2.6.1, Linux, SDL-Dummy (Video/Audio).
+Vollständige Sammlung: 497 Fälle in 56 Dateien (40 zusätzliche Fälle gegenüber 11.2),
+verteilt auf drei disjunkte Gruppen mit 166 / 166 / 165 Fällen.
+
+Die drei Gruppen ergaben 166/166, 166/166 sowie 164/165 (241,49 / 169,43 / 231,57 s). Der einzige Alt-Test erwartete im Heldenprofil noch den zuvor gezeigten unveränderlichen narrativen Satz. Seine Sollprüfung wurde an die neue Begrüßungsfunktion angepasst; die Überprüfung der Textgrenzen, Texte je Figur/Sprache und unveränderter Speicherdaten bleibt bestehen. Abschließende gezielte Wiederholung dieses Tests: 1/1 bestanden (5,96 s). **Damit 497 unterschiedliche bestandene Testfälle.** Je eine bekannte externe Pytest-Plugin-Deprecation-Warnung pro Gruppe und gezieltem Wiederholungslauf.
+
+Keine native Windows-Ausführung, physische Audioprüfung oder neue FPS-Messreihe.
+
+---
+
+**Historischer Stand: Version 11.2 – Living Astral World: Haven Moments**
+
+| Prüfbereich | Funktionsumfang und Prüfmethode |
+| --- | --- |
+| Gruppenleben | Vier Original-Spriteduos mit je zwei Posen, tatsächliche Alpha-Frames und feste Fußpunkte; Nachtlicht, Bounds, reduziert, beschädigte/fehlende Atlanten und exakte Klickmasken getestet. Mondmarkt-Anker nach visueller Prüfung korrigiert. |
+| Ereignissystem | Kampagnenabhängige Auswahl, Ruhe-/Aktivphase, Vor-/Zurück und Escape, beide Sprachvarianten inkl. Textbreite, Modalschutz, Profilwechsel, reduzierte Bewegung und unveränderte Save-Bytes geprüft. |
+| Vordergrundverkehr | Wechselnde Flugrouten, Bildschirmgrenzen, Flügelphasen, Segelbewegung, Tiefenskalierung und ruhige reduzierte Ansicht; im realen Pygame-Renderer überprüft. |
+| Einstellungen | Alte Vorschauklicks und A/H-Kürzel rufen keinen Sprachkanal auf; alter Variantenstatus bleibt erhalten. Echter Ein-/Aus-Schalter, persistierte Lautstärken, Kinomodus, beide Sprachen, Credits, Profilwechsel geprüft. |
+| Bestand | 341/342 bisherige Mediendateien byteidentisch; nur GRAFIKEN.md ergänzt. Genau zwei neue Originalbildatlanten. Keine Änderung der bestehenden Audio-Bytes, keine neue Sprachsynthese. |
+| Vorschau | 32 Sekunden, 1280×720, 24 Bilder/s, zeitgesteuerter echter Spielrenderer mit gekürzten Ruhezeiten und separatem bestehenden Track Azure Reverie. Kein Echtzeit-FPS-Mitschnitt, kein Hörtest des Spielaudiomixes. |
+
+### Regression
+
+Python 3.12.16, Pygame 2.6.1, Linux, SDL-Dummy (Video/Audio).
+Vollständige Sammlung zum Start des Regressionslaufs: 453 Fälle in 52 Dateien.
+Drei disjunkte Gruppen mit je 151 Fällen: 151/151, 151/151 und 151/151;
+Laufzeiten 197,48 / 147,18 / 195,27 Sekunden. Danach finaler gezielter Lauf
+über die vier neuen Testdateien mit korrigiertem Mondmarkt-Anker und vier
+zusätzlichen Maskentests: 27/27 bestanden (9,66 s). Damit 457 unterschiedliche
+bestandene Fälle; drei bekannte Pytest-Plugin-Deprecation-Warnungen im
+Regressionslauf, eine im gezielten Lauf. Kein nativer Windows-Test und keine
+physische Audioprüfung. Keine neue FPS-Messreihe.
+
+---
+
+**Historischer Stand: Version 11.1 – Living Astral World: Haven Streets**
+
+| Prüfbereich | Funktionsumfang und Prüfmethode |
+| --- | --- |
+| Yuki und Kai | Zwei originale Körperposen pro Figur; Hände/Blick mit Buch bzw. Pflanze abgestimmt. Ortsfeste Fußpunkte, unveränderte Klickflächen; Topfunterkante und Schatten bleiben am identischen Bodenpunkt. Vermisste Grafiken führen zu ruhigem Rückfall. |
+| Bewohner & Verkehr | Vier Bewohner; Schritt-Keyposes, zeitbasierte Wege, Haltepausen, Laufrichtung, Fähr-Anflug, Halt, Fracht, Ausfahrt; alle Atlaszellen im echten Renderer, deterministische reduzierte Bewegung und unveränderte Spielstandsbytes geprüft. |
+| Stadtrundgang | Drei Orte, je Detailansicht, Kamera unterbrechbar, sofortige reduzierte Bewegung, Maus-/Tastatur, Sicherheitsabgrenzung, Profilreset, Ambience. Je Sprachvariante zwölf Ansichts-/Atmosphärenkombinationen gerendert. |
+| GUI | Neue Menüaktion inklusive Tastaturfokus und echter Navigation; unveränderte bestehende Indizes und Beenden weiterhin unterster sichtbarer Menüpunkt. Englische Screenshots aus tatsächlichem Spielprofil mit Entwickler-Bauausbau. |
+| Bestand | 338 der 339 bisherigen Mediendateien byteidentisch; nur die Medien-Dokumentation wurde ergänzt. Bestehende Grafiken und Audio, insbesondere alle 21 finalen Sprachaufnahmen und spiel/audio.py, unverändert. |
+| Vorschau | 1280 × 720, 24 Bilder/s, 32 Sekunden, über echte Mausaktionen gerenderte zeitbasierte Welt inkl. Ortswechsel, Detailansicht sowie Nachtwahl. Offline-Video mit dem bestehenden originalen Track Azure Reverie, kein FPS-Mitschnitt und kein Hörtest des Spielaudiomixes. |
+
+### Regression
+
+Vollständige Sammlung: 430 Fälle in 48 Testdateien, 17 neue Fälle
+gegenüber 11.0. Ausgeführt in drei disjunkten, parallel laufenden
+Dateigruppen (144/143/143 Fälle, getrennte temporäre Verzeichnisse,
+SDL-Dummy-Video/Audio). **430 bestanden, 0 fehlgeschlagen**;
+je eine bekannte externe Pytest-Plugin-Deprecation-Warnung, keine
+Programmfehler. Laufzeiten 176,61 / 128,58 / 190,80 s.
+Keine native Windows-Ausführung.
+
+### Renderer-Vergleich
+
+Gleiche Umgebung und vollständig ausgebaute Demonstrationsstadt, 1280×720,
+Linux, Python 3.12.16, Pygame 2.6.1, SDL-Dummy; nacheinander Version 11.0
+aus dem Originalarchiv und 11.1. Je 72 gemessene Hauptmenü-Zeichenframes
+nach 12 Aufwärmframes; keine Fensterpräsentation und kein Videoencoding.
+Zeitintervalle in ms (Median / p95, kleinere Werte besser):
+
+| Phase | 11.0 | 11.1 |
+| --- | ---: | ---: |
+| Tag / klar | 23,03 / 31,80 | 22,95 / 32,20 |
+| Abend / klar | 27,51 / 50,16 | 27,67 / 40,06 |
+| Nacht / klar | 21,49 / 30,86 | 22,11 / 42,52 |
+| Nacht / Regen | 26,75 / 64,21 | 26,43 / 36,33 |
+
+Die zusätzlichen Bewohner, Fährbewegungen und Posen halten den Median in
+dieser Stichprobe annähernd auf dem vorherigen Stand; p95 schwankt
+lastabhängig. Das ist keine Garantie für native 60 FPS auf Windows und
+kein separater Benchmark des Stadt-Rundgangs.
+
+Die Rundgang-Detailkamera vergrößert den tatsächlichen 1280×720-Renderer. Bei stärkerem Zoom wird die Darstellung etwas weicher; kein echter 3D-Spaziergang oder Vollbild-Neurendern auf höherer Detailstufe. Neue Stadtaktivitäten und Fracht sind rein visuell und verändern weder Stadtwirtschaft noch Story, Beziehungen oder Spielstandschema.
+
+---
+
+## Historische Version 11.0 – Astral Haven Alive
+
+**Stand: Version 11.0 – Living Astral World: Astral Haven Alive**
+
+| Bereich | Geprüfter Funktionsumfang |
+| --- | --- |
+| Stadtleben | Lokale deterministische Materialanimation von vier Materialtypen, Wasser, Blätter/Blütenkronen, Banner, Teiche, Fontäne, Lebewesen und Luftschiffe; sechs gebaute Häuser und sieben individuelle Tätigkeitseffekte. Acht neue Requisiten, unveränderte Baulogik, Originalgrafiken und Hitboxen. |
+| Interaktion | Alle sieben persönliche Gespräche Tag/Abend-Nacht in beiden Sprachen, Rückfrage, Heldenprofil und Bindungsportal; 56 Textvarianten auf tatsächlichen Bildschirmumbruch geprüft. Keine Spielstandsänderung durch Gespräch oder Rendern. |
+| Kamera | Hin- und Rückfahrt zur angewählten Gebäudeverwaltung, keine sich verschiebenden Eingabeflächen, gesperrte Fremdeingaben, Enter/Leertaste, Escape und reduzierte Bewegung. Namensschilder während der Fahrt nicht vergrößert. |
+| Tageszeit und Atmo | Automatik/Morgen/Tag/Abend/Nacht, gültige und migrierte profilbezogene Einstellungen, unabhängiges Wetter, drei Ogg-Loops, Crossfade und dedizierte Kanäle. Fehlende Medien, Mute, Lautstärke und Ende beim Menüwechsel geprüft. |
+| Entwickler | Alle 20 Level und 22 Story-Sequenzen einschließlich Stadtgespräche und Kapitelillustrationen; alte Entwicklerprofile wiederholbar; kein vorgetäuschter Sieg, keine Belohnungen, keine Bindungs-, Lese- oder Storyabschlussmarkierung. |
+| Ren | Laufzeitverstärkung 1,62 statt 1,35; .92 Spitzenpegelgrenze erhalten, nur konkurrierende Effekte während Rens Ruf zusätzlich gedämpft. Default relativ zum Effekt etwa +2,7–3,0 dB. PCM-Mischung Stimme + Effekte Full/Quick/Instant ohne Musikphase, höchster geprüfter Peak .9801 FS. |
+| Bestand | 229 bisherige Grafiken, 26 Dateien des finalen Stimmarchivs (inklusive aller 21 WAVs) und 16 Musik-/Dokumentdateien byteidentisch zur Version 10.9. Credits enthalten. |
+
+### Regression
+
+Vollständiger Lauf: 412 bestanden, ein älterer Test-Dummy für Audiokanäle akzeptierte das neue pygame-Argument `loops` nicht. Nach Anpassung des Dummys (kein Produktionscode geändert) wurden alle 28 Fälle aus `test_v8_1.py` und `test_haven_interaktion_v110.py` erfolgreich erneut ausgeführt. Damit sind alle 413 unterschiedlichen Fälle bestanden. Zwei externe Warnungen im Gesamtlauf (pytest-Plugin-Alias und einmaliges fc-list-Timeout), eine Plugin-Warnung beim Nachtest.
+
+### Leistungsprüfung
+
+1280 × 720 reine Hauptmenü-Zeichenmessung, voll ausgebaute Demonstrationsstadt,
+je 90 Messframes nach 12 Aufwärmframes; Linux, Python 3.12.16,
+Pygame 2.6.1, NumPy 2.3.5, SDL-Dummy, parallel zum Regressionslauf
+und ohne Fensterpräsentation oder Videoencoding:
+
+| Phase | Median (ms) | p95 (ms) |
+| --- | --- | --- |
+| Tag / klar | 21,72 | 32,05 |
+| Abend / klar | 21,31 | 29,70 |
+| Nacht / klar | 26,13 | 55,81 |
+| Nacht / Regen | 27,99 | 52,69 |
+
+Die aufwändigeren lokalen Materialanimationen aktualisieren ihre Patches mit
+25 Keyframes pro Sekunde, gecacht und deterministisch; der Hauptloop bleibt
+auf 60 Hz ausgerichtet. Gegenüber 10.9 entstehen zusätzliche Zeichenkosten.
+Diese Stichprobe ist hardware- und lastabhängig; keine 60-FPS-Garantie auf
+dem Windows-Rechner. 
+Die 28-sekündige Vorschau nutzt echte Spielrenderer-Frames des
+vollständig ausgebauten Demonstrationsprofils und einen Offline-Mix aus
+bestehender Musik, protokolliertem Laufzeit-Ambiente und Hanas Begrüßung.
+Sie ist kein Echtzeit-FPS-Mitschnitt. Alle drei Ogg-Loops wurden dekodiert,
+auf Pegel und Übergang geprüft; physisches Hören und native Windows-Ausführung
+bleiben offen.
+
+---
+
+## Historische Abnahme: Version 10.9 – Living Astral World: Depth Trial
 
 | Gegenstand | Geprüfter Funktionsumfang |
 | --- | --- |

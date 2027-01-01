@@ -8,9 +8,11 @@ os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
 
 import pygame
 import pytest
+import numpy as np
 from spiel.audio import (
     Audio, FINALE_FIGUREN, KINO_AOI_KANAL, ULTIMATE_STIMMKANAL,
     LUNA_SPITZENPEGEL, REN_KINO_DUCK, REN_TREFFER_DUCK, REN_STIMME_GAIN,
+    REN_STIMME_MAX,
 )
 from spiel.ressourcen import pfad_zu_ressource
 
@@ -135,9 +137,76 @@ def test_ren_stimmen_aus_stellt_kinoton_und_treffer_wieder_her(audio):
     audio.kino_aoi_stop()
 
 
+from spiel.ultimateoberflaeche import ultimate_cutin_sprachzeit
+
+
+def test_ren_v110_gezielt_lauter_mit_bisheriger_spitzenreserve(audio):
+    """Die vorhandene Aufnahme bleibt identisch, aber Ren hebt sich noch besser ab."""
+    audio.stimmen_kontext("spiel")
+    audio.stimmen_zuruecksetzen()
+    audio.kino_aoi_stop()
+    audio.setze_lautstaerken(.38,.55,False)
+    audio.kino_held_start(4,3.6)
+    audio.stimme("ultimate_4",synchron=True)
+    stimme=pygame.mixer.Channel(ULTIMATE_STIMMKANAL)
+    kino=pygame.mixer.Channel(KINO_AOI_KANAL)
+    # 10.9 nutzte 1,35 / 0,32 / 0,40; hier tatsächliche SDL-Pegel mit
+    # alter Mischung vergleichen, einschließlich der 128 Lautstärkestufen.
+    lt=lambda wert: int(wert*128)/128
+    plus=20*math.log10(stimme.get_volume()/lt(.55*1.35))
+    vorsprung=plus+20*math.log10(lt(.55*.95*.32)/kino.get_volume())
+    assert 1.4<=plus<=2.
+    assert 2.4<=vorsprung<=3.3
+    audio.spiele("ultimate_4")
+    treffer=pygame.mixer.Channel(4)
+    vorsprung=plus+20*math.log10(lt(.55*.40)/treffer.get_volume())
+    assert 2.6<=vorsprung<=3.6
+    audio.setze_lautstaerken(.38,1.,False)
+    assert stimme.get_volume()<=REN_STIMME_MAX
+    assert pegel(stimme.get_sound())[0]/32768*stimme.get_volume()<.92
+    audio.stimmen_zuruecksetzen()
+    audio.kino_aoi_stop()
+    audio.setze_lautstaerken(.38,.55,False)
+
+
+@pytest.mark.parametrize("dauer",[3.6,.92,0.])
+@pytest.mark.parametrize("effekt",[.25,.55,.70,1.])
+def test_ren_v110_sprach_und_effektmix_hat_pcm_spitzenreserve(audio,dauer,effekt):
+    """Prüft PCM-Summe der tatsächlichen Ren-Medien, nicht die unbekannte Musikphase.
+
+    Kleine Frameverzögerungen beim Start des Rufs werden ebenfalls berücksichtigt.
+    """
+    rate,_,kanaele=pygame.mixer.get_init()
+    def samples(ton):
+        return np.frombuffer(ton.get_raw(),dtype=np.int16).reshape(-1,kanaele).astype(float)/32768
+    def volume(wert):
+        return int(wert*128)/128
+    sprache=samples(audio.finale_stimmen[4,"ultimate"])
+    treffer=samples(audio.toene["ultimate_4"])
+    kino=samples(audio.kino_held_toene[4,dauer]) if dauer else None
+    treffer_start=round(dauer*rate)
+    soll_start=ultimate_cutin_sprachzeit(4,dauer,audio) if dauer else 0.
+    for verzoegerung in (0.,.016,.033,.10):
+        start=round((soll_start+verzoegerung)*rate)
+        ende=start+len(sprache)
+        mischung=np.zeros((max(ende,treffer_start+len(treffer)),kanaele))
+        # Jeder konkurrierende Effekt wird nur im tatsächlich überlappten
+        # Teil abgesenkt, danach wieder mit seinem normalen Pegel gespielt.
+        def effekt_einmischen(daten,position,normal,duck):
+            mischung[position:position+len(daten)] += daten*volume(normal)
+            anfang=max(position,start)
+            ausklang=min(position+len(daten),ende)
+            if ausklang>anfang:
+                mischung[anfang:ausklang] -= daten[anfang-position:ausklang-position]*(volume(normal)-volume(normal*duck))
+        if kino is not None:
+            effekt_einmischen(kino,0,effekt*.95,REN_KINO_DUCK)
+        effekt_einmischen(treffer,treffer_start,effekt,REN_TREFFER_DUCK)
+        mischung[start:ende] += sprache*volume(min(REN_STIMME_MAX,effekt*REN_STIMME_GAIN))
+        assert np.max(np.abs(mischung))<1., (dauer,effekt,verzoegerung)
+
+
 from test_cinematic_aoi_v106 import app, _kampf
 from spiel.ultimates import ULTIMATE_MAX_LADUNG
-from spiel.ultimateoberflaeche import ultimate_cutin_sprachzeit
 
 
 @pytest.mark.parametrize("vor_sprachstart", [True, False])

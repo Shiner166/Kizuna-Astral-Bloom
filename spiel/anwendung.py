@@ -8,6 +8,12 @@ from pathlib import Path
 import pygame
 
 from spiel.audio import Audio, STARTWELT
+from spiel.haven_interaktion import HavenInteraktion
+from spiel.havenklang import HavenKlang
+from spiel.haven_rundgang import HavenRundgang
+from spiel.haven_ereignisse import HavenEreignisse
+from spiel.haven_begegnungen import HavenBegegnungen
+from spiel.haven_entwicklung import HavenEntwicklung
 from spiel.einstiegsoberflaeche import einstieg_oeffnen, einstieg_taste, einstieg_klick, einstieg_aktualisieren, zeichne_einstieg
 from spiel.expeditionsoberflaeche import expedition_oeffnen, expedition_taste, expedition_klick, zeichne_expeditionen
 from spiel.erinnerungsalbum import album_oeffnen, album_taste, album_klick, zeichne_album
@@ -77,16 +83,19 @@ BRETT_Y = 108
 POWERUP_PREISE = {"hammer": 50, "zeitkristall": 150, "sternenwirbel": 100, "astralsegen": 250}
 SHOP_KARTEN = tuple(pygame.Rect(26+i*246, 174, 236, 388) for i in range(4))
 SHOP_KAUF_TASTEN = tuple(pygame.Rect(r.x+15,478,r.w-30,52) for r in SHOP_KARTEN)
-EINSTELLUNG_ZEILEN = tuple(pygame.Rect(45,133+i*58,748,49) for i in range(8))
+# Zwei übersichtliche Spalten: Anzeige und Sprache links, Audio rechts.
+_EINSTELLUNG_LINKS = (0, 4, 5, 7)
+_EINSTELLUNG_RECHTS = (1, 2, 3, 6)
+EINSTELLUNG_ZEILEN = tuple(
+    pygame.Rect(66 if i in _EINSTELLUNG_LINKS else 660,
+                202 + 94 * (_EINSTELLUNG_LINKS.index(i) if i in _EINSTELLUNG_LINKS
+                            else _EINSTELLUNG_RECHTS.index(i)), 554, 72)
+    for i in range(8)
+)
 KINOMODI = ("voll", "kurz", "sofort")
-EINSTELLUNG_REGLER = {"musik":pygame.Rect(590,203,180,25),"effekte":pygame.Rect(590,261,180,25)}
-STIMM_VARIANTEN = ("standard","a","b")
-STIMM_TASTEN = {typ: tuple(pygame.Rect(851+i*122, y,116,43) for i in range(3))
-                for typ,y in ((0,207),(2,314))}
-FINALE_STIMM_TASTEN = tuple(pygame.Rect(850+(i%2)*185,180+(i//2)*47,176,39)
-                            for i in range(7))
-KOMBO_PROBE = pygame.Rect(850,529,177,43)
-REN_PROBE = pygame.Rect(1034,529,178,43)
+EINSTELLUNG_REGLER = {name: pygame.Rect(EINSTELLUNG_ZEILEN[i].right-190,
+                                       EINSTELLUNG_ZEILEN[i].centery-10, 168, 20)
+                      for name,i in (("musik",1),("effekte",2))}
 CREDITS_TASTE = pygame.Rect(826,632,190,48)
 CREDITS_ZURUECK = pygame.Rect(1030,632,205,48)
 
@@ -176,6 +185,13 @@ class Anwendung:
         self.gesehene_kapitel = set()
         self.gesehene_hueter=set()
         self.stadt_fokus=0
+        self._haven_stadt_fahrt = False
+        self.haven_interaktion = HavenInteraktion(self)
+        self.havenklang = HavenKlang()
+        self.haven_rundgang = HavenRundgang(self)
+        self.haven_ereignisse = HavenEreignisse(self)
+        self.haven_begegnungen = HavenBegegnungen(self)
+        self.haven_entwicklung = HavenEntwicklung(self)
         self.talent_fokus=0
         self.boss_tutorial_sichtbar=False
         self.boss_tutorial_seite=0
@@ -197,7 +213,6 @@ class Anwendung:
         self._boss_auftritt_offen = False
         self._boss_sieg_offen = False
         self.ressourcen_belohnung={}
-        self.stimmenprobe=0
         self.settings_fokus = 0
         self.level_nummer = 1
         self.spiel: Spielzustand | None = None
@@ -287,6 +302,11 @@ class Anwendung:
             self.speicherung.daten["einstellungen"]["reduzierte_bewegung"]
         )
 
+    @property
+    def _haven_tageszeit(self):
+        # Profilbezogen, nicht in der Renderfunktion gespeichert.
+        return self.speicherung.daten["einstellungen"].get("haven_tageszeit", "auto")
+
     def uebersetzung(self, schluessel: str, **werte: object) -> str:
         return self.sprache.text(schluessel, **werte)
 
@@ -329,6 +349,14 @@ class Anwendung:
         # Kein temporärer Kampf, Dialog, Auswahl- oder Audiostatus wird
         # von einem Spieler auf einen anderen übertragen.
         self.audio.stimmen_zuruecksetzen()
+        self.havenklang.stopp()
+        self.haven_rundgang.zuruecksetzen()
+        self.haven_ereignisse.reset()
+        self.haven_begegnungen.reset()
+        self.haven_entwicklung.reset()
+        self.haven_interaktion.zuruecksetzen()
+        self.haven_interaktion.gruss_varianten = [0]*7
+        self._haven_stadt_fahrt = False
         self._animationsfolge_zuruecksetzen()
         self.bildschirmeffekte.zuruecksetzen()
         self._bosskino_zuruecksetzen()
@@ -1241,7 +1269,10 @@ class Anwendung:
             elif ereignis.type == pygame.KEYDOWN:
                 if (ereignis.key == pygame.K_F12 and ereignis.mod & pygame.KMOD_CTRL
                         and self.screen == "menue" and not self.abbruch_bestaetigen
-                        and self.kauf_auswahl is None):
+                        and self.kauf_auswahl is None and not self.haven_interaktion.modal
+                        and not self.haven_ereignisse.modal
+                        and not self.haven_begegnungen.modal
+                        and not self.haven_entwicklung.modal):
                     self.entwickler.oeffnen()
                     continue
                 if self.screen=="profil" and ereignis.key==pygame.K_a and ereignis.mod & pygame.KMOD_CTRL:
@@ -1268,6 +1299,23 @@ class Anwendung:
             elif taste in (pygame.K_n, pygame.K_ESCAPE):
                 self.abbruch_bestaetigen = False
                 self.abbruch_ziel="beenden"
+            return
+        if self.screen == "menue":
+            # Ein geöffnetes Stadtfenster hat Vorrang vor allen anderen
+            # Interaktionen. Keine Tasteneingabe fällt zur Navigation durch.
+            stadtereignisse = (self.haven_begegnungen, self.haven_entwicklung,
+                                self.haven_ereignisse)
+            for fenster in stadtereignisse:
+                if fenster.modal:
+                    fenster.taste(taste)
+                    return
+            if self.haven_interaktion.taste(taste):
+                return
+            for fenster in stadtereignisse:
+                if fenster.taste(taste):
+                    return
+        if self.screen == "rundgang":
+            self.haven_rundgang.taste(taste)
             return
         if self.screen == "einstieg":
             einstieg_taste(self,taste)
@@ -1365,7 +1413,7 @@ class Anwendung:
                 self.screen="modi"
             elif self.screen in ("story","talente"):
                 self.screen="sammlung"
-            elif self.screen=="stadt":self.screen="menue"
+            elif self.screen=="stadt":self._haven_stadt_verlassen()
             elif self.screen=="modi":
                 self.screen="menue"
             elif self.screen in ("level", "einstellungen", "bestenliste", "sammlung", "missionen"):
@@ -1385,7 +1433,7 @@ class Anwendung:
             return
         if self.screen == "menue":
             if taste in (pygame.K_UP, pygame.K_DOWN):
-                reihenfolge = (0,1,2,10,4,11,3,7,5,6,12,13,9,8)
+                reihenfolge = (0,1,2,10,4,11,3,7,5,6,12,13,14,9,8)
                 self.fokus = reihenfolge[(reihenfolge.index(self.fokus) + (1 if taste == pygame.K_DOWN else -1)) % len(reihenfolge)]
             elif taste in (pygame.K_RETURN, pygame.K_SPACE):
                 self._menue_aktion(self.fokus)
@@ -1401,6 +1449,8 @@ class Anwendung:
                 self._menue_aktion(12)
             elif taste==pygame.K_m:
                 self._menue_aktion(13)
+            elif taste==pygame.K_g:
+                self._menue_aktion(14)
             elif taste==pygame.K_b:
                 from spiel.havenoberflaeche import begegnung_typ
                 self._bindung_oeffnen(begegnung_typ(self), "menue")
@@ -1486,17 +1536,11 @@ class Anwendung:
         elif self.screen == "einstellungen":
             if taste == pygame.K_c:
                 self.screen = "credits"
-            elif taste in (pygame.K_a,pygame.K_h):
-                typ=0 if taste==pygame.K_a else 2
-                aktuell=self.speicherung.daten["einstellungen"].get(f"stimme_{typ}","standard")
-                if self._finale_stimmen_vollstaendig():
-                    self._finale_stimmprobe(typ)
-                else:
-                    self._stimmvariante_waehlen(typ,STIMM_VARIANTEN[(STIMM_VARIANTEN.index(aktuell)+1)%3])
-            elif taste in (pygame.K_UP, pygame.K_DOWN):
-                self.settings_fokus = (
-                    self.settings_fokus + (1 if taste == pygame.K_DOWN else -1)
-                ) % len(EINSTELLUNG_ZEILEN)
+            elif taste in (pygame.K_UP, pygame.K_DOWN, pygame.K_TAB):
+                reihenfolge = _EINSTELLUNG_LINKS + _EINSTELLUNG_RECHTS
+                self.settings_fokus = reihenfolge[
+                    (reihenfolge.index(self.settings_fokus) + (1 if taste != pygame.K_UP else -1))
+                    % len(reihenfolge)]
             elif taste in (pygame.K_LEFT, pygame.K_RIGHT, pygame.K_RETURN):
                 self._einstellungs_aktion(self.settings_fokus, taste)
         elif self.screen == "shop":
@@ -1578,6 +1622,9 @@ class Anwendung:
             elif self._taste_bei(maus, pygame.Rect(647, 410, 195, 55)):
                 self.kauf_auswahl = None
             return
+        if self.screen == "rundgang":
+            self.haven_rundgang.klick(maus)
+            return
         if self.screen == "einstieg":
             einstieg_klick(self,maus)
             return
@@ -1635,9 +1682,21 @@ class Anwendung:
                 self._sprache_wechseln("en")
                 self.screen = "menue"
         elif self.screen == "menue":
+            stadtereignisse = (self.haven_begegnungen, self.haven_entwicklung,
+                                self.haven_ereignisse)
+            for fenster in stadtereignisse:
+                if fenster.modal:
+                    fenster.klick(maus)
+                    return
+            if self.haven_interaktion.klick(maus):
+                return
+            for fenster in stadtereignisse:
+                if fenster.klick(maus):
+                    return
             # Die Startzentrale nutzt das gleiche Profil und die gleiche Stadtökonomie.
             from spiel.havenoberflaeche import (HAVEN_PROFIL_TASTE, HAVEN_GEBAEUDE_TASTEN,
-                HAVEN_HELDEN_TASTEN, HAVEN_EXTRA, HAVEN_BEGEGNUNG_TASTE, begegnung_typ)
+                HAVEN_HELDEN_TASTEN, HAVEN_EXTRA, HAVEN_BEGEGNUNG_TASTE, begegnung_typ,
+                aktive_ereignis_teilnehmer)
             if self._taste_bei(maus, HAVEN_PROFIL_TASTE):
                 self._profil_oeffnen()
                 return
@@ -1649,14 +1708,11 @@ class Anwendung:
                 return
             for i, rechteck in enumerate(HAVEN_GEBAEUDE_TASTEN):
                 if rechteck.collidepoint(maus):
-                    self.stadt_fokus = i
-                    self._menue_aktion(9)
+                    self.haven_interaktion.zur_stadt(i)
                     return
             for rechteck, typ in HAVEN_HELDEN_TASTEN:
-                if rechteck.collidepoint(maus):
-                    self._menue_aktion(2)
-                    self.sammlung_fokus = typ
-                    self._charakter_ruf(typ,"auswahl")
+                if typ not in aktive_ereignis_teilnehmer(self) and rechteck.collidepoint(maus):
+                    self.haven_interaktion.gespraech(typ)
                     return
             for rechteck, index in HAVEN_EXTRA:
                 if rechteck.collidepoint(maus):
@@ -1711,7 +1767,7 @@ class Anwendung:
         elif self.screen=="story":
             if STORY_OK.collidepoint(maus):self.screen="sammlung"
         elif self.screen=="stadt":
-            if ZURUECK.collidepoint(maus):self.screen="menue"
+            if ZURUECK.collidepoint(maus):self._haven_stadt_verlassen()
             elif STADT_BEGEGNUNGEN.collidepoint(maus):self.narrativ.begegnungen_oeffnen()
             elif STADT_BAU.collidepoint(maus):self._stadt_bauen()
             else:
@@ -1858,6 +1914,13 @@ class Anwendung:
         self.audio.stimmen_zuruecksetzen()
         self.akademie.oeffnen(gruppe=gruppe,rueckkehr=rueckkehr)
 
+    def _haven_stadt_verlassen(self):
+        if getattr(self,"_haven_stadt_fahrt",False):
+            self._haven_stadt_fahrt = False
+            self.haven_interaktion.aus_stadt()
+        else:
+            self.screen = "menue"
+
     def _menue_aktion(self, index: int) -> None:
         if index == 0:
             self._starte_level(min(20,self.speicherung.daten["freigeschaltet"]))
@@ -1887,6 +1950,8 @@ class Anwendung:
             expedition_oeffnen(self)
         elif index == 13:
             album_oeffnen(self)
+        elif index == 14:
+            self.haven_rundgang.oeffnen()
         elif index == 8:
             self.abbruch_ziel="beenden"
             self.abbruch_bestaetigen=True
@@ -2025,60 +2090,18 @@ class Anwendung:
             modus = werte.get("cinematic_ultimate", "voll")
             self._speichere_einstellung("cinematic_ultimate", KINOMODI[(KINOMODI.index(modus)+(1 if taste != pygame.K_LEFT else -1))%len(KINOMODI)])
 
-    def _stimmvariante_waehlen(self,typ:int,variante:str) -> None:
-        """Profilbezogene Auswahl und sofortige Vorschau des japanischen Rufs."""
-        if (typ,"ultimate") in self.audio.finale_stimmen:
-            # Historische Varianten sind lediglich Hörproben, nicht länger
-            # die verbindliche Spielstimme nach Freigabe des finalen Casts.
-            self.audio.stimmen_kontext("vorschau")
-            self.audio.ultimate_stimmprobe(typ,variante)
-            return
-        try:
-            self.speicherung.speichere_einstellung(f"stimme_{typ}",variante)
-        except (OSError,ValueError):
-            self.meldung("status.speicherfehler")
-            return
-        self.audio_einstellungen_aktualisieren()
-        self.audio.stimmen_kontext("vorschau")
-        self.audio.ultimate_stimmprobe(typ,variante)
-
-    def _finale_stimmen_vollstaendig(self) -> bool:
-        return all((typ,"ultimate") in self.audio.finale_stimmen for typ in range(7))
-
-    def _finale_stimmprobe(self,typ:int) -> None:
-        self.audio.stimmen_kontext("vorschau")
-        self.audio.stimme(f"ultimate_{typ}",vorschau=True)
-
     def _einstellungen_klick(self, maus: tuple[int, int]) -> None:
         for schluessel,r in EINSTELLUNG_REGLER.items():
             if r.collidepoint(maus):
                 wert=(maus[0]-r.x)/r.w
                 self._speichere_einstellung(schluessel,round(max(0,min(1,wert)),2))
                 return
-        if self._finale_stimmen_vollstaendig():
-            for typ,r in enumerate(FINALE_STIMM_TASTEN):
-                if r.collidepoint(maus):
-                    self._finale_stimmprobe(typ)
-                    return
-        else:
-            for typ,tasten in STIMM_TASTEN.items():
-                for i,r in enumerate(tasten):
-                    if r.collidepoint(maus):
-                        self._stimmvariante_waehlen(typ,STIMM_VARIANTEN[i])
-                        return
         for index,rechteck in enumerate(EINSTELLUNG_ZEILEN):
             if rechteck.collidepoint(maus):
                 self.settings_fokus=index
                 self._einstellungs_aktion(index,pygame.K_RIGHT)
                 return
-        if KOMBO_PROBE.collidepoint(maus):
-            self.audio.stimmen_kontext("vorschau")
-            self.audio.stimme(("combo2","combo3","combo4","spezial","sieg")[self.stimmenprobe],vorschau=True)
-            self.stimmenprobe=(self.stimmenprobe+1)%5
-        elif REN_PROBE.collidepoint(maus):
-            self.audio.stimmen_kontext("vorschau")
-            self.audio.stimme("ultimate_4",vorschau=True)
-        elif CREDITS_TASTE.collidepoint(maus):
+        if CREDITS_TASTE.collidepoint(maus):
             self.screen = "credits"
         elif pygame.Rect(1030,632,205,48).collidepoint(maus):
             self.screen="menue"
@@ -2149,6 +2172,27 @@ class Anwendung:
 
     def _update(self, kino_delta: float | None = None) -> None:
         self.zeit += self.delta
+        if self.screen == "menue" and not self.abbruch_bestaetigen:
+            self.haven_interaktion.update(self.delta)
+        else:
+            # Beim Verlassen des Hauptmenüs keine alten Popover mitnehmen.
+            self.haven_interaktion.zuruecksetzen()
+        if self.screen == "rundgang":
+            self.haven_rundgang.update(self.delta)
+        elif self.haven_rundgang.offen:
+            self.haven_rundgang.zuruecksetzen()
+        self.haven_ereignisse.update(self.delta)
+        self.haven_begegnungen.update(self.delta)
+        self.haven_entwicklung.update(self.delta)
+        einstellungen = self.speicherung.daten["einstellungen"]
+        haven_aktiv = (self.screen in ("menue", "rundgang") and not self.startbild_aktiv
+                       and not self.abbruch_bestaetigen
+                       and einstellungen.get("haven_atmosphaere", True)
+                       and not einstellungen["stummschaltung"]
+                       and self.audio.aktiv)
+        self.havenklang.aktualisieren(haven_aktiv,
+            self.haven_interaktion.atmos() if haven_aktiv else None,
+            self.delta, float(einstellungen["effekte"]))
         in_welt=self.screen in ("spiel","pause","ergebnis") or (self.screen=="shop" and self.shop_rueckkehr=="pause")
         musik_welt = MUSIK_WELTEN[self.musik_vorschau] if self.screen=="soundtrack" else self._kampfmusik() if self.spiel and in_welt else STARTWELT
         if self.screen=="narrativ":musik_welt=self.narrativ.musik_welt
@@ -2159,7 +2203,7 @@ class Anwendung:
         self.audio.setze_welt(musik_welt)
         # Musik läuft wie zuvor. Der Sprachkanal folgt hingegen dem Spiel:
         # beim Pausieren anhalten, in Menüs keine alten Kaskaden ausgeben.
-        stimmenkontext = "spiel" if in_welt or self.screen in ("akademie","ultimate_training","einstieg") else "vorschau" if self.screen == "einstellungen" else "figur" if self.screen in ("menue","sammlung","bindung") else "aus"
+        stimmenkontext = "spiel" if in_welt or self.screen in ("akademie","ultimate_training","einstieg") else "figur" if self.screen in ("menue","sammlung","bindung") else "aus"
         stimmenpause = self.abbruch_bestaetigen or self.screen == "pause" or (self.screen == "shop" and self.shop_rueckkehr == "pause")
         self.audio.stimmen_kontext(stimmenkontext, pausiert=stimmenpause)
         # Der dedizierte Kinotonkanal folgt ausschließlich der aktiven
@@ -2222,6 +2266,10 @@ class Anwendung:
 
     def _zeichne_menue(self) -> None:
         zeichne_hauptmenue(self)
+        self.haven_interaktion.zeichnen()
+        self.haven_ereignisse.zeichnen()
+        self.haven_begegnungen.zeichnen()
+        self.haven_entwicklung.zeichnen()
 
     def _zeichne_startbild(self) -> None:
         """Das ursprüngliche Ensemble-Titelbild, ohne interaktive alte Menütasten."""
@@ -2715,46 +2763,22 @@ class Anwendung:
         )
         d,b,t=self.darstellung,self.zeichenflaeche,self.uebersetzung
         from spiel.heldenoberflaeche import _fit,_rahmen
+        deutsch = self.sprache.sprache == "de"
+        for x,titel in ((48,"Anzeige & Sprache" if deutsch else "Display & language"),
+                        (642,"Audio" if deutsch else "Audio")):
+            _rahmen(b,pygame.Rect(x,131,590,465),GOLD)
+            _fit(d,b,titel,(x+26,152),535,25,GOLD)
         for index,inhalt in enumerate(zeilen):
             r=EINSTELLUNG_ZEILEN[index]
-            _rahmen(b,r,CYAN if index==self.settings_fokus else (63,141,174),index==self.settings_fokus)
-            _fit(d,b,inhalt,(r.x+20,r.y+14),r.w-230 if index in (1,2) else r.w-40,20,WEISS)
+            aktiv=index==self.settings_fokus or self._hover(r)
+            _rahmen(b,r,CYAN if aktiv else (63,141,174),aktiv)
+            _fit(d,b,inhalt,(r.x+20,r.y+25),r.w-218 if index in (1,2) else r.w-40,21,WEISS)
         for schluessel,r in EINSTELLUNG_REGLER.items():
             d.fortschrittsbalken(b,r,werte[schluessel],CYAN)
-        _rahmen(b,pygame.Rect(826,133,410,269),GOLD)
-        _fit(d,b,t("einstellung.ultimate_stimmen"),(1031,154),380,23,GOLD,True)
-        if self._finale_stimmen_vollstaendig():
-            for typ,r in enumerate(FINALE_STIMM_TASTEN):
-                d.taste(b,r,t(f"figur.{typ}"),self._hover(r),groesse=17)
-                pygame.draw.polygon(b,CYAN,[(r.right-25,r.centery-6),
-                                          (r.right-25,r.centery+6),(r.right-15,r.centery)])
-            hilfe=("Finale Stimmen aktiv · Antippen zum Anhören" if self.sprache.sprache=="de"
-                   else "Final cast active · Click to preview")
-            _fit(d,b,hilfe,(1031,383),380,14,(181,214,238),True)
-        else:
-            for typ,y,key in ((0,177,"aoi"),(2,284,"hana")):
-                _fit(d,b,t(f"figur.{typ}")+" · "+t(f"einstellung.stimme_{key}"),(850,y),368,17,WEISS)
-                for i,r in enumerate(STIMM_TASTEN[typ]):
-                    v=STIMM_VARIANTEN[i]
-                    final=(typ,"ultimate") in self.audio.finale_stimmen
-                    aktiv=(v=="standard" if final else werte.get(f"stimme_{typ}","standard")==v)
-                    standard = "einstellung.bestaetigt" if (typ,"ultimate") in self.audio.figurenstimmen else "einstellung.original"
-                    d.taste(b,r,t(standard) if i==0 else v.upper(),aktiv or self._hover(r),groesse=17)
-                    if aktiv:pygame.draw.rect(b,GOLD,r,2,border_radius=9)
-            _fit(d,b,t("einstellung.stimmenwahl_hilfe"),(1031,383),380,14,(181,214,238),True)
-        _rahmen(b,pygame.Rect(826,413,410,181),CYAN)
-        _fit(d,b,t("einstellung.voicepaket"),(1031,441),380,20,CYAN,True)
-        status = ("einstellung.stimmen_bestaetigt" if self.audio.figurenstimmen
-                  else "einstellung.stimmen_standard" if self.audio.standardstimmen
-                  else "einstellung.stimmen_geladen" if self.audio.stimmen
-                  else "einstellung.stimmen_fehlen")
-        status_text=(("21 finale japanische Aufnahmen · 7 individuelle Charakterstimmen" if self.sprache.sprache=="de"
-                      else "21 final Japanese recordings · 7 individual character voices")
-                     if len(self.audio.finale_stimmen)==21 else t(status))
-        d.text_umgebrochen(b,status_text,(850,463),362,16,WEISS)
-        aus = not self.audio.stimmen or not werte.get("stimmen",True) or werte["stummschaltung"]
-        d.taste(b,KOMBO_PROBE,t("einstellung.kombo_probe")+" · "+str(self.stimmenprobe+1)+"/5",self._hover(KOMBO_PROBE),aus,groesse=15)
-        d.taste(b,REN_PROBE,t("einstellung.ren_probe"),self._hover(REN_PROBE),aus,groesse=15)
+        _rahmen(b,pygame.Rect(48,632,715,48),(63,141,174))
+        steuerung = ("Auswahl: Tab / ↑ ↓    ·    Ändern: ← → / Enter" if deutsch
+                     else "Select: Tab / ↑ ↓    ·    Adjust: ← → / Enter")
+        _fit(d,b,steuerung,(70,647),670,17,WEISS)
         d.taste(b,CREDITS_TASTE,"Credits (C)",self._hover(CREDITS_TASTE))
         taste = pygame.Rect(1030, 632, 205, 48)
         self.darstellung.taste(
@@ -2871,6 +2895,8 @@ class Anwendung:
             self._zeichne_sprachauswahl()
         elif self.screen == "menue":
             self._zeichne_menue()
+        elif self.screen == "rundgang":
+            self.haven_rundgang.zeichnen()
         elif self.screen == "entwickler":
             self.entwickler.zeichnen()
         elif self.screen == "level":

@@ -171,3 +171,8 @@ bisherigen Pegels. Nach dem Ruf kehren die Effekte zum eingestellten
 Pegel zurück. Pause/Fortsetzen, Skip, Stummschaltung, Abschalten der
 Stimmen und Kontextwechsel behalten ihre bisherigen Regeln.
 Die übrigen finalen Stimmdaten, insbesondere Akios, bleiben unverändert.
+
+
+## Version 11.0 – Rens Ultimate
+
+Rens genehmigter WAV bleibt unverändert. Laufzeitverstärkung 1,62 statt 1,35; gleicher Spitzenpegel .92. Während des tatsächlichen Rufs werden ausschließlich Rens Kinoton (.28) und Treffer (.34) abgesenkt; Rücksetzung nach dem Ruf. Bei Standardlautstärke rund 1,6 dB mehr Sprachpegel und 2,7–3 dB mehr relativer Abstand zu den konkurrierenden Effekten. Tests Full/Quick/Instant ohne Musikphase; physischer Hörtest offen.
